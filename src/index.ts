@@ -50,7 +50,10 @@ export { fillPixels, getPixel, setPixel } from './core/pixels';
 export {
   angleDelta,
   castRay,
+  cellsAround,
   downhill,
+  findPathNear,
+  flowFieldFrom,
   findPath,
   flowField,
   GridMap,
@@ -73,3 +76,21 @@ export { Random } from './core/random';
 export { Ramp, ramps } from './core/ramp';
 export { type Canvas2DOptions, Canvas2DRenderer } from './render/canvas2d';
 export { Sketch, type SketchHandle, type SketchOptions, type SketchSetup, headless, sketch } from './sketch/sketch';
+export { type Cost, Inventory, type InventoryListener, formatCost } from './core/inventory';
+export {
+  type BarOptions,
+  type BoxStyle,
+  type BoxStyleName,
+  boxStyles,
+  defaultTheme,
+  dimBuffer,
+  drawBar,
+  drawCentered,
+  drawFrame,
+  drawWrapped,
+  type FrameOptions,
+  type Theme,
+  wrapText,
+} from './ui/draw';
+export { Button, type ButtonOptions, Menu, type MenuItem, type MenuOptions, pointerIn, type UIInput } from './ui/widgets';
+export { type Screen, ScreenStack, type TransitionOptions } from './ui/screens';

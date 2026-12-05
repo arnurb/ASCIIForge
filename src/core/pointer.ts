@@ -17,7 +17,13 @@ export class Pointer {
   inside = false;
   /** Wheel movement this step: positive is scrolling down (away from the user). */
   wheel = 0;
+  /** The secondary (right) button is held. */
+  rightDown = false;
+  /** Where the primary button last went down, in cells. Handy for drag boxes. */
+  pressX = Number.NaN;
+  pressY = Number.NaN;
   private pressedEdge = false;
+  private rightPressedEdge = false;
   private releasedEdge = false;
   private detach: (() => void) | undefined;
 
@@ -31,6 +37,16 @@ export class Pointer {
     return this.releasedEdge;
   }
 
+  /** The secondary (right) button went down during the current step. */
+  get rightPressed(): boolean {
+    return this.rightPressedEdge;
+  }
+
+  /** Cells moved since the primary button went down (0 when it is up). */
+  get dragDistance(): number {
+    return this.down ? Math.hypot(this.x - this.pressX, this.y - this.pressY) : 0;
+  }
+
   move(x: number, y: number): void {
     this.x = x;
     this.y = y;
@@ -39,7 +55,11 @@ export class Pointer {
 
   press(x?: number, y?: number): void {
     if (x !== undefined && y !== undefined) this.move(x, y);
-    if (!this.down) this.pressedEdge = true;
+    if (!this.down) {
+      this.pressedEdge = true;
+      this.pressX = this.x;
+      this.pressY = this.y;
+    }
     this.down = true;
   }
 
@@ -47,6 +67,17 @@ export class Pointer {
     if (x !== undefined && y !== undefined) this.move(x, y);
     if (this.down) this.releasedEdge = true;
     this.down = false;
+  }
+
+  pressRight(x?: number, y?: number): void {
+    if (x !== undefined && y !== undefined) this.move(x, y);
+    if (!this.rightDown) this.rightPressedEdge = true;
+    this.rightDown = true;
+  }
+
+  releaseRight(x?: number, y?: number): void {
+    if (x !== undefined && y !== undefined) this.move(x, y);
+    this.rightDown = false;
   }
 
   scroll(delta: number): void {
@@ -57,6 +88,7 @@ export class Pointer {
   endStep(): void {
     this.pressedEdge = false;
     this.releasedEdge = false;
+    this.rightPressedEdge = false;
     this.wheel = 0;
   }
 
@@ -72,6 +104,12 @@ export class Pointer {
     };
     const onMove = (e: PointerEvent) => toCells(e);
     const onDown = (e: PointerEvent) => {
+      if (e.button === 2) {
+        toCells(e);
+        this.pressRight();
+        e.preventDefault();
+        return;
+      }
       if (e.button !== 0) return;
       toCells(e);
       element.setPointerCapture?.(e.pointerId);
@@ -79,6 +117,11 @@ export class Pointer {
       e.preventDefault();
     };
     const onUp = (e: PointerEvent) => {
+      if (e.button === 2) {
+        toCells(e);
+        this.releaseRight();
+        return;
+      }
       if (e.button !== 0) return;
       toCells(e);
       this.release();
