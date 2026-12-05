@@ -84,11 +84,37 @@ export class Canvas2DRenderer {
         const fg = buffer.fg[i]!;
         ctx.fillStyle = toCss(fg);
         lastFill = fg;
-        ctx.fillText(String.fromCodePoint(glyph), x, y + this.baseline);
+        if (!drawBlock(ctx, glyph, x, y, cw, ch)) ctx.fillText(String.fromCodePoint(glyph), x, y + this.baseline);
       }
     }
     previous.copyFrom(buffer);
     this.forceFull = false;
     this.lastDirtyCount = dirty;
+  }
+}
+
+/**
+ * Block elements drawn as rectangles instead of font glyphs, so half-block pixels
+ * tile with no seams whatever the font's line height. Returns false for other glyphs.
+ */
+function drawBlock(ctx: CanvasRenderingContext2D, glyph: number, x: number, y: number, w: number, h: number): boolean {
+  switch (glyph) {
+    case 0x2588: // █
+      ctx.fillRect(x, y, w, h);
+      return true;
+    case 0x2580: // ▀
+      ctx.fillRect(x, y, w, Math.ceil(h / 2));
+      return true;
+    case 0x2584: // ▄
+      ctx.fillRect(x, y + Math.floor(h / 2), w, h - Math.floor(h / 2));
+      return true;
+    case 0x258c: // ▌
+      ctx.fillRect(x, y, Math.ceil(w / 2), h);
+      return true;
+    case 0x2590: // ▐
+      ctx.fillRect(x + Math.floor(w / 2), y, w - Math.floor(w / 2), h);
+      return true;
+    default:
+      return false;
   }
 }
