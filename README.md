@@ -2,7 +2,7 @@
 
 A 3D ASCII game engine for desktop browsers, written in TypeScript. Every renderer draws into one grid of character cells (glyph, foreground, background, depth); a backend turns that grid into pixels.
 
-Status: **Phase 1 (Atari-style 2D games)**. Games so far: Runestead (a small real-time strategy game), Pong, Bricksmith (brick breaker), Glyph Raid (fixed shooter) and Driftchord (a particle-flow music puzzle), all drawn with plain characters, plus Orbkeep, a first-person raycaster prototype that opens Phase 2 (pseudo-3D). See the design doc and roadmap for the full plan.
+Status: **Phase 1 (Atari-style 2D games)**. Games so far: Wickrun (a side-scrolling platformer), Runestead (a small real-time strategy game), Pong, Bricksmith (brick breaker), Glyph Raid (fixed shooter) and Driftchord (a particle-flow music puzzle), all drawn with plain characters, plus Orbkeep, a first-person raycaster prototype that opens Phase 2 (pseudo-3D). See the design doc and roadmap for the full plan.
 
 ## Quick start
 
@@ -42,6 +42,7 @@ sketch({ cols: 80, rows: 40 }, (g) => {
 | `src/core/pixel-font.ts` | 3x5 font: half-block pixels (`g.bigText`) or ASCII-art banners in cells (`g.banner`) |
 | `src/core/collide.ts` | Box overlap, swept collision (no tunnelling), `sweepAll` for the first hit among many boxes |
 | `src/core/debris.ts` | `Debris`: bursts of flying, fading characters for explosions and broken bricks |
+| `src/platformer/` | Platformer kit: `TileMap` (solid, one-way, hazard and ramp tiles from text rows, plus markers), kinematic `moveBody` (axis-separated, no tunnelling, ramps, step-up, floor snapping), `PlatformerController` (acceleration, variable jump, coyote time, jump buffering, drop-through), `FollowCamera` (dead zone, look-ahead, landing-based vertical framing, level clamping) and `drawTileMap`, `MovingPlatform` (riders carried), `Patroller`, `stomp`, `collect`, `Checkpoints` |
 | `src/raycast/grid-map.ts` | Tile maps: DDA `castRay`, `lineOfSight`, sliding `moveCircle`, BFS `flowField` / `findPath`, and `findPathNear` to reach the closest side of a building or tree |
 | `src/raycast/raycaster.ts` | `Raycaster`: glyph-shaded textured walls, fading floor and ceiling, ASCII-art billboard sprites with sizes for distance |
 | `src/audio/beeper.ts` | Chiptune tones via Web Audio (`g.beep`, `g.jingle` for note runs), with flat, pluck and pad envelopes |
@@ -52,11 +53,43 @@ sketch({ cols: 80, rows: 40 }, (g) => {
 | `src/ui/widgets.ts` | Retained widgets driven by keyboard and mouse: `Menu` (arrows/Enter, hover/click, hotkeys, disabled items, hints), `Button` and `TextField` (typed text via `input.typed`) |
 | `src/ui/screens.ts` | `ScreenStack`: title, game, pause and dialog screens with push/pop/replace, overlays that draw over a frozen screen, and a dissolve wipe between screens |
 | `src/edit/` | Tool building blocks: `GlyphGrid` (a character + color grid document) with `lineCells`, `rectCells`, `floodFill`; `History` (undo/redo); `Library` (named JSON documents in localStorage, in memory headless) |
-| `examples/editor/` | The editor (`examples/editor.html`): map editor for Runestead and Orbkeep levels with checks and play test, and a glyph sprite painter that can save Runestead building art |
+| `examples/editor/` | The editor (`examples/editor.html`): map editor for Runestead, Orbkeep and Wickrun levels (big maps scroll) with checks and play test, and a glyph sprite painter that can save Runestead building art |
 | `src/render/canvas2d.ts` | Canvas 2D backend with dirty-cell redraw |
 | `src/sketch/sketch.ts` | p5.js-style `sketch()` API and `headless()` for tests |
-| `examples/sketches/` | Games and demos: Runestead (RTS, in its own folder: data tables, rules, autoplayer, drawing, screens), Driftchord, Orbkeep, Bricksmith, Glyph Raid, Pong, lit cube, plasma, starfield, glyph rain |
+| `examples/sketches/` | Games and demos: Wickrun (platformer, in its own folder: levels, rules, look-ahead autoplayer, drawing), Runestead (RTS, in its own folder: data tables, rules, autoplayer, drawing, screens), Driftchord, Orbkeep, Bricksmith, Glyph Raid, Pong, lit cube, plasma, starfield, glyph rain |
 | `tests/__golden__/` | Golden frames: expected cell grids per demo |
+
+## A platformer in a sketch
+
+```ts
+import { FollowCamera, PlatformerController, TileMap, drawTileMap, newBody, sketch } from './src';
+
+const { map, markers } = TileMap.parse([
+  '########################################',
+  '#......................................#',
+  '#.............-----.......^^^..........#',
+  '#.P....../####\\........................#',
+  '########################################',
+]);
+const start = markers.find((m) => m.ch === 'P')!;
+
+sketch({ cols: 80, rows: 45 }, (g) => {
+  g.input.bind('jump', ['Space', 'ArrowUp']);
+  const body = newBody(start.x, start.y - 1, 0.8, 1.8);
+  const ctl = new PlatformerController({ jumpHeight: 4 });
+  const cam = new FollowCamera(g.cols, g.rows, map.w, map.h);
+  g.update = (dt) => {
+    ctl.step(body, map, { x: g.input.axis('left', 'right'), jump: g.pressed('jump'), jumpHeld: g.down('jump'), down: g.down('down') }, dt);
+    cam.follow(body.x, body.y + body.h, dt, ctl.facing, body.onGround);
+  };
+  g.draw = () => {
+    g.clear();
+    drawTileMap(g.buffer, map, cam, { x: 0, y: 0, w: g.cols, h: g.rows }, (buf, x, y, _t, ch) => buf.set(x, y, ch));
+    g.char(cam.toScreenX(body.x), cam.toScreenY(body.y), 'o');
+    g.char(cam.toScreenX(body.x), cam.toScreenY(body.y) + 1, 'A');
+  };
+});
+```
 
 ## Particles and music in a sketch
 

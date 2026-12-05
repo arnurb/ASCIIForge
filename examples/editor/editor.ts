@@ -24,7 +24,7 @@ import {
 } from '../../src';
 import { BUILDINGS, type BuildingType } from '../sketches/runestead/data';
 import { cellHash } from '../sketches/runestead/draw';
-import { MAP_KINDS, type MapKind, runesteadKind } from './kinds';
+import { MAP_KINDS, type MapKind, runesteadKind, wickrunKind } from './kinds';
 
 /**
  * The ASCIIForge editor: a map editor for Runestead and Orbkeep levels and a
@@ -106,6 +106,11 @@ interface Canvas {
   ox: number;
   oy: number;
   sx: number;
+  /** Scrolled view for maps bigger than the screen: first cell shown and cells shown. */
+  vx?: number;
+  vy?: number;
+  vw?: number;
+  vh?: number;
   tool: Tool;
   /** The drag in progress; tool and ink are fixed when it starts. */
   stroke?: { button: 'left' | 'right'; tool: Tool; ch: string; color: Color; x0: number; y0: number; lx: number; ly: number };
@@ -138,8 +143,11 @@ function setupEditor(g: Sketch, options: EditorOptions): void {
   const cellAt = (cv: Canvas): { x: number; y: number } | undefined => {
     const p = g.pointer;
     if (!p.inside) return undefined;
-    const x = Math.floor((p.x - cv.ox) / cv.sx);
-    const y = Math.floor(p.y - cv.oy);
+    const lx = Math.floor((p.x - cv.ox) / cv.sx);
+    const ly = Math.floor(p.y - cv.oy);
+    if (cv.vw !== undefined && (lx < 0 || ly < 0 || lx >= cv.vw || ly >= (cv.vh ?? 0))) return undefined;
+    const x = lx + (cv.vx ?? 0);
+    const y = ly + (cv.vy ?? 0);
     return cv.grid.inside(x, y) ? { x, y } : undefined;
   };
 
@@ -260,6 +268,10 @@ function setupEditor(g: Sketch, options: EditorOptions): void {
     mapCv.sx = k.scaleX;
     mapCv.ox = 1;
     mapCv.oy = 2;
+    mapCv.vx = 0;
+    mapCv.vy = 0;
+    mapCv.vw = Math.min(k.w, Math.floor((PX - 2) / k.scaleX));
+    mapCv.vh = Math.min(k.h, EDITOR_ROWS - 4);
     mapName = name;
     mapDirty = false;
     tile = k.tiles[1]!.ch;
@@ -270,11 +282,13 @@ function setupEditor(g: Sketch, options: EditorOptions): void {
       title: 'Tiles',
       keyboard: false,
       theme,
-      items: k.tiles.map((t, i) => ({ label: `   ${t.name}`, action: t.ch, hotkey: `Digit${i + 1}`, hint: () => (tile === t.ch ? '◄' : String(i + 1)) })),
+      items: k.tiles.map((t, i) => ({ label: `   ${t.name}`, action: t.ch, hotkey: i < 9 ? `Digit${i + 1}` : undefined, hint: () => (tile === t.ch ? '◄' : i < 9 ? String(i + 1) : '') })),
     });
+    // Kinds with many tiles pack the panel tighter.
+    const gap = k.tiles.length > 9 ? 0 : 1;
     mapTools.x = PX;
-    mapTools.y = tilesMenu.y + tilesMenu.height + 1;
-    mapFile.y = mapTools.y + mapTools.height + 1;
+    mapTools.y = tilesMenu.y + tilesMenu.height + gap;
+    mapFile.y = mapTools.y + mapTools.height + gap;
     if (screens.top !== mapScreen) screens.reset(mapScreen, undefined, { wipe: 0.35 });
   };
 
@@ -342,6 +356,29 @@ function setupEditor(g: Sketch, options: EditorOptions): void {
     screens.reset(home, undefined, { wipe: 0.35 });
   };
 
+  /** Scroll big maps: arrow keys, or the wheel (along the longer way; Shift for the other). */
+  let scrollCarry = 0;
+  const scrollMap = () => {
+    const vw = mapCv.vw ?? kind.w;
+    const vh = mapCv.vh ?? kind.h;
+    if (vw >= kind.w && vh >= kind.h) return;
+    const dt = 1 / 60;
+    scrollCarry += dt * 40;
+    const n = Math.floor(scrollCarry);
+    scrollCarry -= n;
+    let dx = (g.key('ArrowRight') ? n : 0) - (g.key('ArrowLeft') ? n : 0);
+    let dy = (g.key('ArrowDown') ? n : 0) - (g.key('ArrowUp') ? n : 0);
+    const wheel = g.pointer.wheel;
+    if (wheel) {
+      const wide = kind.w - vw >= kind.h - vh;
+      const shift = g.key('ShiftLeft') || g.key('ShiftRight');
+      if (wide !== shift) dx += wheel * 6;
+      else dy += wheel * 3;
+    }
+    mapCv.vx = Math.max(0, Math.min(kind.w - vw, (mapCv.vx ?? 0) + dx));
+    mapCv.vy = Math.max(0, Math.min(kind.h - vh, (mapCv.vy ?? 0) + dy));
+  };
+
   const mapScreen: Screen = {
     name: 'map',
     update() {
@@ -353,6 +390,7 @@ function setupEditor(g: Sketch, options: EditorOptions): void {
       const a = mapFile.update(g);
       if (a) runMapAction(a);
       if (screens.top !== mapScreen) return;
+      scrollMap();
       const changed = paint(
         mapCv,
         (b) => ({ ch: b === 'left' ? tile : kind.blank, color: 0 }),
@@ -366,18 +404,35 @@ function setupEditor(g: Sketch, options: EditorOptions): void {
     },
     draw() {
       g.clear(' ', C.fg, rgb(0, 0, 0));
-      topBar(`${kind.title}: ${mapName ?? 'untitled'}${mapDirty ? ' *' : ''}`, `${kind.w}x${kind.h}`);
+      const scrolls = (mapCv.vw ?? kind.w) < kind.w || (mapCv.vh ?? kind.h) < kind.h;
+      topBar(`${kind.title}: ${mapName ?? 'untitled'}${mapDirty ? ' *' : ''}`, scrolls ? `${kind.w}x${kind.h}  view ${mapCv.vx},${mapCv.vy}  arrows/wheel scroll` : `${kind.w}x${kind.h}`);
       const gr = mapCv.grid;
-      drawFrame(buf, mapCv.ox - 1, mapCv.oy - 1, gr.w * mapCv.sx + 2, gr.h + 2, { style: 'single', fg: theme.border });
-      for (let y = 0; y < gr.h; y++) for (let x = 0; x < gr.w; x++) kind.drawTile(buf, mapCv.ox + x * mapCv.sx, mapCv.oy + y, gr.get(x, y), x, y, g.time);
-      kind.overlay?.(buf, gr, mapCv.ox, mapCv.oy);
+      const vx = mapCv.vx ?? 0;
+      const vy = mapCv.vy ?? 0;
+      const vw = mapCv.vw ?? gr.w;
+      const vh = mapCv.vh ?? gr.h;
+      drawFrame(buf, mapCv.ox - 1, mapCv.oy - 1, vw * mapCv.sx + 2, vh + 2, { style: 'single', fg: theme.border });
+      for (let y = 0; y < vh; y++) for (let x = 0; x < vw; x++) kind.drawTile(buf, mapCv.ox + x * mapCv.sx, mapCv.oy + y, gr.get(vx + x, vy + y), vx + x, vy + y, g.time);
+      kind.overlay?.(buf, gr, mapCv.ox - vx * mapCv.sx, mapCv.oy - vy);
+      // Scroll bars on the frame for maps bigger than the view.
+      if (vw < gr.w) {
+        const len = Math.max(2, Math.round((vw / gr.w) * vw));
+        const at0 = Math.round((vx / (gr.w - vw)) * (vw - len));
+        for (let i = 0; i < len; i++) buf.set(mapCv.ox + at0 + i, mapCv.oy + vh, '━', theme.accent);
+      }
+      if (vh < gr.h) {
+        const len = Math.max(2, Math.round((vh / gr.h) * vh));
+        const at0 = Math.round((vy / (gr.h - vh)) * (vh - len));
+        for (let i = 0; i < len; i++) buf.set(mapCv.ox + vw * mapCv.sx, mapCv.oy + at0 + i, '┃', theme.accent);
+      }
       // Shape preview and cursor.
       const at = cellAt(mapCv);
+      const inView = (c: { x: number; y: number }) => c.x >= vx && c.y >= vy && c.x < vx + vw && c.y < vy + vh;
       if (mapCv.stroke && at) {
         const ch = mapCv.stroke.ch;
-        for (const c of shapeCells(mapCv, at)) kind.drawTile(buf, mapCv.ox + c.x * mapCv.sx, mapCv.oy + c.y, ch, c.x, c.y, g.time);
+        for (const c of shapeCells(mapCv, at)) if (inView(c)) kind.drawTile(buf, mapCv.ox + (c.x - vx) * mapCv.sx, mapCv.oy + c.y - vy, ch, c.x, c.y, g.time);
       }
-      if (at) for (let i = 0; i < mapCv.sx; i++) { const k = buf.index(mapCv.ox + at.x * mapCv.sx + i, mapCv.oy + at.y); if (k >= 0) buf.bg[k] = rgb(120, 90, 30); }
+      if (at) for (let i = 0; i < mapCv.sx; i++) { const k = buf.index(mapCv.ox + (at.x - vx) * mapCv.sx + i, mapCv.oy + at.y - vy); if (k >= 0) buf.bg[k] = rgb(120, 90, 30); }
       // Panel.
       tilesMenu.draw(buf);
       kind.tiles.forEach((t, i) => kind.drawTile(buf, tilesMenu.x + 5, tilesMenu.y + 1 + i, t.ch, 3, 1, 0));
@@ -387,9 +442,9 @@ function setupEditor(g: Sketch, options: EditorOptions): void {
       const py = mapFile.y + mapFile.height + 1;
       if (problems.length) {
         buf.text(PX, py, 'Before it plays:', C.bad);
-        problems.slice(0, 4).forEach((p, i) => buf.text(PX + 1, py + 1 + i, `- ${p}`.slice(0, 34), C.fg));
+        problems.slice(0, Math.max(1, EDITOR_ROWS - 3 - py)).forEach((p, i) => buf.text(PX + 1, py + 1 + i, `- ${p}`.slice(0, 34), C.fg));
       } else buf.text(PX, py, 'Ready to play test (T)', C.good);
-      bottomBar(at ? `${at.x},${at.y}  ${kind.tiles.find((t) => t.ch === gr.get(at.x, at.y))?.name ?? gr.get(at.x, at.y)}` : 'left: paint   right: erase   1-8 tiles   P L R B F I tools', 'map');
+      bottomBar(at ? `${at.x},${at.y}  ${kind.tiles.find((t) => t.ch === gr.get(at.x, at.y))?.name ?? gr.get(at.x, at.y)}` : 'left: paint   right: erase   1-9 tiles   P L R B F I tools', 'map');
     },
   };
 
@@ -596,28 +651,31 @@ function setupEditor(g: Sketch, options: EditorOptions): void {
     kind: string;
     name: string;
     builtin?: boolean;
+    rows?: string[];
   }
   let openMenu: Menu<OpenItem> | undefined;
   let armedDelete: { name: string; time: number } | undefined;
-  const KIND_LABEL: Record<string, string> = { 'runestead-map': 'Runestead', 'orbkeep-map': 'Orbkeep', sprite: 'sprite', 'runestead-art': 'bldg art' };
+  const KIND_LABEL: Record<string, string> = { 'runestead-map': 'Runestead', 'orbkeep-map': 'Orbkeep', 'wickrun-map': 'Wickrun', sprite: 'sprite', 'runestead-art': 'bldg art' };
 
-  const buildOpenMenu = () => {
+  const buildOpenMenu = (only?: string) => {
     const items: MenuItem<OpenItem>[] = [
       { label: 'Runestead: built-in map', action: { kind: 'runestead-map', name: '', builtin: true }, hint: 'built-in' },
       { label: 'Orbkeep: built-in keep', action: { kind: 'orbkeep-map', name: '', builtin: true }, hint: 'built-in' },
+      ...(wickrunKind.builtins ?? []).map((b) => ({ label: `Wickrun: ${b.name}`, action: { kind: 'wickrun-map', name: '', builtin: true, rows: b.rows }, hint: 'built-in' })),
     ];
     for (const e of lib.list()) {
       if (!KIND_LABEL[e.kind]) continue;
       const label = e.kind === 'runestead-art' ? `${BUILDINGS[e.name as BuildingType]?.name ?? e.name} art` : e.name;
       items.push({ label: label.slice(0, 30), action: { kind: e.kind, name: e.name }, hint: KIND_LABEL[e.kind] });
     }
+    if (only) items.splice(0, items.length, ...items.filter((it) => it.action.kind === only));
     openMenu = new Menu<OpenItem>({ x: 0, y: 0, w: 46, items, title: 'Open (Delete removes a saved one)', theme }).centerOn(EDITOR_COLS / 2, EDITOR_ROWS / 2);
   };
 
   const openItem = (it: OpenItem) => {
     const k = MAP_KINDS.find((m) => m.id === it.kind);
     if (k) {
-      if (it.builtin) openMap(k, k.builtin, undefined);
+      if (it.builtin) openMap(k, it.rows ?? k.builtin, undefined);
       else {
         const d = lib.load<{ rows: string[] }>(k.id, it.name);
         if (d) openMap(k, d.rows, it.name);
@@ -628,11 +686,13 @@ function setupEditor(g: Sketch, options: EditorOptions): void {
     if (d) openSprite(GlyphGrid.fromRows(d.rows, ' ', d.colors), it.kind === 'sprite' ? it.name : undefined);
   };
 
-  const openDialog: Screen = {
+  let openOnly: string | undefined;
+  const openDialog: Screen<{ only?: string }> = {
     name: 'open',
     overlay: true,
-    enter() {
-      buildOpenMenu();
+    enter(d) {
+      openOnly = d?.only;
+      buildOpenMenu(openOnly);
       armedDelete = undefined;
     },
     update(dt) {
@@ -650,7 +710,7 @@ function setupEditor(g: Sketch, options: EditorOptions): void {
         if (armedDelete?.name === key && armedDelete.time > 0) {
           lib.remove(sel.kind, sel.name);
           say(`Deleted "${sel.name}"`);
-          buildOpenMenu();
+          buildOpenMenu(openOnly);
           armedDelete = undefined;
         } else {
           armedDelete = { name: key, time: 2.5 };
@@ -754,8 +814,9 @@ function setupEditor(g: Sketch, options: EditorOptions): void {
         '  Z undo   Y redo',
         '',
         'MAPS',
-        '  1-8 pick a tile. Hall, Warcamp and the Orbkeep start are unique:',
-        '  painting one moves it. The panel lists what the map still needs.',
+        '  1-9 or click pick a tile. Hall, Warcamp and the starts and exits are',
+        '  unique: painting one moves it. The panel lists what a map still needs.',
+        '  Big maps (Wickrun) scroll: arrow keys, or the wheel (Shift: other way).',
         '  T play test: saves the map and opens the game with it in a new tab.',
         '',
         'SPRITES',
@@ -791,6 +852,8 @@ function setupEditor(g: Sketch, options: EditorOptions): void {
       { label: 'Edit the Runestead map', action: 'edit-rs' },
       { label: 'New Orbkeep map', action: 'new-ok' },
       { label: 'Edit the Orbkeep keep', action: 'edit-ok' },
+      { label: 'New Wickrun level', action: 'new-wr' },
+      { label: 'Edit a Wickrun level', action: 'edit-wr' },
       { label: 'New sprite', action: 'sprite' },
       { label: 'Open saved...', action: 'open', hint: () => `${lib.list().length}` },
       { label: 'Help', action: 'help' },
@@ -806,6 +869,8 @@ function setupEditor(g: Sketch, options: EditorOptions): void {
       else if (a === 'edit-rs') openMap(rsKind, rsKind.builtin, undefined);
       else if (a === 'new-ok') openMap(okKind, okKind.empty(), undefined);
       else if (a === 'edit-ok') openMap(okKind, okKind.builtin, undefined);
+      else if (a === 'new-wr') openMap(wickrunKind, wickrunKind.empty(), undefined);
+      else if (a === 'edit-wr') screens.push(openDialog, { only: 'wickrun-map' });
       else if (a === 'sprite') {
         const gr = new GlyphGrid(5, 3);
         BUILDINGS.hall.art.forEach((r, y) => [...r].forEach((ch, x) => gr.set(x, y, ch)));
@@ -836,7 +901,7 @@ function setupEditor(g: Sketch, options: EditorOptions): void {
       const bw = bannerWidth(word, { scaleX: 2 });
       buf.rect(0, 8, EDITOR_COLS, 9, ' ', C.fg, rgb(0, 0, 0));
       g.banner(Math.floor((EDITOR_COLS - bw) / 2), 9, word, theme.accent, { scaleX: 2 });
-      drawCentered(buf, EDITOR_COLS / 2, 15, 'maps for Runestead and Orbkeep  .  glyph sprites', C.fg, rgb(0, 0, 0));
+      drawCentered(buf, EDITOR_COLS / 2, 15, 'maps for Runestead, Orbkeep and Wickrun  .  glyph sprites', C.fg, rgb(0, 0, 0));
       homeMenu.draw(buf);
       drawCentered(buf, EDITOR_COLS / 2, 36, 'arrows + Enter, or click', C.dim, rgb(0, 0, 0));
       bottomBar('ASCIIForge editor: saves stay in this browser; export to share', 'home');

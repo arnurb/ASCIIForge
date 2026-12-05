@@ -1,5 +1,8 @@
 import { type CellBuffer, type Color, type GlyphGrid, rgb } from '../../src';
 import { KEEP } from '../sketches/orbkeep';
+import { routeField } from '../sketches/wickrun/bot';
+import { LEVELS as WICK_LEVELS } from '../sketches/wickrun/levels';
+import { buildWorld } from '../sketches/wickrun/rules';
 import { BUILDINGS, DEFAULT_MAP } from '../sketches/runestead/data';
 import { drawGround, PAL } from '../sketches/runestead/draw';
 import { Ground, parseMap } from '../sketches/runestead/rules';
@@ -17,7 +20,7 @@ export interface Tile {
 }
 
 export interface MapKind {
-  id: 'runestead-map' | 'orbkeep-map';
+  id: 'runestead-map' | 'orbkeep-map' | 'wickrun-map';
   title: string;
   /** Library kind, and the demo id that plays it. */
   demo: string;
@@ -29,6 +32,8 @@ export interface MapKind {
   /** What the eraser (right button) paints. */
   blank: string;
   builtin: string[];
+  /** Built-in maps to offer in Open, when there is more than one. */
+  builtins?: { name: string; rows: string[] }[];
   /** A fresh map. */
   empty(): string[];
   /** Problems that stop the map from playing well. Empty when fine. */
@@ -158,4 +163,89 @@ export const orbkeepKind: MapKind = {
   },
 };
 
-export const MAP_KINDS: MapKind[] = [runesteadKind, orbkeepKind];
+const WR: Record<string, [Color, Color?]> = {
+  '#': [rgb(170, 150, 128), rgb(34, 29, 24)],
+  '=': [rgb(200, 104, 76), rgb(44, 18, 12)],
+  '-': [rgb(214, 168, 96)],
+  '^': [rgb(210, 214, 226)],
+  '~': [rgb(255, 150, 40), rgb(70, 16, 4)],
+  '/': [rgb(196, 176, 120), rgb(34, 29, 24)],
+  '\\': [rgb(196, 176, 120), rgb(34, 29, 24)],
+  P: [rgb(110, 170, 255)],
+  '*': [rgb(255, 196, 70)],
+  C: [rgb(255, 130, 40)],
+  m: [rgb(236, 84, 70)],
+  S: [rgb(120, 230, 120)],
+  X: [rgb(240, 200, 110), rgb(50, 36, 10)],
+  M: [rgb(150, 176, 214), rgb(24, 30, 44)],
+  V: [rgb(150, 176, 214), rgb(24, 30, 44)],
+  ':': [rgb(150, 176, 214)],
+  '.': [rgb(46, 44, 58)],
+};
+
+/** Cache for the reachability check, which is too slow to run every frame. */
+let wickChecked: { key: string; out: string[] } | undefined;
+
+export const wickrunKind: MapKind = {
+  id: 'wickrun-map',
+  title: 'Wickrun level',
+  demo: 'wickrun',
+  w: 160,
+  h: 48,
+  scaleX: 1,
+  blank: '.',
+  tiles: [
+    { ch: '.', name: 'air' },
+    { ch: '#', name: 'rock' },
+    { ch: '=', name: 'brick' },
+    { ch: '-', name: 'plank (one-way)' },
+    { ch: '/', name: 'ramp up' },
+    { ch: '\\', name: 'ramp down' },
+    { ch: '^', name: 'spikes' },
+    { ch: '~', name: 'lava' },
+    { ch: '*', name: 'ember' },
+    { ch: 'm', name: 'mite' },
+    { ch: 'C', name: 'brazier (save)' },
+    { ch: 'S', name: 'spring' },
+    { ch: 'M', name: 'lift, sideways' },
+    { ch: 'V', name: 'lift, up and down' },
+    { ch: ':', name: 'lift stop' },
+    { ch: 'P', name: 'start', unique: true },
+    { ch: 'X', name: 'exit', unique: true },
+  ],
+  builtin: WICK_LEVELS[0]!.rows,
+  builtins: WICK_LEVELS.map((l) => ({ name: l.name, rows: l.rows })),
+  empty() {
+    return Array.from({ length: this.h }, (_, y) =>
+      Array.from({ length: this.w }, (_, x) => {
+        if (x === 0 || x === this.w - 1 || y === 0 || y >= this.h - 4) return '#';
+        if (y === this.h - 5 && x === 3) return 'P';
+        if (y === this.h - 5 && x === this.w - 5) return 'X';
+        return '.';
+      }).join(''),
+    );
+  },
+  check(rows) {
+    const key = rows.join('\n');
+    if (wickChecked?.key === key) return wickChecked.out;
+    const out: string[] = [];
+    const all = rows.join('');
+    if (!all.includes('P')) out.push('place the start (P)');
+    if (!all.includes('X')) out.push('place the exit (X)');
+    if (!out.length) {
+      const w = buildWorld(rows);
+      const field = routeField(w, rows);
+      const x = Math.floor(w.player.x + w.player.w / 2);
+      const y = Math.floor(w.player.y + w.player.h - 0.05);
+      if (field[y * w.map.w + x]! >= 1 << 28) out.push('the exit looks out of reach');
+    }
+    wickChecked = { key, out };
+    return out;
+  },
+  drawTile(buf, x, y, ch) {
+    const [fg, bg] = WR[ch] ?? [rgb(200, 200, 200)];
+    buf.set(x, y, ch === '.' ? ((x + y) % 4 ? ' ' : '.') : ch, fg, bg ?? rgb(8, 9, 12));
+  },
+};
+
+export const MAP_KINDS: MapKind[] = [runesteadKind, orbkeepKind, wickrunKind];
