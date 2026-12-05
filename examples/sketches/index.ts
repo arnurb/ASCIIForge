@@ -1,4 +1,5 @@
 import type { SketchSetup } from '../../src';
+import { afterglyph, makeAfterglyph } from './afterglyph';
 import { bricksmith } from './bricksmith';
 import { cube } from './cube';
 import { driftchord } from './driftchord';
@@ -25,6 +26,8 @@ export interface Demo {
 }
 
 export const demos: Demo[] = [
+  { id: 'afterglyph', title: 'Afterglyph', blurb: 'Rule-pushing puzzle where rules name symbols and arrive late. [#] IS PUSH moves every #, and IS 3 only takes hold three moves on, then lingers three moves after you break it.', setup: afterglyph,
+    mapKind: 'afterglyph-map', load: (map) => makeAfterglyph({ map }) },
   { id: 'unspell', title: 'Unspell', blurb: 'Rule-writing puzzle: the world is spelled in letters. Pull letters out of words to break them, spell new sentences, and flip the board so every line reads backwards.', setup: unspell,
     mapKind: 'unspell-map', load: (map) => makeUnspell({ map }) },
   { id: 'wickrun', title: 'Wickrun', blurb: 'Platformer: carry a lamp through a dark quarry, ride lifts over lava, stomp mites, relight braziers as checkpoints and find the way out.', setup: wickrun,
