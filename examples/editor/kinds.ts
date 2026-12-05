@@ -5,6 +5,8 @@ import { LEVELS as WICK_LEVELS } from '../sketches/wickrun/levels';
 import { buildWorld } from '../sketches/wickrun/rules';
 import { LEVELS as UNSPELL_LEVELS } from '../sketches/unspell/levels';
 import { parseLevel as parseUnspell } from '../sketches/unspell/rules';
+import { LEVELS as AFTER_LEVELS } from '../sketches/afterglyph/levels';
+import { GLYPHS, kindOf, NAME_TILE, parseLevel as parseAfter, PROP_TILE, TILE_NAME } from '../sketches/afterglyph/rules';
 import { BUILDINGS, DEFAULT_MAP } from '../sketches/runestead/data';
 import { drawGround, PAL } from '../sketches/runestead/draw';
 import { Ground, parseMap } from '../sketches/runestead/rules';
@@ -22,7 +24,7 @@ export interface Tile {
 }
 
 export interface MapKind {
-  id: 'runestead-map' | 'orbkeep-map' | 'wickrun-map' | 'unspell-map';
+  id: 'runestead-map' | 'orbkeep-map' | 'wickrun-map' | 'unspell-map' | 'afterglyph-map';
   title: string;
   /** Library kind, and the demo id that plays it. */
   demo: string;
@@ -307,4 +309,96 @@ export const unspellKind: MapKind = {
   },
 };
 
-export const MAP_KINDS: MapKind[] = [runesteadKind, orbkeepKind, wickrunKind, unspellKind];
+const AG_GLYPH_NAME: Record<string, string> = { '@': 'you', '#': 'wall', '~': 'water', '+': 'crate', '*': 'star', '%': 'vine' };
+const AG_INK: Record<string, [Color, Color]> = {
+  '@': [rgb(255, 236, 120), rgb(10, 11, 16)],
+  '#': [rgb(176, 182, 204), rgb(44, 47, 62)],
+  '~': [rgb(110, 170, 255), rgb(14, 34, 78)],
+  '+': [rgb(226, 170, 110), rgb(62, 40, 22)],
+  '*': [rgb(255, 226, 100), rgb(10, 11, 16)],
+  '%': [rgb(110, 210, 120), rgb(18, 46, 26)],
+};
+const AG_PROP_INK: Record<string, [Color, Color]> = {
+  YOU: [rgb(255, 236, 120), rgb(84, 70, 16)],
+  PUSH: [rgb(226, 170, 110), rgb(80, 48, 20)],
+  STOP: [rgb(255, 120, 110), rgb(92, 24, 24)],
+  WIN: [rgb(150, 255, 140), rgb(22, 80, 30)],
+  SINK: [rgb(110, 190, 255), rgb(16, 46, 96)],
+};
+
+/**
+ * Afterglyph levels: symbols, name tiles for them (a h w c s v), IS tiles
+ * with their delay (0-9) and property tiles (Y P S W K). Two screen cells
+ * per tile, so a tile shows a short label: [# for a name, I3 for IS 3, PU
+ * for PUSH.
+ */
+export const afterglyphKind: MapKind = {
+  id: 'afterglyph-map',
+  title: 'Afterglyph level',
+  demo: 'afterglyph',
+  w: 18,
+  h: 11,
+  scaleX: 2,
+  blank: '.',
+  tiles: [
+    { ch: '.', name: 'floor' },
+    ...GLYPHS.map((g) => ({ ch: g, name: AG_GLYPH_NAME[g]! })),
+    ...GLYPHS.map((g) => ({ ch: NAME_TILE[g], name: `name [${g}]` })),
+    ...'012345'.split('').map((d) => ({ ch: d, name: d === '0' ? 'IS' : `IS ${d} (late)` })),
+    ...Object.entries(PROP_TILE).map(([ch, p]) => ({ ch, name: p })),
+  ],
+  builtin: AFTER_LEVELS[0]!.rows,
+  builtins: AFTER_LEVELS.map((l) => ({ name: l.name, rows: l.rows })),
+  empty() {
+    const rows: string[][] = Array.from({ length: this.h }, () => Array.from({ length: this.w }, () => '.'));
+    const put = (x: number, y: number, t: string) => t.split('').forEach((c, i) => (rows[y]![x + i] = c));
+    put(0, 0, '%%%%%%%%%%%%%%%%%%');
+    put(0, 1, '%a0Y.s0W.v0S.....%');
+    put(0, 2, '%%%%%%%%%%%%%%%%%%');
+    put(2, 5, '@');
+    put(6, 5, 'h3S');
+    put(12, 4, '###');
+    put(12, 5, '#*#');
+    put(12, 6, '###');
+    return rows.map((r) => r.join(''));
+  },
+  check(rows) {
+    const out: string[] = [];
+    const s = parseAfter(rows);
+    const all = rows.join('');
+    const rules = s.written.map((r) => r.then);
+    if (!rules.includes('YOU') && !all.includes('Y')) out.push('no YOU tile: nothing can move');
+    else if (!s.written.some((r) => r.then === 'YOU' && s.things.some((t) => t.ch === r.glyph))) {
+      if (!s.things.some((t) => t.ch === '@')) out.push('nothing is YOU yet: add [@] IS YOU and an @');
+    }
+    if (!rules.includes('WIN') && !all.includes('W')) out.push('no WIN tile: there is no way to win');
+    return out;
+  },
+  drawTile(buf, x, y, ch) {
+    const k = kindOf(ch);
+    let text = '. ';
+    let fg = rgb(46, 46, 60);
+    let bg = rgb(10, 11, 16);
+    if (k === 'glyph') {
+      [fg, bg] = AG_INK[ch]!;
+      text = ch === '#' || ch === '%' || ch === '~' ? ch + ch : ch + ' ';
+    } else if (k === 'name') {
+      const g = TILE_NAME[ch]!;
+      fg = AG_INK[g]![0];
+      bg = rgb(60, 60, 72);
+      text = '[' + g;
+    } else if (k === 'is') {
+      fg = rgb(250, 250, 250);
+      bg = rgb(66, 66, 80);
+      text = ch === '0' ? 'IS' : 'I' + ch;
+    } else if (k === 'prop') {
+      const p = PROP_TILE[ch]!;
+      [fg, bg] = AG_PROP_INK[p]!;
+      text = p.slice(0, 2);
+    }
+    buf.set(x, y, text[0]!, fg, bg);
+    buf.set(x + 1, y, text[1]!, fg, bg);
+  },
+};
+
+export const MAP_KINDS: MapKind[] = [runesteadKind, orbkeepKind, wickrunKind, unspellKind, afterglyphKind];
