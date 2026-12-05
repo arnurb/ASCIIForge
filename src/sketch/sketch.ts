@@ -20,6 +20,13 @@ export interface SketchOptions {
   fontSize?: number;
   fontFamily?: string;
   clearColor?: Color;
+  /**
+   * Browser only. Listen for keys and play sound. Default true. Turn it off for
+   * previews and thumbnails that should run on their own without taking input.
+   */
+  interactive?: boolean;
+  /** Browser only. Start the loop right away. Default true. */
+  autostart?: boolean;
 }
 
 /**
@@ -181,8 +188,11 @@ export function sketch(options: SketchOptions, setup: SketchSetup, parent?: HTML
     fontFamily: options.fontFamily,
     clearColor: options.clearColor,
   });
-  g.input.attach(window);
-  g.sound.attach(window);
+  const interactive = options.interactive ?? true;
+  if (interactive) {
+    g.input.attach(window);
+    g.sound.attach(window);
+  }
   setup(g);
   const loop = new FixedStepLoop(
     {
@@ -194,7 +204,7 @@ export function sketch(options: SketchOptions, setup: SketchSetup, parent?: HTML
     },
     { stepRate: options.stepRate },
   );
-  loop.start();
+  if (options.autostart ?? true) loop.start();
   return {
     g,
     loop,
