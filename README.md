@@ -28,36 +28,33 @@ sketch({ cols: 80, rows: 40 }, (g) => {
 });
 ```
 
-## Layout
+## Architecture
 
-| Path | What |
-| --- | --- |
-| `src/core/cell-buffer.ts` | The cell grid: typed arrays for glyph, fg, bg, depth |
-| `src/core/loop.ts` | Fixed-step simulation, variable-rate render |
-| `src/core/input.ts` | Action-based keyboard input |
-| `src/core/pointer.ts` | Mouse and touch in cell coordinates (`g.pointer`): position, left and right button edges, drag start, wheel |
-| `src/core/world.ts` | Object management: `World` (ids, tags, systems, deferred removal, `pick` for hit-testing) and `ObjectPool` |
-| `src/core/ramp.ts` | Brightness-to-glyph ramps |
-| `src/core/pixels.ts` | Half-block pixels: two square pixels per cell (`g.pixel`, `g.pixelRect`) |
-| `src/core/pixel-font.ts` | 3x5 font: half-block pixels (`g.bigText`) or ASCII-art banners in cells (`g.banner`) |
-| `src/core/collide.ts` | Box overlap, swept collision (no tunnelling), `sweepAll` for the first hit among many boxes |
-| `src/core/debris.ts` | `Debris`: bursts of flying, fading characters for explosions and broken bricks |
-| `src/platformer/` | Platformer kit: `TileMap` (solid, one-way, hazard and ramp tiles from text rows, plus markers), kinematic `moveBody` (axis-separated, no tunnelling, ramps, step-up, floor snapping), `PlatformerController` (acceleration, variable jump, coyote time, jump buffering, drop-through), `FollowCamera` (dead zone, look-ahead, landing-based vertical framing, level clamping) and `drawTileMap`, `MovingPlatform` (riders carried), `Patroller`, `stomp`, `collect`, `Checkpoints` |
-| `src/raycast/grid-map.ts` | Tile maps: DDA `castRay`, `lineOfSight`, sliding `moveCircle`, BFS `flowField` / `findPath`, and `findPathNear` to reach the closest side of a building or tree |
-| `src/raycast/raycaster.ts` | `Raycaster`: glyph-shaded textured walls, fading floor and ceiling, ASCII-art billboard sprites with sizes for distance |
-| `src/audio/beeper.ts` | Chiptune tones via Web Audio (`g.beep`, `g.jingle` for note runs), with flat, pluck and pad envelopes |
-| `src/audio/music.ts` | Layered music (`g.music`): text patterns per stem, look-ahead scheduling on the audio clock, per-stem levels that fade with play, `pulse()` for visuals on the beat |
-| `src/particles/` | Particle system: struct-of-arrays `ParticlePool`, `Emitter`, fields (`DirectionalField`, `PointForce`, `Vortex`, `Cruise`, `Drag`, `UniformForce`, `Bounds`, `Recolor`, `Sink`, `Zone`), and `ParticleRenderer`, which draws thousands of particles as density and flow-direction glyphs |
-| `src/core/inventory.ts` | `Inventory`: counted items with caps, `canAfford` / `spend` / `missing` / `refund` on cost objects, change listeners |
-| `src/ui/draw.ts` | Interface chrome from characters: `drawFrame` (ascii, single, double, round, heavy boxes), `drawBar`, `wrapText`, `drawCentered`, `dimBuffer` for backdrops, a shared `Theme` |
-| `src/ui/widgets.ts` | Retained widgets driven by keyboard and mouse: `Menu` (arrows/Enter, hover/click, hotkeys, disabled items, hints), `Button` and `TextField` (typed text via `input.typed`) |
-| `src/ui/screens.ts` | `ScreenStack`: title, game, pause and dialog screens with push/pop/replace, overlays that draw over a frozen screen, and a dissolve wipe between screens |
-| `src/edit/` | Tool building blocks: `GlyphGrid` (a character + color grid document) with `lineCells`, `rectCells`, `floodFill`; `History` (undo/redo); `Library` (named JSON documents in localStorage, in memory headless) |
-| `examples/editor/` | The editor (`examples/editor.html`): map editor for Runestead, Orbkeep, Wickrun and Unspell levels (big maps scroll) with checks and play test, and a glyph sprite painter that can save Runestead building art |
-| `src/render/canvas2d.ts` | Canvas 2D backend with dirty-cell redraw |
-| `src/sketch/sketch.ts` | p5.js-style `sketch()` API and `headless()` for tests |
-| `examples/sketches/` | Games and demos: Ringward (radial tower defense, in its own folder: rules with foes, paddle deflection, foe-on-foe smashes, towers and waves, a CPU pilot, drawing), Unspell (rule-writing puzzle, in its own folder: word and sentence rules, mirror and flip pads, a push-based solver, levels with proven solutions, drawing), Wickrun (platformer, in its own folder: levels, rules, look-ahead autoplayer, drawing), Runestead (RTS, in its own folder: data tables, rules, autoplayer, drawing, screens), Driftchord, Orbkeep, Bricksmith, Glyph Raid, Pong, lit cube, plasma, starfield, glyph rain |
-| `tests/__golden__/` | Golden frames: expected cell grids per demo |
+ASCIIForge is layered the way most engines are described (runtime layers from the platform up to the game): each folder in `src/` is one module, and a module may only import from modules in lower layers. [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) has the details, the frame pipeline and the rules for adding a module.
+
+![ASCIIForge runtime architecture: browser, platform, core systems, resources, low-level subsystems, gameplay foundations, genre kits, application and tools, games](docs/architecture.svg)
+
+| Layer | Path | What |
+| --- | --- | --- |
+| 0 platform | `src/platform/` | Every browser API in one place: frame clock (`requestFrame`, `now`), keyboard and pointer listeners, Web Audio context and gesture unlock, `localStorage`, canvas mounting and device pixel ratio. Exported as `platform` |
+| 1 core | `src/core/` | `FixedStepLoop` (fixed-step simulation, variable-rate render), `Color` (`rgb`, `hsl`, `named`), seeded `Random`, `clamp` and `angleDelta` |
+| 2 assets | `src/assets/` | Brightness-to-glyph `ramps`; `Library`: named JSON documents (maps, sprites, saves) in localStorage, in memory headless |
+| 3 render | `src/render/` | `CellBuffer`, the cell grid every renderer draws into (typed arrays for glyph, fg, bg, depth); half-block pixels (`g.pixel`); the 3x5 font and ASCII-art banners (`g.banner`); the `Renderer` interface with the `Canvas2DRenderer` (dirty-cell redraw, cells snapped to device pixels, overflowing glyphs clipped to their cell) and `TextRenderer` (headless) backends |
+| 3 input | `src/input/` | Action-based keyboard `Input`; Mouse and touch in cell coordinates (`g.pointer`): position, left and right button edges, drag start, wheel |
+| 3 audio | `src/audio/` | Chiptune tones via Web Audio (`g.beep`, `g.jingle` for note runs), with flat, pluck and pad envelopes; Layered music (`g.music`): text patterns per stem, look-ahead scheduling on the audio clock, per-stem levels that fade with play, `pulse()` for visuals on the beat |
+| 3 physics | `src/physics/` | Box overlap, swept collision (no tunnelling), `sweepAll` for the first hit among many boxes; `GridMap` tile maps with DDA `castRay`, `lineOfSight`, sliding `moveCircle` |
+| 4 scene | `src/scene/` | Object management: `World` (ids, tags, systems, deferred removal, `pick` for hit-testing) and `ObjectPool` |
+| 4 particles | `src/particles/` | Particle system: struct-of-arrays `ParticlePool`, `Emitter`, fields (`DirectionalField`, `PointForce`, `Vortex`, `Cruise`, `Drag`, `UniformForce`, `Bounds`, `Recolor`, `Sink`, `Zone`), and `ParticleRenderer`, which draws thousands of particles as density and flow-direction glyphs; `Debris`: bursts of flying, fading characters for explosions and broken bricks |
+| 4 ui | `src/ui/` | Interface chrome from characters: `drawFrame` (ascii, single, double, round, heavy boxes), `drawBar`, `wrapText`, `drawCentered`, `dimBuffer` for backdrops, a shared `Theme`. Retained widgets driven by keyboard and mouse: `Menu` (arrows/Enter, hover/click, hotkeys, disabled items, hints), `Button` and `TextField` (typed text via `input.typed`). `ScreenStack`: title, game, pause and dialog screens with push/pop/replace, overlays that draw over a frozen screen, and a dissolve wipe between screens. `PauseMenu`, the shared pause menu |
+| 4 nav | `src/nav/` | BFS `flowField` / `findPath` over a `GridMap`, and `findPathNear` to reach the closest side of a building or tree |
+| 4 gameplay | `src/gameplay/` | `Inventory`: counted items with caps, `canAfford` / `spend` / `missing` / `refund` on cost objects, change listeners |
+| 5 kits | `src/kits/platformer/` | Platformer kit: `TileMap` (solid, one-way, hazard and ramp tiles from text rows, plus markers), kinematic `moveBody` (axis-separated, no tunnelling, ramps, step-up, floor snapping), `PlatformerController` (acceleration, variable jump, coyote time, jump buffering, drop-through), `FollowCamera` (dead zone, look-ahead, landing-based vertical framing, level clamping) and `drawTileMap`, `MovingPlatform` (riders carried), `Patroller`, `stomp`, `collect`, `Checkpoints` |
+| 5 kits | `src/kits/raycast/` | `Raycaster`: glyph-shaded textured walls, fading floor and ceiling, ASCII-art billboard sprites with sizes for distance |
+| 6 app | `src/app/` | p5.js-style `sketch()` API and `headless()` for tests |
+| 6 tools | `src/tools/` | Tool building blocks: `GlyphGrid` (a character + color grid document) with `lineCells`, `rectCells`, `floodFill`; `History` (undo/redo) |
+| games | `examples/sketches/` | Games and demos: Ringward (radial tower defense, in its own folder: rules with foes, paddle deflection, foe-on-foe smashes, towers and waves, a CPU pilot, drawing), Unspell (rule-writing puzzle, in its own folder: word and sentence rules, mirror and flip pads, a push-based solver, levels with proven solutions, drawing), Wickrun (platformer, in its own folder: levels, rules, look-ahead autoplayer, drawing), Runestead (RTS, in its own folder: data tables, rules, autoplayer, drawing, screens), Driftchord, Orbkeep, Bricksmith, Glyph Raid, Pong, lit cube, plasma, starfield, glyph rain |
+| tools | `examples/editor/` | The editor (`examples/editor.html`): map editor for Runestead, Orbkeep, Wickrun and Unspell levels (big maps scroll) with checks and play test, and a glyph sprite painter that can save Runestead building art |
+| tests | `tests/` | Unit tests per module and game, golden frames per demo in `tests/__golden__/`, and `architecture.test.ts`, which fails if a module imports from a higher layer or touches the browser outside `platform` |
 
 ## A platformer in a sketch
 

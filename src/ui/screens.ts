@@ -1,4 +1,4 @@
-import type { CellBuffer } from '../core/cell-buffer';
+import type { CellBuffer } from '../render/cell-buffer';
 
 /**
  * Screens (scenes): title, game, pause, game over. A ScreenStack holds them;

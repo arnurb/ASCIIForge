@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 758" width="1000" height="758" font-family="JetBrains Mono, Menlo, Consolas, monospace">
+<rect width="1000" height="758" fill="#0b0d10"/>
+<text x="500.0" y="38" fill="#e6e6e6" font-size="22" text-anchor="middle" font-weight="bold">ASCIIForge runtime architecture</text>
+<text x="500.0" y="58" fill="#8a919c" font-size="12" text-anchor="middle">each layer may only depend on the layers below it (checked by tests/architecture.test.ts)</text>
+<rect x="20" y="70" width="180" height="62" rx="4" fill="#e8c26a" fill-opacity="0.18" stroke="#e8c26a" stroke-opacity="0.6"/>
+<text x="110.0" y="105.0" fill="#e8c26a" font-size="12" font-weight="bold" text-anchor="middle">GAMES &amp; TOOLS</text>
+<rect x="210.0" y="70" width="468.8" height="62" rx="4" fill="#e8c26a" fill-opacity="0.10" stroke="#e8c26a" stroke-opacity="0.85"/>
+<text x="444.4" y="96" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Ringward · Afterglyph · Unspell · Wickrun · Runestead</text>
+<text x="444.4" y="115" fill="#aab1bc" font-size="10.5" text-anchor="middle">Driftchord · Orbkeep · Bricksmith · Glyph Raid · Pong · demos</text>
+<rect x="688.8" y="70" width="152.3" height="62" rx="4" fill="#e8c26a" fill-opacity="0.10" stroke="#e8c26a" stroke-opacity="0.85"/>
+<text x="764.9" y="96" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Editor</text>
+<text x="764.9" y="115" fill="#aab1bc" font-size="10.5" text-anchor="middle">examples/editor</text>
+<rect x="851.1" y="70" width="128.9" height="62" rx="4" fill="#e8c26a" fill-opacity="0.10" stroke="#e8c26a" stroke-opacity="0.85"/>
+<text x="915.5" y="96" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Landing</text>
+<text x="915.5" y="115" fill="#aab1bc" font-size="10.5" text-anchor="middle">examples/landing</text>
+<rect x="20" y="142" width="180" height="62" rx="4" fill="#7fd88f" fill-opacity="0.18" stroke="#7fd88f" stroke-opacity="0.6"/>
+<text x="110.0" y="173.0" fill="#7fd88f" font-size="12" font-weight="bold" text-anchor="middle">APPLICATION</text>
+<text x="110.0" y="189.0" fill="#7fd88f" fill-opacity="0.8" font-size="11" text-anchor="middle">layer 6</text>
+<rect x="210.0" y="142" width="495.7" height="62" rx="4" fill="#7fd88f" fill-opacity="0.10" stroke="#7fd88f" stroke-opacity="0.85"/>
+<text x="457.8" y="168" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Sketch API</text>
+<text x="457.8" y="187" fill="#aab1bc" font-size="10.5" text-anchor="middle">app · sketch() · headless() · g.text / g.beep / g.input</text>
+<rect x="715.7" y="142" width="264.3" height="62" rx="4" fill="#7fd88f" fill-opacity="0.10" stroke="#7fd88f" stroke-opacity="0.85"/>
+<text x="847.8" y="168" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Tool kit</text>
+<text x="847.8" y="187" fill="#aab1bc" font-size="10.5" text-anchor="middle">tools · GlyphGrid · History</text>
+<rect x="20" y="214" width="180" height="62" rx="4" fill="#6ccbd6" fill-opacity="0.18" stroke="#6ccbd6" stroke-opacity="0.6"/>
+<text x="110.0" y="245.0" fill="#6ccbd6" font-size="12" font-weight="bold" text-anchor="middle">GENRE KITS</text>
+<text x="110.0" y="261.0" fill="#6ccbd6" fill-opacity="0.8" font-size="11" text-anchor="middle">layer 5</text>
+<rect x="210.0" y="214" width="456.0" height="62" rx="4" fill="#6ccbd6" fill-opacity="0.10" stroke="#6ccbd6" stroke-opacity="0.85"/>
+<text x="438.0" y="240" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Platformer kit</text>
+<text x="438.0" y="259" fill="#aab1bc" font-size="10.5" text-anchor="middle">kits/platformer · TileMap · moveBody · controller · camera</text>
+<rect x="676.0" y="214" width="304.0" height="62" rx="4" fill="#6ccbd6" fill-opacity="0.10" stroke="#6ccbd6" stroke-opacity="0.85"/>
+<text x="828.0" y="240" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Raycast kit</text>
+<text x="828.0" y="259" fill="#aab1bc" font-size="10.5" text-anchor="middle">kits/raycast · Raycaster · billboards</text>
+<rect x="20" y="286" width="180" height="62" rx="4" fill="#78a8f0" fill-opacity="0.18" stroke="#78a8f0" stroke-opacity="0.6"/>
+<text x="110.0" y="317.0" fill="#78a8f0" font-size="12" font-weight="bold" text-anchor="middle">GAMEPLAY FOUNDATIONS</text>
+<text x="110.0" y="333.0" fill="#78a8f0" fill-opacity="0.8" font-size="11" text-anchor="middle">layer 4</text>
+<rect x="210.0" y="286" width="155.6" height="62" rx="4" fill="#78a8f0" fill-opacity="0.10" stroke="#78a8f0" stroke-opacity="0.85"/>
+<text x="287.8" y="312" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Scene &amp; entities</text>
+<text x="287.8" y="331" fill="#aab1bc" font-size="8.8" text-anchor="middle">scene · World · ObjectPool</text>
+<rect x="375.6" y="286" width="155.6" height="62" rx="4" fill="#78a8f0" fill-opacity="0.10" stroke="#78a8f0" stroke-opacity="0.85"/>
+<text x="453.4" y="312" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Particles &amp; FX</text>
+<text x="453.4" y="331" fill="#aab1bc" font-size="8.5" text-anchor="middle">particles · fields · Debris</text>
+<rect x="541.1" y="286" width="155.6" height="62" rx="4" fill="#78a8f0" fill-opacity="0.10" stroke="#78a8f0" stroke-opacity="0.85"/>
+<text x="618.9" y="312" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">UI</text>
+<text x="618.9" y="331" fill="#aab1bc" font-size="7.6" text-anchor="middle">ui · widgets · screens · pause</text>
+<rect x="706.7" y="286" width="143.6" height="62" rx="4" fill="#78a8f0" fill-opacity="0.10" stroke="#78a8f0" stroke-opacity="0.85"/>
+<text x="778.5" y="312" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Navigation</text>
+<text x="778.5" y="331" fill="#aab1bc" font-size="8.4" text-anchor="middle">nav · flow fields · paths</text>
+<rect x="860.3" y="286" width="119.7" height="62" rx="4" fill="#78a8f0" fill-opacity="0.10" stroke="#78a8f0" stroke-opacity="0.85"/>
+<text x="920.2" y="312" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Gameplay</text>
+<text x="920.2" y="331" fill="#aab1bc" font-size="8.5" text-anchor="middle">gameplay · Inventory</text>
+<rect x="20" y="358" width="180" height="62" rx="4" fill="#a98cf0" fill-opacity="0.18" stroke="#a98cf0" stroke-opacity="0.6"/>
+<text x="110.0" y="389.0" fill="#a98cf0" font-size="12" font-weight="bold" text-anchor="middle">LOW-LEVEL SUBSYSTEMS</text>
+<text x="110.0" y="405.0" fill="#a98cf0" fill-opacity="0.8" font-size="11" text-anchor="middle">layer 3</text>
+<rect x="210.0" y="358" width="284.6" height="62" rx="4" fill="#a98cf0" fill-opacity="0.10" stroke="#a98cf0" stroke-opacity="0.85"/>
+<text x="352.3" y="384" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Rendering</text>
+<text x="352.3" y="403" fill="#aab1bc" font-size="8.2" text-anchor="middle">render · CellBuffer · text · Canvas2D / Text backends</text>
+<rect x="504.6" y="358" width="148.0" height="62" rx="4" fill="#a98cf0" fill-opacity="0.10" stroke="#a98cf0" stroke-opacity="0.85"/>
+<text x="578.6" y="384" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Input (HID)</text>
+<text x="578.6" y="403" fill="#aab1bc" font-size="8.6" text-anchor="middle">input · actions · pointer</text>
+<rect x="662.6" y="358" width="125.2" height="62" rx="4" fill="#a98cf0" fill-opacity="0.10" stroke="#a98cf0" stroke-opacity="0.85"/>
+<text x="725.2" y="384" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Audio</text>
+<text x="725.2" y="403" fill="#aab1bc" font-size="8.2" text-anchor="middle">audio · Beeper · Music</text>
+<rect x="797.8" y="358" width="182.2" height="62" rx="4" fill="#a98cf0" fill-opacity="0.10" stroke="#a98cf0" stroke-opacity="0.85"/>
+<text x="888.9" y="384" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Physics &amp; collision</text>
+<text x="888.9" y="403" fill="#aab1bc" font-size="9.0" text-anchor="middle">physics · sweep · GridMap rays</text>
+<rect x="20" y="430" width="180" height="62" rx="4" fill="#d68ad6" fill-opacity="0.18" stroke="#d68ad6" stroke-opacity="0.6"/>
+<text x="110.0" y="461.0" fill="#d68ad6" font-size="12" font-weight="bold" text-anchor="middle">RESOURCES</text>
+<text x="110.0" y="477.0" fill="#d68ad6" fill-opacity="0.8" font-size="11" text-anchor="middle">layer 2</text>
+<rect x="210.0" y="430" width="770.0" height="62" rx="4" fill="#d68ad6" fill-opacity="0.10" stroke="#d68ad6" stroke-opacity="0.85"/>
+<text x="595.0" y="456" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Resource manager</text>
+<text x="595.0" y="475" fill="#aab1bc" font-size="10.5" text-anchor="middle">assets · Library (maps, sprites, saves) · glyph ramps</text>
+<rect x="20" y="502" width="180" height="62" rx="4" fill="#f08a8a" fill-opacity="0.18" stroke="#f08a8a" stroke-opacity="0.6"/>
+<text x="110.0" y="533.0" fill="#f08a8a" font-size="12" font-weight="bold" text-anchor="middle">CORE SYSTEMS</text>
+<text x="110.0" y="549.0" fill="#f08a8a" fill-opacity="0.8" font-size="11" text-anchor="middle">layer 1</text>
+<rect x="210.0" y="502" width="185.0" height="62" rx="4" fill="#f08a8a" fill-opacity="0.10" stroke="#f08a8a" stroke-opacity="0.85"/>
+<text x="302.5" y="528" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Game loop</text>
+<text x="302.5" y="547" fill="#aab1bc" font-size="10.5" text-anchor="middle">core · FixedStepLoop</text>
+<rect x="405.0" y="502" width="185.0" height="62" rx="4" fill="#f08a8a" fill-opacity="0.10" stroke="#f08a8a" stroke-opacity="0.85"/>
+<text x="497.5" y="528" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Math</text>
+<text x="497.5" y="547" fill="#aab1bc" font-size="10.5" text-anchor="middle">core · clamp · angles</text>
+<rect x="600.0" y="502" width="185.0" height="62" rx="4" fill="#f08a8a" fill-opacity="0.10" stroke="#f08a8a" stroke-opacity="0.85"/>
+<text x="692.5" y="528" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Color</text>
+<text x="692.5" y="547" fill="#aab1bc" font-size="10.5" text-anchor="middle">core · rgb / hsl / named</text>
+<rect x="795.0" y="502" width="185.0" height="62" rx="4" fill="#f08a8a" fill-opacity="0.10" stroke="#f08a8a" stroke-opacity="0.85"/>
+<text x="887.5" y="528" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Random</text>
+<text x="887.5" y="547" fill="#aab1bc" font-size="10.5" text-anchor="middle">core · seeded Random</text>
+<rect x="20" y="574" width="180" height="62" rx="4" fill="#9aa3b2" fill-opacity="0.18" stroke="#9aa3b2" stroke-opacity="0.6"/>
+<text x="110.0" y="605.0" fill="#9aa3b2" font-size="12" font-weight="bold" text-anchor="middle">PLATFORM LAYER</text>
+<text x="110.0" y="621.0" fill="#9aa3b2" fill-opacity="0.8" font-size="11" text-anchor="middle">layer 0</text>
+<rect x="210.0" y="574" width="120.0" height="62" rx="4" fill="#9aa3b2" fill-opacity="0.10" stroke="#9aa3b2" stroke-opacity="0.85"/>
+<text x="270.0" y="600" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Frames</text>
+<text x="270.0" y="619" fill="#aab1bc" font-size="10.5" text-anchor="middle">rAF · clock</text>
+<rect x="340.0" y="574" width="120.0" height="62" rx="4" fill="#9aa3b2" fill-opacity="0.10" stroke="#9aa3b2" stroke-opacity="0.85"/>
+<text x="400.0" y="600" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Keyboard</text>
+<text x="400.0" y="619" fill="#aab1bc" font-size="10.5" text-anchor="middle">listenKeys</text>
+<rect x="470.0" y="574" width="120.0" height="62" rx="4" fill="#9aa3b2" fill-opacity="0.10" stroke="#9aa3b2" stroke-opacity="0.85"/>
+<text x="530.0" y="600" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Pointer</text>
+<text x="530.0" y="619" fill="#aab1bc" font-size="10.5" text-anchor="middle">listenPointer</text>
+<rect x="600.0" y="574" width="120.0" height="62" rx="4" fill="#9aa3b2" fill-opacity="0.10" stroke="#9aa3b2" stroke-opacity="0.85"/>
+<text x="660.0" y="600" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Audio</text>
+<text x="660.0" y="619" fill="#aab1bc" font-size="9.5" text-anchor="middle">Web Audio · unlock</text>
+<rect x="730.0" y="574" width="120.0" height="62" rx="4" fill="#9aa3b2" fill-opacity="0.10" stroke="#9aa3b2" stroke-opacity="0.85"/>
+<text x="790.0" y="600" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Storage</text>
+<text x="790.0" y="619" fill="#aab1bc" font-size="10.5" text-anchor="middle">localStorage</text>
+<rect x="860.0" y="574" width="120.0" height="62" rx="4" fill="#9aa3b2" fill-opacity="0.10" stroke="#9aa3b2" stroke-opacity="0.85"/>
+<text x="920.0" y="600" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Canvas</text>
+<text x="920.0" y="619" fill="#aab1bc" font-size="10.5" text-anchor="middle">DPR · mount</text>
+<rect x="20" y="646" width="180" height="62" rx="4" fill="#5c6370" fill-opacity="0.18" stroke="#5c6370" stroke-opacity="0.6"/>
+<text x="110.0" y="681.0" fill="#5c6370" font-size="12" font-weight="bold" text-anchor="middle">BROWSER</text>
+<rect x="210.0" y="646" width="770.0" height="62" rx="4" fill="#5c6370" fill-opacity="0.10" stroke="#5c6370" stroke-opacity="0.85"/>
+<text x="595.0" y="672" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Canvas 2D · DOM events · Web Audio · Web Storage · requestAnimationFrame</text>
+<text x="595.0" y="691" fill="#aab1bc" font-size="10.5" text-anchor="middle">the host; a port to another host replaces only the platform layer</text>
+<text x="500.0" y="744" fill="#8a919c" font-size="11" text-anchor="middle">frame: input → fixed-step update (60 Hz) → draw into one CellBuffer → backend presents changed cells</text>
+</svg>

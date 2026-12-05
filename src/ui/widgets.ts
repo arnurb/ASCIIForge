@@ -1,7 +1,7 @@
-import type { CellBuffer } from '../core/cell-buffer';
+import type { CellBuffer } from '../render/cell-buffer';
 import type { Color } from '../core/color';
-import type { Input } from '../core/input';
-import type { Pointer } from '../core/pointer';
+import type { Input } from '../input/input';
+import type { Pointer } from '../input/pointer';
 import { type Theme, defaultTheme, drawFrame } from './draw';
 
 /**

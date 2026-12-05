@@ -19,6 +19,8 @@ if (params.get('art') === '1') {
 if (mapName) document.getElementById('title')!.textContent = `/ ${demo.title} / ${map ? mapName : `map "${mapName}" not found`}`;
 const setup = demo.load && (map || art) ? demo.load(map, art) : demo.setup;
 const handle = sketch({ cols: 80, rows: 45, fontSize: 14 }, setup, document.getElementById('stage')!);
+// For smoke tests and debugging from the console.
+(window as unknown as { forge: typeof handle }).forge = handle;
 // "Exit game" in a pause menu goes back to the landing page.
 handle.g.onExit = () => {
   handle.stop();
