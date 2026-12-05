@@ -52,7 +52,7 @@ for (const t of [
   {
     href: './examples/editor.html',
     title: 'Editor',
-    blurb: 'Paint Runestead and Orbkeep maps, draw glyph sprites and building art, save them in your browser and play test them in the games.',
+    blurb: 'Paint Runestead and Orbkeep maps and Wickrun levels, draw glyph sprites and building art, save them in your browser and play test them in the games.',
     setup: editor,
     cols: EDITOR_COLS,
     rows: EDITOR_ROWS,

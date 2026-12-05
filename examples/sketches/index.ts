@@ -10,6 +10,7 @@ import { rain } from './rain';
 import { makeRunestead, runestead } from './runestead';
 import type { BuildingType } from './runestead/data';
 import { starfield } from './starfield';
+import { makeWickrun, wickrun } from './wickrun';
 
 export interface Demo {
   id: string;
@@ -23,6 +24,8 @@ export interface Demo {
 }
 
 export const demos: Demo[] = [
+  { id: 'wickrun', title: 'Wickrun', blurb: 'Platformer: carry a lamp through a dark quarry, ride lifts over lava, stomp mites, relight braziers as checkpoints and find the way out.', setup: wickrun,
+    mapKind: 'wickrun-map', load: (map) => makeWickrun({ map }) },
   { id: 'runestead', title: 'Runestead', blurb: 'Real-time strategy: workers cut wood and mine ore, raise huts, barracks and a forge, research up to a Keep, and burn the raiders\' warcamp.', setup: runestead,
     mapKind: 'runestead-map',
     load: (map, art) => makeRunestead({ map, art: art as Partial<Record<BuildingType, string[]>> }) },
