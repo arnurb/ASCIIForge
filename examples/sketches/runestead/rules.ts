@@ -122,6 +122,8 @@ export interface RtsState {
   log: { text: string; time: number }[];
   stats: { wood: number; ore: number; trained: number; lost: number; killed: number };
   events: RtsEvent[];
+  /** Building art drawn instead of the defaults, e.g. from the sprite editor. */
+  art: Partial<Record<BuildingType, string[]>>;
 }
 
 // ---------------------------------------------------------------------------
@@ -166,6 +168,7 @@ export function newRts(rows: readonly string[] = DEFAULT_MAP, seed = 3): RtsStat
     log: [],
     stats: { wood: 0, ore: 0, trained: 0, lost: 0, killed: 0 },
     events: [],
+    art: {},
   };
   for (let i = 0; i < s.ground.length; i++) {
     const g = s.ground[i]!;

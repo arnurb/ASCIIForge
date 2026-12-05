@@ -3,11 +3,12 @@ import { bricksmith } from './bricksmith';
 import { cube } from './cube';
 import { driftchord } from './driftchord';
 import { glyphRaid } from './glyph-raid';
-import { orbkeep } from './orbkeep';
+import { makeOrbkeep, orbkeep } from './orbkeep';
 import { plasma } from './plasma';
 import { pong } from './pong';
 import { rain } from './rain';
-import { runestead } from './runestead';
+import { makeRunestead, runestead } from './runestead';
+import type { BuildingType } from './runestead/data';
 import { starfield } from './starfield';
 
 export interface Demo {
@@ -15,12 +16,18 @@ export interface Demo {
   title: string;
   blurb: string;
   setup: SketchSetup;
+  /** Kind of map document this game loads from the editor's library. */
+  mapKind?: string;
+  /** Build the game with a map (and, for Runestead, building art) from the editor. */
+  load?: (map: string[] | undefined, art?: Record<string, string[]>) => SketchSetup;
 }
 
 export const demos: Demo[] = [
-  { id: 'runestead', title: 'Runestead', blurb: 'Real-time strategy: workers cut wood and mine ore, raise huts, barracks and a forge, research up to a Keep, and burn the raiders\' warcamp.', setup: runestead },
+  { id: 'runestead', title: 'Runestead', blurb: 'Real-time strategy: workers cut wood and mine ore, raise huts, barracks and a forge, research up to a Keep, and burn the raiders\' warcamp.', setup: runestead,
+    mapKind: 'runestead-map',
+    load: (map, art) => makeRunestead({ map, art: art as Partial<Record<BuildingType, string[]>> }) },
   { id: 'driftchord', title: 'Driftchord', blurb: 'Particle-flow music puzzle: drag arrows and wells to steer thousands of motes into jars; each full jar brings a layer of the song in.', setup: driftchord },
-  { id: 'orbkeep', title: 'Orbkeep', blurb: 'First-person raycaster: glyph-shaded walls, ASCII-art Husks that shrink with distance, six orbs to gather across four rooms.', setup: orbkeep },
+  { id: 'orbkeep', title: 'Orbkeep', blurb: 'First-person raycaster: glyph-shaded walls, ASCII-art Husks that shrink with distance, six orbs to gather across four rooms.', setup: orbkeep, mapKind: 'orbkeep-map', load: (map) => makeOrbkeep({ map }) },
   { id: 'bricksmith', title: 'Bricksmith', blurb: 'Brick breaker: bracketed bricks that wear down, a paddle that grows D\'s, power-up capsules, five forge-themed levels.', setup: bricksmith },
   { id: 'glyph-raid', title: 'Glyph Raid', blurb: 'Fixed shooter: a marching formation of two-pose raiders, bunkers that erode # % : ., a bonus courier.', setup: glyphRaid },
   { id: 'pong', title: 'Pong', blurb: 'All-character Pong: lettered paddles, O ball, # banner scores, chiptune beeps. 1P vs CPU or 2P.', setup: pong },
