@@ -19,6 +19,15 @@ export interface ToneOptions {
   volume?: number;
   /** Seconds from now. Default 0. */
   delay?: number;
+  /** Absolute start time on the audio clock; overrides delay. */
+  at?: number;
+  /**
+   * Volume shape: 'flat' (hard chiptune gate, the default), 'pluck' (sharp
+   * attack, fast decay) or 'pad' (slow swell in and out).
+   */
+  envelope?: 'flat' | 'pluck' | 'pad';
+  /** Where the tone goes. Default: the speakers. Music routes stems through their own gain nodes. */
+  output?: AudioNode;
 }
 
 type AudioContextCtor = new () => AudioContext;
@@ -30,6 +39,11 @@ export class Beeper {
   private ctx: AudioContext | undefined;
   private noise: AudioBuffer | undefined;
   private detach: (() => void) | undefined;
+
+  /** The audio context once a user gesture has created it. */
+  get context(): AudioContext | undefined {
+    return this.ctx;
+  }
 
   /** True when Web Audio exists here at all. */
   get supported(): boolean {
@@ -60,16 +74,29 @@ export class Beeper {
   tone(options: ToneOptions = {}): void {
     const ctx = this.ctx;
     if (!ctx || ctx.state !== 'running' || this.muted) return;
-    const { freq = 440, to, duration = 0.08, wave = 'square', volume = 1, delay = 0 } = options;
-    const start = ctx.currentTime + delay;
+    const { freq = 440, to, duration = 0.08, wave = 'square', volume = 1, delay = 0, envelope = 'flat' } = options;
+    const start = options.at ?? ctx.currentTime + delay;
     const end = start + duration;
+    const peak = this.volume * volume;
 
     const gain = ctx.createGain();
-    gain.gain.setValueAtTime(this.volume * volume, start);
-    // Short release so tones click less without losing the hard chiptune attack.
-    gain.gain.setValueAtTime(this.volume * volume, Math.max(start, end - 0.01));
-    gain.gain.linearRampToValueAtTime(0, end);
-    gain.connect(ctx.destination);
+    if (envelope === 'pluck') {
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(peak, start + 0.005);
+      gain.gain.exponentialRampToValueAtTime(Math.max(1e-4, peak * 0.02), end);
+    } else if (envelope === 'pad') {
+      const ramp = Math.min(duration * 0.4, 0.25);
+      gain.gain.setValueAtTime(0, start);
+      gain.gain.linearRampToValueAtTime(peak, start + ramp);
+      gain.gain.setValueAtTime(peak, Math.max(start + ramp, end - ramp));
+      gain.gain.linearRampToValueAtTime(0, end);
+    } else {
+      gain.gain.setValueAtTime(peak, start);
+      // Short release so tones click less without losing the hard chiptune attack.
+      gain.gain.setValueAtTime(peak, Math.max(start, end - 0.01));
+      gain.gain.linearRampToValueAtTime(0, end);
+    }
+    gain.connect(options.output ?? ctx.destination);
 
     let source: AudioScheduledSourceNode;
     if (wave === 'noise') {

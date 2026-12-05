@@ -1,8 +1,10 @@
 import { Beeper, type ToneOptions } from '../audio/beeper';
+import { BeeperSink, Music } from '../audio/music';
 import { CellBuffer } from '../core/cell-buffer';
 import { type Color, type ColorName, hex, hsl, named, rgb } from '../core/color';
 import { type Bindings, Input } from '../core/input';
 import { FixedStepLoop } from '../core/loop';
+import { Pointer } from '../core/pointer';
 import { type BannerOptions, banner, pixelText } from '../core/pixel-font';
 import { fillPixels, setPixel } from '../core/pixels';
 import { Random } from '../core/random';
@@ -39,6 +41,10 @@ export class Sketch {
   readonly random: Random;
   /** Chiptune tones. Silent headless and until the first key press or click. */
   readonly sound = new Beeper();
+  /** Layered, looping music whose stems fade in and out with play. Plays through `sound`. */
+  readonly music = new Music(new BeeperSink(this.sound));
+  /** Mouse and touch, in cell coordinates (floats). Attached to the canvas in the browser. */
+  readonly pointer = new Pointer();
   readonly dt: number;
   /** Simulation steps run so far. */
   frame = 0;
@@ -146,9 +152,11 @@ export class Sketch {
   /** @internal one simulation step. */
   _step(dt: number): void {
     this.update?.(dt);
+    this.music.update(dt);
     this.frame++;
     this.time += dt;
     this.input.endStep();
+    this.pointer.endStep();
   }
 
   /** @internal one draw. */
@@ -192,6 +200,7 @@ export function sketch(options: SketchOptions, setup: SketchSetup, parent?: HTML
   if (interactive) {
     g.input.attach(window);
     g.sound.attach(window);
+    g.pointer.attach(canvas, g.cols, g.rows);
   }
   setup(g);
   const loop = new FixedStepLoop(
@@ -211,7 +220,9 @@ export function sketch(options: SketchOptions, setup: SketchSetup, parent?: HTML
     renderer,
     stop() {
       loop.stop();
+      g.music.stop();
       g.input.dispose();
+      g.pointer.dispose();
       g.sound.dispose();
       canvas.remove();
     },
