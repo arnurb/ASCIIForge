@@ -1,0 +1,46 @@
+hash 3298598b
+ CORE ##########                   WAVE 1/10      SHARDS  10     SCORE 0000000  
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+         RRRR    IIIIII  NNNN      GGGG  WW  WW    AA    RRRR    DDDD           
+         RR  RR    II    NN  NN  GG      WW  WW  AA  AA  RR  RR  DD  DD         
+         RRRR      II    NN  NN  GG  GG  WWWWWW  AAAAAA  RRRR    DD  DD         
+         RR  RR    II    NN  NN  GG  GG  WWWWWW  AA  AA  RR  RR  DD  DD         
+         RR  RR  IIIIII  NN  NN    GGGG  WW  WW  AA  AA  RR  RR  DDDD           
+                                                                                
+         o .                                                        .           
+                                                                                
+         .                         . . . . . .                        .         
+       .                       . .            . .                       .       
+                           ////                   . .                           
+      .                  ////                        .                   .      
+     .                  ///            {*}            .                   .     
+                       ///      .      .       .       .                        
+    .                 .|/                               ..                 .    
+                      .             :-====-:             .                      
+    .                 .            -=+*##*+=-            .                 .    
+                      .       .   :=+*%@@%*+=:    .       .                 .   
+    .                 .            -=+*##*+=-            .                      
+    .                 .             :-====-:             .                 .    
+                       .                                 .                 .    
+    .                  .        .              .        .                       
+                         .              .              .                  .     
+   o .                    .                         . .                         
+       .                   . .                     .                     .      
+                              . .             .. .                     .        
+        .                         . . . . . .                                   
+          .                                                           .         
+                                                                   .            
+            .                                                                   
+                          [1] [Space] or click  start                           
+              Orbit Left/Right  Slide Up/Down  or point the mouse               
+                 Bat foes back out; flung foes smash the crowd                  
+              Space/click: strike   1-3 towers  4 widen  5 repair               
+                                                                                
+                                 .   .  .   .  .                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
