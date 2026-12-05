@@ -1,3 +1,5 @@
+import { createAudioContext, hasAudio, onUserGesture } from '../platform/audio';
+
 /**
  * Tiny chiptune sound: one-shot oscillator tones through Web Audio, in the
  * spirit of an Atari TIA. No assets, no setup. Silent where Web Audio is
@@ -30,8 +32,6 @@ export interface ToneOptions {
   output?: AudioNode;
 }
 
-type AudioContextCtor = new () => AudioContext;
-
 export class Beeper {
   /** Master volume, 0..1. */
   volume = 0.15;
@@ -47,28 +47,18 @@ export class Beeper {
 
   /** True when Web Audio exists here at all. */
   get supported(): boolean {
-    return getCtor() !== undefined;
+    return hasAudio();
   }
 
   /** Create or resume the audio context on the first user gesture on `target`. */
   attach(target: Window): void {
     this.detach?.();
-    const unlock = () => {
-      this.resume();
-    };
-    target.addEventListener('keydown', unlock);
-    target.addEventListener('pointerdown', unlock);
-    this.detach = () => {
-      target.removeEventListener('keydown', unlock);
-      target.removeEventListener('pointerdown', unlock);
-    };
+    this.detach = onUserGesture(target, () => this.resume());
   }
 
   resume(): void {
-    const Ctor = getCtor();
-    if (!Ctor) return;
-    this.ctx ??= new Ctor();
-    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    this.ctx ??= createAudioContext();
+    if (this.ctx?.state === 'suspended') void this.ctx.resume();
   }
 
   tone(options: ToneOptions = {}): void {
@@ -153,9 +143,4 @@ export class Beeper {
     }
     return this.noise;
   }
-}
-
-function getCtor(): AudioContextCtor | undefined {
-  const g = globalThis as { AudioContext?: AudioContextCtor; webkitAudioContext?: AudioContextCtor };
-  return g.AudioContext ?? g.webkitAudioContext;
 }

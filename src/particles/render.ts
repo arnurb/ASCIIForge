@@ -1,6 +1,6 @@
-import type { CellBuffer } from '../core/cell-buffer';
+import type { CellBuffer } from '../render/cell-buffer';
 import { rgb } from '../core/color';
-import { Ramp } from '../core/ramp';
+import { Ramp } from '../assets/ramp';
 import type { ParticlePool } from './pool';
 
 export interface ParticleRenderOptions {

@@ -1,4 +1,4 @@
-import type { CellBuffer } from '../core/cell-buffer';
+import type { CellBuffer } from '../render/cell-buffer';
 import { type Theme, defaultTheme, dimBuffer } from './draw';
 import { Menu, type MenuItem, type UIInput } from './widgets';
 

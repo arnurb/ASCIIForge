@@ -1,3 +1,5 @@
+import { cancelFrame, hasFrames, now, requestFrame } from '../platform/frames';
+
 export interface LoopCallbacks {
   /** Advance the simulation by exactly `dt` seconds. */
   update(dt: number): void;
@@ -18,7 +20,6 @@ export interface FrameStats {
   renderMs: number;
 }
 
-const now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now());
 
 /**
  * Fixed-step simulation with a variable-rate render ("fix your timestep").
@@ -73,20 +74,20 @@ export class FixedStepLoop {
   }
 
   start(): void {
-    if (this.running || typeof requestAnimationFrame === 'undefined') return;
+    if (this.running || !hasFrames()) return;
     this.running = true;
     this.lastTime = undefined;
     const frame = (t: number) => {
       if (!this.running) return;
       this.tick(t);
-      this.rafId = requestAnimationFrame(frame);
+      this.rafId = requestFrame(frame);
     };
-    this.rafId = requestAnimationFrame(frame);
+    this.rafId = requestFrame(frame);
   }
 
   stop(): void {
     this.running = false;
-    if (typeof cancelAnimationFrame !== 'undefined') cancelAnimationFrame(this.rafId);
+    cancelFrame(this.rafId);
   }
 
   get isRunning(): boolean {
