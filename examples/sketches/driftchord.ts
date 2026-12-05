@@ -20,6 +20,7 @@ import {
   World,
   bannerWidth,
   clamp,
+  PauseMenu,
 } from '../../src';
 
 /**
@@ -433,6 +434,7 @@ export const makeDriftchord = (options: DriftchordOptions = {}): SketchSetup => 
   g.input.bind('shrink', ['KeyZ', 'BracketLeft']);
   g.input.bind('grow', ['KeyX', 'BracketRight']);
   g.input.bind('reset', ['KeyR']);
+  const pause = new PauseMenu({ cols: g.cols, rows: g.rows, restart: true });
   g.input.bind('mute', ['KeyM']);
 
   let s: DriftState;
@@ -485,6 +487,13 @@ export const makeDriftchord = (options: DriftchordOptions = {}): SketchSetup => 
 
   g.update = (dt) => {
     if (g.pressed('mute')) g.sound.muted = !g.sound.muted;
+    if (pause.open) {
+      const a = pause.update(g);
+      if (a === 'restart') fresh(s.level, 'play');
+      else if (a === 'title') fresh((attractLevel = ATTRACT_FIRST), 'attract');
+      return;
+    }
+    if (s.mode !== 'attract' && g.pressed('pause')) return pause.show();
     const click = g.pointer.pressed;
 
     if (s.mode === 'attract') {
@@ -692,7 +701,7 @@ export const makeDriftchord = (options: DriftchordOptions = {}): SketchSetup => 
     const voices = jars(s).filter((j) => j.full).length;
     const right = `voices ${voices}/${jars(s).length}   ${s.particles.count} motes`;
     g.text(g.cols - right.length - 1, 0, right, dim);
-    if (!attract && s.phase === 'play' && s.fullTime === 0) g.text(1, g.rows - 1, `${spec.hint}  |  R reset  M mute`.slice(0, g.cols - 2), dim);
+    if (!attract && s.phase === 'play' && s.fullTime === 0) g.text(1, g.rows - 1, `${spec.hint}  |  R reset  M mute  Esc menu`.slice(0, g.cols - 2), dim);
 
     if (attract) {
       const title = 'DRIFTCHORD';
@@ -721,5 +730,6 @@ export const makeDriftchord = (options: DriftchordOptions = {}): SketchSetup => 
     } else if (s.fullTime > 0) {
       centerText(g.rows - 1, ` hold it... ${'#'.repeat(Math.ceil((s.fullTime / CLEAR_HOLD) * 10)).padEnd(10, '.')} `, white);
     }
+    pause.draw(g.buffer);
   };
 };

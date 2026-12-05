@@ -97,4 +97,5 @@ export { floodFill, GlyphGrid, lineCells, rectCells } from './edit/glyph-grid';
 export { History } from './edit/history';
 export { type KeyValueStore, Library, type LibraryEntry, MemoryStore } from './edit/library';
 export { type Screen, ScreenStack, type TransitionOptions } from './ui/screens';
+export { type PauseAction, PauseMenu, type PauseMenuOptions } from './ui/pause';
 export * from './platformer';

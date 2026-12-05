@@ -566,7 +566,8 @@ function setupRunestead(g: Sketch, options: RunesteadOptions): void {
       { label: 'How to play', action: 'help' },
       { label: 'Sound', action: 'mute', hint: () => (muted ? 'off' : 'on') },
       { label: 'Restart', action: 'restart' },
-      { label: 'Quit to title', action: 'title' },
+      { label: 'Main menu', action: 'title' },
+      { label: 'Exit game', action: 'exit' },
     ],
     w: 24,
     theme,
@@ -588,6 +589,7 @@ function setupRunestead(g: Sketch, options: RunesteadOptions): void {
         newGame();
         screens.reset(game, undefined, { wipe: 0.4 });
       } else if (pick === 'title') screens.reset(title, undefined, { wipe: 0.5 });
+      else if (pick === 'exit') g.exit();
     },
     draw() {
       dimBuffer(buf, 0.35);
@@ -676,6 +678,7 @@ function setupRunestead(g: Sketch, options: RunesteadOptions): void {
         newGame();
         screens.reset(game, undefined, { wipe: 0.4 });
       } else if (pick === 'title') screens.reset(title, undefined, { wipe: 0.5 });
+      else if (pick === 'exit') g.exit();
     },
     draw() {
       dimBuffer(buf, 0.4, 0, 1, SIDE_X, g.rows - 2);

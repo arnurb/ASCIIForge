@@ -1,4 +1,4 @@
-hash 2de4d283
+hash 7db37b7e
  SCORE 000000                 LEVEL 1  FIRST HEAT                         O O   
 +==============================================================================+
 |                                                                              |
@@ -43,4 +43,4 @@ hash 2de4d283
 |                                                                              |
 |                                                                              |
 |                                                                              |
- sound on  [M]   pause [Esc]                                                    
+ sound on  [M]   menu [Esc]                                                     

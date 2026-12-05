@@ -52,6 +52,11 @@ export class Sketch {
   time = 0;
   update: ((dt: number) => void) | undefined;
   draw: (() => void) | undefined;
+  /**
+   * What "Exit game" does: set by the page hosting the sketch (the playground
+   * goes back to the landing page). Unset headless and in previews.
+   */
+  onExit: (() => void) | undefined;
 
   constructor(options: SketchOptions = {}) {
     this.buffer = new CellBuffer(options.cols ?? 80, options.rows ?? 45);
@@ -134,6 +139,11 @@ export class Sketch {
   /** Play notes in a row, e.g. g.jingle([523, 659, 784], { step: 0.08 }). 0 is a rest. */
   jingle(freqs: readonly number[], options?: ToneOptions & { step?: number }): void {
     this.sound.jingle(freqs, options);
+  }
+
+  /** Leave the game: runs onExit if the page set one. */
+  exit(): void {
+    this.onExit?.();
   }
 
   /** Raw key held, by KeyboardEvent.code ('ArrowUp', 'KeyW'). */

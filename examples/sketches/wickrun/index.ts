@@ -1,4 +1,4 @@
-import { bannerWidth, type Color, Debris, FollowCamera, rgb, shade, type Sketch, type SketchSetup, type Song, Tile } from '../../../src';
+import { bannerWidth, type Color, Debris, FollowCamera, PauseMenu, rgb, shade, type Sketch, type SketchSetup, type Song, Tile, defaultTheme } from '../../../src';
 import { WickBot, routeField } from './bot';
 import { LEVELS, type LevelInfo } from './levels';
 import { embersTaken, newWickrun, respawn, stepWickrun, type WickEvent, type WickState } from './rules';
@@ -91,7 +91,7 @@ function setup(g: Sketch, options: WickrunOptions): void {
   const W = g.cols;
   let s = newWickrun(levels);
   let attract = true;
-  let paused = false;
+  const pause = new PauseMenu({ cols: g.cols, rows: g.rows, theme: { ...defaultTheme, accent: C.ember, hoverBg: rgb(70, 40, 12), border: rgb(120, 90, 50) } });
   let bot = new WickBot(routeField(s, levels[0]!.rows));
   let botLevel = s.level;
   let cam = new FollowCamera(W, VIEW_H, s.map.w, s.map.h);
@@ -121,7 +121,7 @@ function setup(g: Sketch, options: WickrunOptions): void {
   const start = (demo: boolean) => {
     s = newWickrun(levels);
     attract = demo;
-    paused = false;
+    pause.hide();
     bot = new WickBot(routeField(s, levels[0]!.rows));
     botLevel = 0;
     bits.clear();
@@ -159,12 +159,17 @@ function setup(g: Sketch, options: WickrunOptions): void {
 
   g.update = (dt) => {
     if (g.pressed('mute')) g.sound.muted = !g.sound.muted;
+    if (pause.open) {
+      const a = pause.update(g);
+      if (a === 'restart') start(false);
+      else if (a === 'title') start(true);
+      return;
+    }
     if (attract) {
       if (g.pressed('start')) return start(false);
     } else if (s.phase === 'won') {
       if (s.phaseTime > 1.2 && g.pressed('start')) return start(false);
-    } else if (g.pressed('pause')) paused = !paused;
-    if (paused) return;
+    } else if (g.pressed('pause')) return pause.show();
 
     const input = attract
       ? s.phase === 'play'
@@ -399,8 +404,7 @@ function setup(g: Sketch, options: WickrunOptions): void {
       centre(15, 'Relight the braziers. Find the way out.', C.hud);
       centre(17, '[Enter] start   arrows run   Space jump', C.white);
       centre(19, 'down + jump drops through planks', C.dim);
-    } else if (paused) centre(12, '  PAUSED  [P]  ', C.white);
-    else if (s.phase === 'cleared') {
+    } else if (s.phase === 'cleared') {
       g.rect(18, 10, 44, 9, ' ', C.white, C.black);
       centre(12, `${s.levels[s.level]!.name.toUpperCase()}: CLEARED`, C.ember);
       centre(14, `${embersTaken(s)} of ${s.embers.length} embers`, C.hud);
@@ -413,6 +417,7 @@ function setup(g: Sketch, options: WickrunOptions): void {
       centre(15, `Out of the dark in ${clock(s.time)}`, C.white);
       centre(17, `${s.banked + embersTaken(s)} embers   ${s.deaths} deaths`, C.hud);
       if (s.phaseTime > 1.2) centre(19, '[Enter] run again', C.dim);
-    } else if (s.time < 4 && s.level === 0) centre(VIEW_Y + 2, ' arrows run  Space jump  down+Space drop  P pause  M mute ', C.dim);
+    } else if (s.time < 4 && s.level === 0) centre(VIEW_Y + 2, ' arrows run  Space jump  down+Space drop  Esc menu  M mute ', C.dim);
+    pause.draw(g.buffer);
   };
 }

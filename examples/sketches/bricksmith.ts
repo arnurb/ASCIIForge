@@ -1,4 +1,4 @@
-import { type Box, bannerWidth, clamp, Debris, type Random, type SketchSetup, sweepAll } from '../../src';
+import { type Box, bannerWidth, clamp, Debris, type Random, type SketchSetup, sweepAll, PauseMenu } from '../../src';
 
 /**
  * Bricksmith, a brick breaker drawn entirely with characters: bracketed
@@ -458,7 +458,7 @@ export const bricksmith: SketchSetup = (g) => {
   const W = g.cols;
   const H = (g.rows - 1) * 2;
   let s = newBricksmith(W, H, 'attract');
-  let paused = false;
+  const pause = new PauseMenu({ cols: g.cols, rows: g.rows });
   let shake = 0;
   const debris = new Debris();
   debris.gravity = 60;
@@ -503,6 +503,13 @@ export const bricksmith: SketchSetup = (g) => {
 
   g.update = (dt) => {
     if (g.pressed('mute')) g.sound.muted = !g.sound.muted;
+    if (pause.open) {
+      const a = pause.update(g);
+      if (a === 'restart') s = newBricksmith(W, H, 'play');
+      else if (a === 'title') s = newBricksmith(W, H, 'attract');
+      debris.clear();
+      return;
+    }
     const idle = s.mode === 'attract' || s.phase === 'over' || s.phase === 'won';
     if (idle && g.pressed('start')) {
       s = newBricksmith(W, H, 'play');
@@ -510,8 +517,7 @@ export const bricksmith: SketchSetup = (g) => {
       g.input.endStep(); // the start key should not also launch
       return;
     }
-    if (!idle && g.pressed('pause')) paused = !paused;
-    if (paused) return;
+    if (!idle && g.pressed('pause')) return pause.show();
 
     // Remember bricks alive before the step, to throw sparks for the ones that break.
     const alive = s.bricks.map((b) => b.hits);
@@ -603,8 +609,8 @@ export const bricksmith: SketchSetup = (g) => {
       centerText(31, `SCORE ${s.score}`, white);
       centerText(33, '[1] or [Space]  play again', dim);
     }
-    if (paused) centerText(30, ' PAUSED  [Esc] to resume ', white);
-    g.text(1, g.rows - 1, `${g.sound.muted ? 'sound off' : 'sound on '} [M]   pause [Esc]`, faint);
+    g.text(1, g.rows - 1, `${g.sound.muted ? 'sound off' : 'sound on '} [M]   menu [Esc]`, faint);
+    pause.draw(g.buffer);
   };
 
   function dimmed(c: number): number {
