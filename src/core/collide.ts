@@ -62,3 +62,33 @@ export function sweep(
   if (nx === 0 && ny === 0) return undefined; // already overlapping at the start
   return { t: tEnter, nx, ny };
 }
+
+/** The earliest sweep hit against a list of targets, with the index of the target hit. */
+export interface SweepHit {
+  t: number;
+  nx: number;
+  ny: number;
+  index: number;
+}
+
+/**
+ * Sweep a moving box against many static boxes and return the first contact.
+ * Skips targets for which `skip(target, index)` returns true (broken bricks,
+ * dead enemies), so callers can keep one stable array.
+ */
+export function sweepAll<T extends Box>(
+  moving: Box,
+  dx: number,
+  dy: number,
+  targets: readonly T[],
+  skip?: (target: T, index: number) => boolean,
+): SweepHit | undefined {
+  let best: SweepHit | undefined;
+  for (let i = 0; i < targets.length; i++) {
+    const target = targets[i]!;
+    if (skip?.(target, i)) continue;
+    const hit = sweep(moving, dx, dy, target);
+    if (hit && (!best || hit.t < best.t)) best = { ...hit, index: i };
+  }
+  return best;
+}

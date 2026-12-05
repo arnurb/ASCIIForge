@@ -118,6 +118,11 @@ export class Sketch {
     this.sound.tone(options);
   }
 
+  /** Play notes in a row, e.g. g.jingle([523, 659, 784], { step: 0.08 }). 0 is a rest. */
+  jingle(freqs: readonly number[], options?: ToneOptions & { step?: number }): void {
+    this.sound.jingle(freqs, options);
+  }
+
   /** Raw key held, by KeyboardEvent.code ('ArrowUp', 'KeyW'). */
   key(code: string): boolean {
     return this.input.key(code);

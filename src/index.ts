@@ -1,6 +1,7 @@
 export { Beeper, type ToneOptions, type Wave } from './audio/beeper';
 export { CellBuffer } from './core/cell-buffer';
-export { type Box, clamp, overlaps, sweep } from './core/collide';
+export { type Box, clamp, overlaps, type SweepHit, sweep, sweepAll } from './core/collide';
+export { type Bit, type BurstOptions, Debris } from './core/debris';
 export { type Color, type ColorName, alpha, hex, hsl, named, rgb, toCss } from './core/color';
 export { type Bindings, Input, defaultBindings } from './core/input';
 export { type FrameStats, FixedStepLoop, type LoopCallbacks, type LoopOptions } from './core/loop';
