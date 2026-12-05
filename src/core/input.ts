@@ -22,6 +22,8 @@ export class Input {
   private readonly releasedThisStep = new Set<string>();
   private bindings: Map<string, readonly string[]>;
   private detach: (() => void) | undefined;
+  /** Printable characters typed during the current step, for text fields. */
+  typed = '';
 
   constructor(bindings: Bindings = defaultBindings) {
     this.bindings = new Map(Object.entries(bindings));
@@ -32,7 +34,8 @@ export class Input {
   }
 
   /** Feed a raw key event. Called by attach() in browsers and directly in tests. */
-  keyDown(code: string): void {
+  keyDown(code: string, key?: string): void {
+    if (key !== undefined && [...key].length === 1) this.typed += key;
     if (!this.held.has(code)) this.pressedThisStep.add(code);
     this.held.add(code);
   }
@@ -70,6 +73,7 @@ export class Input {
   endStep(): void {
     this.pressedThisStep.clear();
     this.releasedThisStep.clear();
+    this.typed = '';
   }
 
   attach(target: Window = window): void {
@@ -77,7 +81,7 @@ export class Input {
     const codes = () => new Set([...this.bindings.values()].flat());
     const down = (e: KeyboardEvent) => {
       if (codes().has(e.code)) e.preventDefault();
-      this.keyDown(e.code);
+      this.keyDown(e.code, e.ctrlKey || e.metaKey || e.altKey ? undefined : e.key);
     };
     const up = (e: KeyboardEvent) => this.keyUp(e.code);
     const blur = () => {

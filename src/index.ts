@@ -92,5 +92,8 @@ export {
   type Theme,
   wrapText,
 } from './ui/draw';
-export { Button, type ButtonOptions, Menu, type MenuItem, type MenuOptions, pointerIn, type UIInput } from './ui/widgets';
+export { Button, type ButtonOptions, Menu, type MenuItem, type MenuOptions, pointerIn, TextField, type TextFieldOptions, type UIInput } from './ui/widgets';
+export { floodFill, GlyphGrid, lineCells, rectCells } from './edit/glyph-grid';
+export { History } from './edit/history';
+export { type KeyValueStore, Library, type LibraryEntry, MemoryStore } from './edit/library';
 export { type Screen, ScreenStack, type TransitionOptions } from './ui/screens';

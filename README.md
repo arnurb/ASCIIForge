@@ -49,8 +49,10 @@ sketch({ cols: 80, rows: 40 }, (g) => {
 | `src/particles/` | Particle system: struct-of-arrays `ParticlePool`, `Emitter`, fields (`DirectionalField`, `PointForce`, `Vortex`, `Cruise`, `Drag`, `UniformForce`, `Bounds`, `Recolor`, `Sink`, `Zone`), and `ParticleRenderer`, which draws thousands of particles as density and flow-direction glyphs |
 | `src/core/inventory.ts` | `Inventory`: counted items with caps, `canAfford` / `spend` / `missing` / `refund` on cost objects, change listeners |
 | `src/ui/draw.ts` | Interface chrome from characters: `drawFrame` (ascii, single, double, round, heavy boxes), `drawBar`, `wrapText`, `drawCentered`, `dimBuffer` for backdrops, a shared `Theme` |
-| `src/ui/widgets.ts` | Retained widgets driven by keyboard and mouse: `Menu` (arrows/Enter, hover/click, hotkeys, disabled items, hints) and `Button` |
+| `src/ui/widgets.ts` | Retained widgets driven by keyboard and mouse: `Menu` (arrows/Enter, hover/click, hotkeys, disabled items, hints), `Button` and `TextField` (typed text via `input.typed`) |
 | `src/ui/screens.ts` | `ScreenStack`: title, game, pause and dialog screens with push/pop/replace, overlays that draw over a frozen screen, and a dissolve wipe between screens |
+| `src/edit/` | Tool building blocks: `GlyphGrid` (a character + color grid document) with `lineCells`, `rectCells`, `floodFill`; `History` (undo/redo); `Library` (named JSON documents in localStorage, in memory headless) |
+| `examples/editor/` | The editor (`examples/editor.html`): map editor for Runestead and Orbkeep levels with checks and play test, and a glyph sprite painter that can save Runestead building art |
 | `src/render/canvas2d.ts` | Canvas 2D backend with dirty-cell redraw |
 | `src/sketch/sketch.ts` | p5.js-style `sketch()` API and `headless()` for tests |
 | `examples/sketches/` | Games and demos: Runestead (RTS, in its own folder: data tables, rules, autoplayer, drawing, screens), Driftchord, Orbkeep, Bricksmith, Glyph Raid, Pong, lit cube, plasma, starfield, glyph rain |
@@ -103,3 +105,12 @@ sketch({ cols: 80, rows: 45 }, (g) => {
   g.draw = () => screens.draw();
 });
 ```
+
+## The editor
+
+`npm run dev`, then open `/examples/editor.html` (or the Editor tile on the landing page).
+
+- **Maps:** paint Runestead or Orbkeep levels with pencil, line, rectangle, filled box, flood fill and eyedropper; right button erases; Z/Y undo and redo. The panel lists what a map still needs (a Hall and a Warcamp, a player start and an orb). T saves and play tests the map in a new tab.
+- **Sprites:** pick glyphs and colors and paint art of any size up to 56x30, with previews on black and on grass. U saves the sprite as Runestead building art.
+- **Files:** saves go to the browser's localStorage. X exports (maps as `.txt` rows, sprites as `.json`, also copied to the clipboard) and M imports.
+- **Games load them:** `examples/play.html?demo=runestead&map=NAME&art=1` and `?demo=orbkeep&map=NAME`.

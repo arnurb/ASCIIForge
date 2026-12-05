@@ -103,8 +103,8 @@ export function drawWorld(buf: CellBuffer, s: RtsState, o: WorldDrawOptions): vo
 }
 
 export function buildingArt(s: RtsState, b: Building): string[] {
-  if (b.type === 'hall' && s.techs.has('keep')) return ['#^#^#', '|[K]|', '|_n_|'];
-  return BUILDINGS[b.type].art;
+  if (b.type === 'hall' && s.techs.has('keep')) return s.art.hall ? s.art.hall : ['#^#^#', '|[K]|', '|_n_|'];
+  return s.art[b.type] ?? BUILDINGS[b.type].art;
 }
 
 function drawBuilding(buf: CellBuffer, s: RtsState, b: Building, ox: number, oy: number, selected: boolean): void {

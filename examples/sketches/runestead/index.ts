@@ -80,6 +80,8 @@ const costText = (c: Cost<Res>) =>
 export interface RunesteadOptions {
   /** A map in the Runestead text format (see data.ts). Default: the built-in map. */
   map?: string[];
+  /** Building art to use instead of the defaults (each row as wide as the building). */
+  art?: Partial<Record<BuildingType, string[]>>;
   /** Start straight in a game instead of the title screen. */
   skipTitle?: boolean;
   onState?: (s: RtsState) => void;
@@ -116,6 +118,7 @@ function setupRunestead(g: Sketch, options: RunesteadOptions): void {
   // -------------------------------------------------------------------------
   // Game screen
   let s = newRts(mapRows);
+  s.art = { ...options.art };
   const selected = new Set<number>();
   let placing: BuildingType | undefined;
   let marker: { x: number; y: number; t: number; ch: string } | undefined;
@@ -132,8 +135,13 @@ function setupRunestead(g: Sketch, options: RunesteadOptions): void {
     return t.length === 1 && t[0]!.kind === 'building' ? t[0] : undefined;
   };
 
+  const fresh = (seed?: number) => {
+    const st = newRts(mapRows, seed);
+    st.art = { ...options.art };
+    return st;
+  };
   const newGame = () => {
-    s = newRts(mapRows);
+    s = fresh();
     selected.clear();
     placing = undefined;
     command = undefined;
@@ -468,7 +476,7 @@ function setupRunestead(g: Sketch, options: RunesteadOptions): void {
     if (placing && t) {
       const at = ghostAt(t, placing);
       const ok = canPlace(s, placing, at.x, at.y) && !buildBlock(s, placing);
-      const art = BUILDINGS[placing].art;
+      const art = s.art[placing] ?? BUILDINGS[placing].art;
       for (let j = 0; j < art.length; j++) for (let i = 0; i < art[j]!.length; i++) {
         buf.set(MX + at.x + i, MY + at.y + j, art[j]![i]!, ok ? rgb(140, 255, 160) : rgb(255, 110, 100), ok ? rgb(20, 60, 30) : rgb(70, 20, 20));
       }
@@ -497,7 +505,7 @@ function setupRunestead(g: Sketch, options: RunesteadOptions): void {
 
   // -------------------------------------------------------------------------
   // Title screen, with the autoplayer running a game behind it.
-  let demo = newRts(mapRows, 5);
+  let demo = fresh(5);
   let pilot: Autoplayer = newAutoplayer();
   const titleMenu = new Menu({
     x: 0,
@@ -520,7 +528,7 @@ function setupRunestead(g: Sketch, options: RunesteadOptions): void {
         stepRts(demo, dt);
       }
       if (demo.phase !== 'play' || demo.time > 600) {
-        demo = newRts(mapRows, 5 + Math.floor(demo.time));
+        demo = fresh(5 + Math.floor(demo.time));
         pilot = newAutoplayer();
       }
       const pick = titleMenu.update(g);

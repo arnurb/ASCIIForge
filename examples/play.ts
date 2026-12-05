@@ -1,4 +1,4 @@
-import { sketch } from '../src';
+import { Library, sketch } from '../src';
 import { demos } from './sketches';
 
 const id = new URLSearchParams(location.search).get('demo') ?? 'cube';
@@ -6,7 +6,19 @@ const demo = demos.find((d) => d.id === id) ?? demos[0]!;
 document.title = `${demo.title} · ASCIIForge`;
 document.getElementById('title')!.textContent = `/ ${demo.title}`;
 
-const handle = sketch({ cols: 80, rows: 45, fontSize: 14 }, demo.setup, document.getElementById('stage')!);
+// ?map=<name> plays a map saved in the editor; ?art=1 uses building art saved there too.
+const params = new URLSearchParams(location.search);
+const lib = new Library();
+const mapName = params.get('map');
+const map = mapName && demo.mapKind ? lib.load<{ rows: string[] }>(demo.mapKind, mapName)?.rows : undefined;
+let art: Record<string, string[]> | undefined;
+if (params.get('art') === '1') {
+  art = {};
+  for (const e of lib.list('runestead-art')) art[e.name] = lib.load<{ rows: string[] }>('runestead-art', e.name)?.rows ?? [];
+}
+if (mapName) document.getElementById('title')!.textContent = `/ ${demo.title} / ${map ? mapName : `map "${mapName}" not found`}`;
+const setup = demo.load && (map || art) ? demo.load(map, art) : demo.setup;
+const handle = sketch({ cols: 80, rows: 45, fontSize: 14 }, setup, document.getElementById('stage')!);
 
 // Minimal profiler overlay: frame rate, step and render time, cells redrawn.
 const stats = document.getElementById('stats')!;

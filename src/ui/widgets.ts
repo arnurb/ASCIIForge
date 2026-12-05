@@ -248,3 +248,57 @@ export class Menu<A = string> {
 function hintOf<A>(i: MenuItem<A>): string {
   return typeof i.hint === 'function' ? i.hint() : (i.hint ?? '');
 }
+
+export interface TextFieldOptions {
+  x: number;
+  y: number;
+  w: number;
+  value?: string;
+  placeholder?: string;
+  maxLength?: number;
+  theme?: Theme;
+}
+
+/**
+ * A one-line text box: type to add, Backspace to delete, Enter to submit,
+ * Escape to cancel. update() returns 'submit' or 'cancel' on those steps.
+ */
+export class TextField {
+  x: number;
+  y: number;
+  w: number;
+  value: string;
+  placeholder: string;
+  maxLength: number;
+  theme: Theme;
+  private blink = 0;
+
+  constructor(o: TextFieldOptions) {
+    this.x = o.x;
+    this.y = o.y;
+    this.w = o.w;
+    this.value = o.value ?? '';
+    this.placeholder = o.placeholder ?? '';
+    this.maxLength = o.maxLength ?? 40;
+    this.theme = o.theme ?? defaultTheme;
+  }
+
+  update(io: UIInput, dt = 1 / 60): 'submit' | 'cancel' | undefined {
+    this.blink += dt;
+    const typed = io.input.typed.replace(/[\u0000-\u001f]/g, '');
+    if (typed) this.value = (this.value + typed).slice(0, this.maxLength);
+    if (io.input.pressed('Backspace')) this.value = this.value.slice(0, -1);
+    if (io.input.pressed('Enter') || io.input.pressed('NumpadEnter')) return 'submit';
+    if (io.input.pressed('Escape')) return 'cancel';
+    return undefined;
+  }
+
+  draw(buf: CellBuffer): void {
+    const t = this.theme;
+    buf.rect(this.x, this.y, this.w, 1, ' ', t.fg, t.hoverBg);
+    const shown = this.value.slice(Math.max(0, this.value.length - (this.w - 2)));
+    if (shown) buf.text(this.x + 1, this.y, shown, t.fg, t.hoverBg);
+    else buf.text(this.x + 1, this.y, this.placeholder.slice(0, this.w - 2), t.dim, t.hoverBg);
+    if (Math.floor(this.blink * 2) % 2 === 0) buf.set(this.x + 1 + shown.length, this.y, '_', t.accent, t.hoverBg);
+  }
+}

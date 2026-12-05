@@ -146,9 +146,9 @@ export interface KeepControls {
   fire: boolean;
 }
 
-export function newOrbkeep(mode: Mode): KeepState {
-  const map = GridMap.parse(KEEP, WALLS);
-  const start = map.find('P')[0]!;
+export function newOrbkeep(mode: Mode, rows: readonly string[] = KEEP): KeepState {
+  const map = GridMap.parse(rows, WALLS);
+  const start = map.find('P')[0] ?? { x: 1.5, y: 1.5 };
   return {
     mode,
     phase: 'play',
@@ -434,13 +434,15 @@ const STAFF_FIRE = [' \\ | / ', ' -(@)- ', ' / ||\\ ', '   ||  ', '   ||  ', '  
 export interface OrbkeepOptions {
   /** Called with every new game state, e.g. to stage a scene for screenshots or tools. */
   onState?: (s: KeepState) => void;
+  /** A map in Orbkeep's text format (see KEEP). Default: the built-in keep. */
+  map?: readonly string[];
 }
 
 export const orbkeep: SketchSetup = (g) => makeOrbkeep()(g);
 
 export const makeOrbkeep = (options: OrbkeepOptions = {}): SketchSetup => (g) => {
   const fresh = (mode: Mode) => {
-    const st = newOrbkeep(mode);
+    const st = newOrbkeep(mode, options.map);
     options.onState?.(st);
     return st;
   };
