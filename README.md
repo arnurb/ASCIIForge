@@ -2,7 +2,7 @@
 
 A 3D ASCII game engine for desktop browsers, written in TypeScript. Every renderer draws into one grid of character cells (glyph, foreground, background, depth); a backend turns that grid into pixels.
 
-Status: **Phase 1 (Atari-style 2D games)**. Games so far: Pong, Bricksmith (brick breaker) and Glyph Raid (fixed shooter), all drawn with plain characters. See the design doc and roadmap for the full plan.
+Status: **Phase 1 (Atari-style 2D games)**. Games so far: Pong, Bricksmith (brick breaker) and Glyph Raid (fixed shooter), all drawn with plain characters, plus Orbkeep, a first-person raycaster prototype that opens Phase 2 (pseudo-3D). See the design doc and roadmap for the full plan.
 
 ## Quick start
 
@@ -40,10 +40,12 @@ sketch({ cols: 80, rows: 40 }, (g) => {
 | `src/core/pixel-font.ts` | 3x5 font: half-block pixels (`g.bigText`) or ASCII-art banners in cells (`g.banner`) |
 | `src/core/collide.ts` | Box overlap, swept collision (no tunnelling), `sweepAll` for the first hit among many boxes |
 | `src/core/debris.ts` | `Debris`: bursts of flying, fading characters for explosions and broken bricks |
+| `src/raycast/grid-map.ts` | Tile maps for first-person worlds: DDA `castRay`, `lineOfSight`, sliding `moveCircle`, BFS `flowField` / `findPath` |
+| `src/raycast/raycaster.ts` | `Raycaster`: glyph-shaded textured walls, fading floor and ceiling, ASCII-art billboard sprites with sizes for distance |
 | `src/audio/beeper.ts` | Chiptune tones via Web Audio (`g.beep`, `g.jingle` for note runs) |
 | `src/render/canvas2d.ts` | Canvas 2D backend with dirty-cell redraw |
 | `src/sketch/sketch.ts` | p5.js-style `sketch()` API and `headless()` for tests |
-| `examples/sketches/` | Games and demos: Bricksmith, Glyph Raid, Pong, lit cube, plasma, starfield, glyph rain |
+| `examples/sketches/` | Games and demos: Orbkeep, Bricksmith, Glyph Raid, Pong, lit cube, plasma, starfield, glyph rain |
 | `tests/__golden__/` | Golden frames: expected cell grids per demo |
 
 ## Golden-frame tests

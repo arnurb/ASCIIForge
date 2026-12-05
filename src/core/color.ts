@@ -51,3 +51,10 @@ export const named = {
 } as const;
 
 export type ColorName = keyof typeof named;
+
+/** Scale a color's RGB by k (0 = black, 1 = unchanged), keeping alpha. */
+export function shade(c: Color, k: number): Color {
+  if (k >= 1) return c;
+  if (k <= 0) return (c & 255) >>> 0;
+  return rgb(((c >>> 24) * k) | 0, (((c >>> 16) & 255) * k) | 0, (((c >>> 8) & 255) * k) | 0, c & 255);
+}
