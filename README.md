@@ -2,7 +2,7 @@
 
 A 3D ASCII game engine for desktop browsers, written in TypeScript. Every renderer draws into one grid of character cells (glyph, foreground, background, depth); a backend turns that grid into pixels.
 
-Status: **Phase 1 (Atari-style 2D games)**. Games so far: Wickrun (a side-scrolling platformer), Runestead (a small real-time strategy game), Pong, Bricksmith (brick breaker), Glyph Raid (fixed shooter) and Driftchord (a particle-flow music puzzle), all drawn with plain characters, plus Orbkeep, a first-person raycaster prototype that opens Phase 2 (pseudo-3D). See the design doc and roadmap for the full plan.
+Status: **Phase 1 (Atari-style 2D games)**. Games so far: Unspell (a rule-writing puzzle where the world is spelled in letters), Wickrun (a side-scrolling platformer), Runestead (a small real-time strategy game), Pong, Bricksmith (brick breaker), Glyph Raid (fixed shooter) and Driftchord (a particle-flow music puzzle), all drawn with plain characters, plus Orbkeep, a first-person raycaster prototype that opens Phase 2 (pseudo-3D). See the design doc and roadmap for the full plan.
 
 ## Quick start
 
@@ -53,10 +53,10 @@ sketch({ cols: 80, rows: 40 }, (g) => {
 | `src/ui/widgets.ts` | Retained widgets driven by keyboard and mouse: `Menu` (arrows/Enter, hover/click, hotkeys, disabled items, hints), `Button` and `TextField` (typed text via `input.typed`) |
 | `src/ui/screens.ts` | `ScreenStack`: title, game, pause and dialog screens with push/pop/replace, overlays that draw over a frozen screen, and a dissolve wipe between screens |
 | `src/edit/` | Tool building blocks: `GlyphGrid` (a character + color grid document) with `lineCells`, `rectCells`, `floodFill`; `History` (undo/redo); `Library` (named JSON documents in localStorage, in memory headless) |
-| `examples/editor/` | The editor (`examples/editor.html`): map editor for Runestead, Orbkeep and Wickrun levels (big maps scroll) with checks and play test, and a glyph sprite painter that can save Runestead building art |
+| `examples/editor/` | The editor (`examples/editor.html`): map editor for Runestead, Orbkeep, Wickrun and Unspell levels (big maps scroll) with checks and play test, and a glyph sprite painter that can save Runestead building art |
 | `src/render/canvas2d.ts` | Canvas 2D backend with dirty-cell redraw |
 | `src/sketch/sketch.ts` | p5.js-style `sketch()` API and `headless()` for tests |
-| `examples/sketches/` | Games and demos: Wickrun (platformer, in its own folder: levels, rules, look-ahead autoplayer, drawing), Runestead (RTS, in its own folder: data tables, rules, autoplayer, drawing, screens), Driftchord, Orbkeep, Bricksmith, Glyph Raid, Pong, lit cube, plasma, starfield, glyph rain |
+| `examples/sketches/` | Games and demos: Unspell (rule-writing puzzle, in its own folder: word and sentence rules, mirror and flip pads, a push-based solver, levels with proven solutions, drawing), Wickrun (platformer, in its own folder: levels, rules, look-ahead autoplayer, drawing), Runestead (RTS, in its own folder: data tables, rules, autoplayer, drawing, screens), Driftchord, Orbkeep, Bricksmith, Glyph Raid, Pong, lit cube, plasma, starfield, glyph rain |
 | `tests/__golden__/` | Golden frames: expected cell grids per demo |
 
 ## A platformer in a sketch

@@ -1,0 +1,46 @@
+hash 099bbca0
+ UNSPELL  1 Spell it                    moves 6                                 
+                                                                                
+             UU  UU  NNNN      SSSS  PPPPPP  EEEEEE  LL      LL                 
+             UU  UU  NN  NN  SS      PP  PP  EE      LL      LL                 
+             UU  UU  NN  NN    SS    PPPPPP  EEEE    LL      LL                 
+             UU  UU  NN  NN      SS  PP      EE      LL      LL                 
+             UUUUUU  NN  NN  SSSS    PP      EEEEEE  LLLLLL  LLLLLL             
+                                                                                
+                     The world is spelled out. Rewrite it.                      
+                                                                                
+            [Enter] play   arrows move   Z undo   ↔ ↕ turn the board            
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+           G  E  M  ·  I  S  ·  W  I  N        ' '   :     ''.      ':          
+          ─────────   ──────   ─────────     ..        .  .:        '.          
+                :   .             :          :'           .       .: .          
+                        ::   .   .:      '.               :     '    :          
+              ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·              
+                                                                                
+              ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·              
+          :                                                        .            
+           .  ·  ·  ·  ·  ·  ·  ·  ·  @  G  E  ·  ·  M  ·  ·  ·  · ' .          
+           :                          ʌ                            :            
+              ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·              
+            :                                                                   
+              ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  ·  :.          
+                                                                     .          
+          :   :: :  :    . :        '        ' ..        :  :     :.            
+           '   :      .   :  ::.          '  .'           ::       :'           
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+ rules: GEM IS WIN                                                              
+                                                    Z undo  R restart  Esc menu 

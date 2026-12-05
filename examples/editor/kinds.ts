@@ -3,6 +3,8 @@ import { KEEP } from '../sketches/orbkeep';
 import { routeField } from '../sketches/wickrun/bot';
 import { LEVELS as WICK_LEVELS } from '../sketches/wickrun/levels';
 import { buildWorld } from '../sketches/wickrun/rules';
+import { LEVELS as UNSPELL_LEVELS } from '../sketches/unspell/levels';
+import { parseLevel as parseUnspell } from '../sketches/unspell/rules';
 import { BUILDINGS, DEFAULT_MAP } from '../sketches/runestead/data';
 import { drawGround, PAL } from '../sketches/runestead/draw';
 import { Ground, parseMap } from '../sketches/runestead/rules';
@@ -20,7 +22,7 @@ export interface Tile {
 }
 
 export interface MapKind {
-  id: 'runestead-map' | 'orbkeep-map' | 'wickrun-map';
+  id: 'runestead-map' | 'orbkeep-map' | 'wickrun-map' | 'unspell-map';
   title: string;
   /** Library kind, and the demo id that plays it. */
   demo: string;
@@ -248,4 +250,61 @@ export const wickrunKind: MapKind = {
   },
 };
 
-export const MAP_KINDS: MapKind[] = [runesteadKind, orbkeepKind, wickrunKind];
+/** Letters that appear in Unspell's words; any A-Z works in the game. */
+const US_LETTERS = 'ACDEGIKLMNOPRSTWY';
+
+export const unspellKind: MapKind = {
+  id: 'unspell-map',
+  title: 'Unspell level',
+  demo: 'unspell',
+  w: 26,
+  h: 20,
+  scaleX: 2,
+  blank: '.',
+  tiles: [
+    { ch: '.', name: 'floor' },
+    { ch: '#', name: 'rock' },
+    { ch: '@', name: 'you', unique: true },
+    { ch: '|', name: 'mirror pad' },
+    { ch: '-', name: 'flip pad' },
+    ...[...US_LETTERS].map((ch) => ({ ch, name: `letter ${ch}` })),
+  ],
+  builtin: UNSPELL_LEVELS[0]!.rows,
+  builtins: UNSPELL_LEVELS.map((l) => ({ name: l.name, rows: l.rows })),
+  empty() {
+    const rows: string[][] = Array.from({ length: this.h }, (_, y) =>
+      Array.from({ length: this.w }, (_, x) => (x === 0 || y <= 1 || x === this.w - 1 || y === this.h - 1 ? '#' : '.')),
+    );
+    'GEM.IS.WIN'.split('').forEach((c, i) => (rows[0]![i] = c));
+    rows[4]![3] = '@';
+    'GEM'.split('').forEach((c, i) => (rows[4]![12 + i] = c));
+    return rows.map((r) => r.join(''));
+  },
+  check(rows) {
+    const out: string[] = [];
+    const all = rows.join('');
+    if (!all.includes('@')) out.push('place yourself (@)');
+    const s = parseUnspell(rows);
+    const wins = s.reading.rules.some((r) => r.prop === 'WIN');
+    if (!wins && !(all.includes('W') && all.includes('I') && all.includes('N'))) out.push('no X IS WIN sentence, and no letters to spell one');
+    return out;
+  },
+  drawTile(buf, x, y, ch) {
+    if (ch >= 'A' && ch <= 'Z') {
+      buf.set(x, y, ch, rgb(230, 224, 206), rgb(52, 50, 48));
+      buf.set(x + 1, y, ' ', rgb(230, 224, 206), rgb(52, 50, 48));
+      return;
+    }
+    const look: Record<string, [string, Color, Color]> = {
+      '#': ['::', rgb(110, 94, 80), rgb(30, 25, 22)],
+      '@': ['@ ', rgb(255, 236, 120), rgb(12, 12, 18)],
+      '|': ['<>', rgb(220, 120, 255), rgb(46, 22, 60)],
+      '-': ['^v', rgb(220, 120, 255), rgb(46, 22, 60)],
+    };
+    const [t, fg, bg] = look[ch] ?? ['. ', rgb(46, 46, 60), rgb(12, 12, 18)];
+    buf.set(x, y, t[0]!, fg, bg);
+    buf.set(x + 1, y, t[1]!, fg, bg);
+  },
+};
+
+export const MAP_KINDS: MapKind[] = [runesteadKind, orbkeepKind, wickrunKind, unspellKind];

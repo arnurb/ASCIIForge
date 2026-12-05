@@ -1,0 +1,175 @@
+/**
+ * Unspell levels. Letters A-Z, '@' you, '#' rock, '|' mirror pad (flips the
+ * board left-right), '-' flip pad (flips it top-bottom), '.' floor.
+ * Sentences walled off in rock are the level's laws: you can read them but
+ * not reach them.
+ *
+ * `solution` is a shortest solution found by breadth-first search; tests
+ * replay it, so every level is proven solvable.
+ */
+export interface LevelInfo {
+  name: string;
+  hint: string;
+  rows: string[];
+  solution?: string;
+}
+
+export const LEVELS: LevelInfo[] = [
+  {
+    name: 'Spell it',
+    hint: 'Letters push. Spell GEM, then touch it.',
+    rows: [
+      'GEM.IS.WIN##########',
+      '####################',
+      '#..................#',
+      '#..................#',
+      '#..@......GE..M....#',
+      '#..................#',
+      '#..................#',
+      '####################',
+    ],
+    solution: 'RRRRRRRRR',
+  },
+  {
+    name: 'Unspell',
+    hint: 'Pull one letter out of a sentence to break it.',
+    rows: [
+      'GEM.IS.WIN##########',
+      '####################',
+      '#..................#',
+      '#..WALL.IS.STOP....#',
+      '#..................#',
+      '#.......WALLWALLW..#',
+      '#..@....A.......A..#',
+      '#.......L..GEM..L..#',
+      '#.......LWALLWALL..#',
+      '#..................#',
+      '####################',
+    ],
+    solution: 'RRRRUURUDDRDRRD',
+  },
+  {
+    name: 'New words',
+    hint: 'Loose letters spell anything. Finish the sentence.',
+    rows: [
+      '######################',
+      '#....................#',
+      '#..ROCK.IS.STOP......#',
+      '#....................#',
+      '#..@.................#',
+      '#....................#',
+      '#...ROCKROCKROCK.....#',
+      '#....................#',
+      '#.........############',
+      '#...........EY.IS.WIN#',
+      '######################',
+    ],
+    solution: 'RRRRUUURDLDDDDDDLDRRRRR',
+  },
+  {
+    name: 'Looking glass',
+    hint: 'Step on ↔: the board mirrors, rows read backwards.',
+    rows: [
+      'NIW.SI.RATS###########',
+      '######################',
+      '#...................#W',
+      '#...|...............#A',
+      '#...................#L',
+      '#...................#L',
+      '#........WALLWALLW..#.',
+      '#........A.......A..#I',
+      '#........L.RATS..L..#S',
+      '#........LWALLWALL..#.',
+      '#..@................#S',
+      '#...................#T',
+      '#...................#O',
+      '#...................#P',
+      '#...................##',
+      '######################',
+    ],
+    solution: 'RUUUUUUULLLLLLDDDDLD',
+  },
+  {
+    name: 'Upside down',
+    hint: 'Step on ↕: the board flips, columns read upward.',
+    rows: [
+      'N#WALL.IS.STOP######',
+      'I###################',
+      'W#.................#',
+      '.#........WALL.....#',
+      'S#..-.....A..W.....#',
+      'I#........L.MA.....#',
+      '.#........L.EL.....#',
+      'M#........W.GL.....#',
+      'E#........A..W.....#',
+      'G#........L..A.....#',
+      '##..@.....L..L.....#',
+      '##........WALL.....#',
+      '##.................#',
+      '####################',
+    ],
+    solution: 'UUUUUURRRRRRRUR',
+  },
+  {
+    name: 'River',
+    hint: 'A letter pushed into a pool sinks and breaks it.',
+    rows: [
+      'GEM.IS.WIN############',
+      'POOL.IS.SINK##########',
+      '######################',
+      '#....................#',
+      '#..@...ROCK..........#',
+      '#....................#',
+      '#POOLPOOLPOOLPOOLPOOL#',
+      '#POOLPOOLPOOLPOOLPOOL#',
+      '#....................#',
+      '#.........GEM........#',
+      '######################',
+    ],
+    solution: 'RRRURDDLDDDRRRRD',
+  },
+  {
+    name: 'Backwards',
+    hint: 'What you break stays broken after a flip.',
+    rows: [
+      'GEM.IS.WIN############',
+      '#####################W',
+      '#...................#A',
+      '#...|...............#L',
+      '#...................#L',
+      '#...................#.',
+      '#........WALLWALLW..#I',
+      '#........A.......A..#S',
+      '#........L..GEM..L..#.',
+      '#........LWALLWALL..#S',
+      '#..@................#T',
+      '#...................#O',
+      '#...................#P',
+      '######################',
+    ],
+    solution: 'RUUUUUUULLLLLLLLLLLLDDDDUURRRRRRRRRRRUURRRRRRRRRRRRRDDDDLLD',
+  },
+  {
+    name: 'Both ways',
+    hint: '↔ turns the rows around, ↕ turns the columns.',
+    rows: [
+      'NIW.SI.RATS#############',
+      '#######################W',
+      '#.............#.......#A',
+      '#..|..........#.......#L',
+      '#.............W.......#L',
+      '#.............A.......#.',
+      '#.............L.RA.S..#I',
+      '#....@........L.......#S',
+      '#.............#.......#.',
+      '#.............#.......#S',
+      '#.............#########T',
+      '#.....................#O',
+      '#..-....T.............#P',
+      '#.....................##',
+      '#.....................##',
+      '########################',
+    ],
+    solution: 'LLDDDDDRRRRDRRRRRRDDDDDDDRRRRRRRLLLLLLLLLLLUUUUUUUUULDDDDDDDDLDRRRRRRRRRRDRUULLLDLLLLLLLLLLLDLLLLLLLLLLLULLLLLLUU',
+  },
+];
