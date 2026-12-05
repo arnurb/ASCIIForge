@@ -2,7 +2,7 @@
 
 A 3D ASCII game engine for desktop browsers, written in TypeScript. Every renderer draws into one grid of character cells (glyph, foreground, background, depth); a backend turns that grid into pixels.
 
-Status: **Phase 1 (Atari-style 2D games)**. Games so far: Unspell (a rule-writing puzzle where the world is spelled in letters), Wickrun (a side-scrolling platformer), Runestead (a small real-time strategy game), Pong, Bricksmith (brick breaker), Glyph Raid (fixed shooter) and Driftchord (a particle-flow music puzzle), all drawn with plain characters, plus Orbkeep, a first-person raycaster prototype that opens Phase 2 (pseudo-3D). See the design doc and roadmap for the full plan.
+Status: **Phase 1 (Atari-style 2D games)**. Games so far: Ringward (a radial tower defense where you fly a paddle around a core), Unspell (a rule-writing puzzle where the world is spelled in letters), Wickrun (a side-scrolling platformer), Runestead (a small real-time strategy game), Pong, Bricksmith (brick breaker), Glyph Raid (fixed shooter) and Driftchord (a particle-flow music puzzle), all drawn with plain characters, plus Orbkeep, a first-person raycaster prototype that opens Phase 2 (pseudo-3D). See the design doc and roadmap for the full plan.
 
 ## Quick start
 
@@ -56,7 +56,7 @@ sketch({ cols: 80, rows: 40 }, (g) => {
 | `examples/editor/` | The editor (`examples/editor.html`): map editor for Runestead, Orbkeep, Wickrun and Unspell levels (big maps scroll) with checks and play test, and a glyph sprite painter that can save Runestead building art |
 | `src/render/canvas2d.ts` | Canvas 2D backend with dirty-cell redraw |
 | `src/sketch/sketch.ts` | p5.js-style `sketch()` API and `headless()` for tests |
-| `examples/sketches/` | Games and demos: Unspell (rule-writing puzzle, in its own folder: word and sentence rules, mirror and flip pads, a push-based solver, levels with proven solutions, drawing), Wickrun (platformer, in its own folder: levels, rules, look-ahead autoplayer, drawing), Runestead (RTS, in its own folder: data tables, rules, autoplayer, drawing, screens), Driftchord, Orbkeep, Bricksmith, Glyph Raid, Pong, lit cube, plasma, starfield, glyph rain |
+| `examples/sketches/` | Games and demos: Ringward (radial tower defense, in its own folder: rules with foes, paddle deflection, foe-on-foe smashes, towers and waves, a CPU pilot, drawing), Unspell (rule-writing puzzle, in its own folder: word and sentence rules, mirror and flip pads, a push-based solver, levels with proven solutions, drawing), Wickrun (platformer, in its own folder: levels, rules, look-ahead autoplayer, drawing), Runestead (RTS, in its own folder: data tables, rules, autoplayer, drawing, screens), Driftchord, Orbkeep, Bricksmith, Glyph Raid, Pong, lit cube, plasma, starfield, glyph rain |
 | `tests/__golden__/` | Golden frames: expected cell grids per demo |
 
 ## A platformer in a sketch

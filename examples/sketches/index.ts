@@ -8,6 +8,7 @@ import { makeOrbkeep, orbkeep } from './orbkeep';
 import { plasma } from './plasma';
 import { pong } from './pong';
 import { rain } from './rain';
+import { ringward } from './ringward';
 import { makeRunestead, runestead } from './runestead';
 import type { BuildingType } from './runestead/data';
 import { starfield } from './starfield';
@@ -26,6 +27,7 @@ export interface Demo {
 }
 
 export const demos: Demo[] = [
+  { id: 'ringward', title: 'Ringward', blurb: 'Radial tower defense: foes close in from every side on a glowing core. Fly a curved paddle around it, bat them back into each other, and buy bolt, pulse and frost towers with the shards.', setup: ringward },
   { id: 'afterglyph', title: 'Afterglyph', blurb: 'Rule-pushing puzzle where rules name symbols and arrive late. [#] IS PUSH moves every #, and IS 3 only takes hold three moves on, then lingers three moves after you break it.', setup: afterglyph,
     mapKind: 'afterglyph-map', load: (map) => makeAfterglyph({ map }) },
   { id: 'unspell', title: 'Unspell', blurb: 'Rule-writing puzzle: the world is spelled in letters. Pull letters out of words to break them, spell new sentences, and flip the board so every line reads backwards.', setup: unspell,
