@@ -3,7 +3,7 @@ import { CellBuffer } from '../core/cell-buffer';
 import { type Color, type ColorName, hex, hsl, named, rgb } from '../core/color';
 import { type Bindings, Input } from '../core/input';
 import { FixedStepLoop } from '../core/loop';
-import { pixelText } from '../core/pixel-font';
+import { type BannerOptions, banner, pixelText } from '../core/pixel-font';
 import { fillPixels, setPixel } from '../core/pixels';
 import { Random } from '../core/random';
 import { Canvas2DRenderer } from '../render/canvas2d';
@@ -106,6 +106,11 @@ export class Sketch {
   /** Draw text in the 3x5 pixel font, in pixel space, optionally scaled. */
   bigText(x: number, y: number, str: string, fg: Color, scale = 1): void {
     pixelText(this.buffer, x, y, str, fg, scale);
+  }
+
+  /** ASCII-art banner text: the 3x5 font drawn in cells with '#' (or each letter itself). */
+  banner(x: number, y: number, str: string, fg: Color, options?: BannerOptions): void {
+    banner(this.buffer, x, y, str, fg, options);
   }
 
   /** Play a chiptune tone, e.g. g.beep({ freq: 440, duration: 0.05 }). */

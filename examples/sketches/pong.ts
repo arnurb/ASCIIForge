@@ -1,14 +1,26 @@
-import { type Box, clamp, pixelTextWidth, type Random, type SketchSetup, sweep } from '../../src';
+import { type Box, bannerWidth, clamp, type Random, type SketchSetup, sweep } from '../../src';
 
 /**
- * Pong, the first Phase 1 game. The court is in half-block pixel space
- * (cols x rows*2, square pixels). Game rules live in plain functions on a plain
- * state object, so tests can play whole matches without a screen.
+ * Pong, the first Phase 1 game, drawn entirely with characters: lettered
+ * paddles, an 'O' ball, '#' banner scores and '=' walls.
+ *
+ * Physics runs in "half-rows": x in columns, y in units of half a row, so a
+ * unit is square on screen (cells are about twice as tall as wide) and speeds
+ * look the same in both directions. Drawing divides y by 2 to pick a row.
+ * Game rules live in plain functions on a plain state object, so tests can
+ * play whole matches without a screen.
  */
 
-export const PADDLE_H = 10;
-export const PADDLE_W = 1;
-export const BALL = 2;
+/** Paddles are spelled with their letters, one per row. */
+export const PADDLE_TEXT = 'PADDLE';
+export const PADDLE_H = PADDLE_TEXT.length * 2;
+/** Two columns: the letters, plus a bracket face toward the court. */
+export const PADDLE_W = 2;
+/** The ball is one cell: 1 column by 2 half-rows. */
+export const BALL_W = 1;
+export const BALL_H = 2;
+/** Each wall is one row thick. */
+export const WALL = 2;
 export const PADDLE_SPEED = 75; // pixels per second
 export const SERVE_SPEED = 45;
 export const MAX_SPEED = 130;
@@ -57,7 +69,7 @@ export function newPong(w: number, h: number, mode: Mode, serveTo: Side = 0): Po
     mode,
     phase: 'serve',
     timer: SERVE_DELAY,
-    ball: { x: 0, y: 0, w: BALL, h: BALL, vx: 0, vy: 0, speed: SERVE_SPEED },
+    ball: { x: 0, y: 0, w: BALL_W, h: BALL_H, vx: 0, vy: 0, speed: SERVE_SPEED },
     trail: [],
     paddles: [paddle(3), paddle(w - 3 - PADDLE_W)],
     serveTo,
@@ -69,8 +81,8 @@ export function newPong(w: number, h: number, mode: Mode, serveTo: Side = 0): Po
 }
 
 function centerBall(s: PongState): void {
-  s.ball.x = (s.w - BALL) / 2;
-  s.ball.y = (s.h - BALL) / 2;
+  s.ball.x = Math.floor((s.w - BALL_W) / 2);
+  s.ball.y = (s.h - BALL_H) / 2;
   s.ball.vx = 0;
   s.ball.vy = 0;
   s.ball.speed = SERVE_SPEED;
@@ -81,8 +93,8 @@ function centerBall(s: PongState): void {
 /** Advance one fixed step. Returns the sound-worthy events that happened. */
 export function stepPong(s: PongState, controls: Controls, dt: number, random: Random): PongEvent[] {
   const events: PongEvent[] = [];
-  const top = 1;
-  const bottom = s.h - 1;
+  const top = WALL;
+  const bottom = s.h - WALL;
 
   for (const side of [0, 1] as const) {
     const p = s.paddles[side];
@@ -180,8 +192,8 @@ export function predictY(s: PongState, x: number): number {
   if (b.vx === 0) return b.y;
   const t = (x - b.x) / b.vx;
   if (t < 0) return b.y;
-  const lo = 1;
-  const span = s.h - 2 - b.h;
+  const lo = WALL;
+  const span = s.h - 2 * WALL - b.h;
   let y = b.y + b.vy * t - lo;
   const period = span * 2;
   y = ((y % period) + period) % period;
@@ -215,14 +227,21 @@ export const pong: SketchSetup = (g) => {
   g.input.bind('mute', ['KeyM']);
 
   const W = g.cols;
-  // The court leaves the last text row free for the status line.
-  const H = g.pixelRows - 2;
+  // The court is every row but the last, which holds the status line.
+  const COURT_ROWS = g.rows - 1;
+  const H = COURT_ROWS * 2;
   let s = newPong(W, H, 'attract');
   let paused = false;
 
   const white = g.color('white');
-  const dim = g.rgb(70, 70, 80);
-  const trailColors = [g.rgb(150, 150, 160), g.rgb(100, 100, 110), g.rgb(60, 60, 70), g.rgb(40, 40, 48)];
+  const dim = g.rgb(90, 90, 100);
+  const faint = g.rgb(55, 55, 65);
+  const trail = [
+    { ch: 'o', fg: g.rgb(170, 170, 180) },
+    { ch: '+', fg: g.rgb(120, 120, 130) },
+    { ch: '.', fg: g.rgb(85, 85, 95) },
+    { ch: '.', fg: g.rgb(55, 55, 65) },
+  ];
   const sideColor = [g.color('cyan'), g.color('orange')] as const;
   const flashColor = g.color('yellow');
 
@@ -256,49 +275,70 @@ export const pong: SketchSetup = (g) => {
     for (const e of stepPong(s, controls, dt, g.random)) if (s.mode !== 'attract') sounds[e]();
   };
 
-  const centerText = (row: number, str: string, fg = white) => g.text(Math.floor((W - str.length) / 2), row, str, fg);
+  /** Half-row y to the row a cell-sized object occupies. */
+  const row = (y: number) => Math.round(y / 2);
+  const TITLE_ROW = 11;
+  const centerText = (r: number, str: string, fg = white) => g.text(Math.floor((W - str.length) / 2), r, str, fg);
 
   g.draw = () => {
     g.clear();
     const attract = s.mode === 'attract';
 
-    // Court: top and bottom walls, dashed net.
-    g.pixelRect(0, 0, W, 1, dim);
-    g.pixelRect(0, H - 1, W, 1, dim);
-    for (let y = 2; y < H - 2; y += 4) g.pixelRect(W / 2, y, 1, 2, dim);
+    // Court: '=' walls, ':' net.
+    g.text(0, 0, '='.repeat(W), dim);
+    g.text(0, COURT_ROWS - 1, '='.repeat(W), dim);
+    const mid = Math.floor(W / 2);
+    for (let r = 1; r < COURT_ROWS - 1; r++) {
+      const behindTitle = attract && r >= TITLE_ROW && r < TITLE_ROW + 10;
+      if (r % 2 === 1 && !behindTitle) g.char(mid, r, ':', faint);
+    }
 
-    // Scores in the 3x5 pixel font at double size.
-    const scoreY = 4;
+    // Scores as '#' banners.
     const [l, r] = s.paddles;
     const ls = String(l.score);
-    g.bigText(W / 2 - 6 - pixelTextWidth(ls, 2), scoreY, ls, attract ? dim : sideColor[0], 2);
-    g.bigText(W / 2 + 7, scoreY, String(r.score), attract ? dim : sideColor[1], 2);
+    const scoreInk = { ink: '#', scaleX: 2 };
+    g.banner(mid - 4 - bannerWidth(ls, scoreInk), 2, ls, attract ? faint : sideColor[0], scoreInk);
+    g.banner(mid + 5, 2, String(r.score), attract ? faint : sideColor[1], scoreInk);
 
-    // Ball trail, then paddles and ball.
+    // Ball trail, then the ball.
+    const b = s.ball;
     if (s.phase === 'play') {
       for (let i = s.trail.length - 1; i >= 0; i--) {
         const t = s.trail[i]!;
-        g.pixelRect(t.x, t.y, BALL, BALL, trailColors[i]!);
+        g.char(Math.floor(t.x), row(t.y), trail[i]!.ch, trail[i]!.fg);
       }
     }
-    s.paddles.forEach((p, i) => g.pixelRect(p.x, p.y, p.w, p.h, p.flash > 0 ? flashColor : attract ? white : sideColor[i]!));
     if (s.phase !== 'over' && (s.phase === 'play' || Math.floor(s.timer * 6) % 2 === 0)) {
-      g.pixelRect(s.ball.x, s.ball.y, BALL, BALL, white);
+      g.char(Math.floor(b.x), row(b.y), 'O', white);
     }
+
+    // Paddles spelled out, one letter per row, with a bracket face toward the court.
+    s.paddles.forEach((p, i) => {
+      const fg = p.flash > 0 ? flashColor : attract ? white : sideColor[i]!;
+      const top = row(p.y);
+      const letters = i === 0 ? p.x : p.x + 1;
+      const edge = i === 0 ? p.x + 1 : p.x;
+      for (let k = 0; k < PADDLE_TEXT.length; k++) g.char(letters, top + k, PADDLE_TEXT[k]!, fg);
+      g.char(edge, top, i === 0 ? '\\' : '/', dim);
+      for (let k = 1; k < PADDLE_TEXT.length - 1; k++) g.char(edge, top + k, '|', dim);
+      g.char(edge, top + PADDLE_TEXT.length - 1, i === 0 ? '/' : '\\', dim);
+    });
 
     if (attract) {
       const title = 'PONG';
-      g.bigText((W - pixelTextWidth(title, 4)) / 2 + 1, 26, title, white, 4);
-      centerText(29, '[1] or [Space]  1 player vs CPU');
-      centerText(31, '[2]  2 players');
-      centerText(34, 'Left: W / S     Right: Up / Down', dim);
+      const big = { ink: 'self', scaleX: 3, scaleY: 2 };
+      g.banner(Math.floor((W - bannerWidth(title, big)) / 2), TITLE_ROW, title, white, big);
+      centerText(25, '[1] or [Space]  1 player vs CPU');
+      centerText(27, '[2]  2 players');
+      centerText(30, 'Left: W / S     Right: Up / Down', dim);
     } else if (s.phase === 'over') {
       const who = s.mode === 'one' ? (s.winner === 0 ? 'YOU WIN' : 'CPU WINS') : s.winner === 0 ? 'LEFT WINS' : 'RIGHT WINS';
-      g.bigText((W - pixelTextWidth(who, 2)) / 2 + 1, 36, who, s.winner === undefined ? white : sideColor[s.winner], 2);
-      centerText(26, '[1] 1 player   [2] 2 players');
+      const big = { ink: 'self', scaleX: 1 };
+      g.banner(Math.floor((W - bannerWidth(who, big)) / 2), 14, who, s.winner === undefined ? white : sideColor[s.winner], big);
+      centerText(22, '[1] 1 player   [2] 2 players');
     } else if (paused) {
-      centerText(22, ' PAUSED  [Esc] to resume ', white);
+      centerText(20, ' PAUSED  [Esc] to resume ', white);
     }
-    g.text(1, g.rows - 1, ` ${g.sound.muted ? 'sound off' : 'sound on '} [M]  pause [Esc] `, dim);
+    g.text(1, g.rows - 1, `${g.sound.muted ? 'sound off' : 'sound on '} [M]   pause [Esc]`, faint);
   };
 };

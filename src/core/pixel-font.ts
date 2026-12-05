@@ -81,3 +81,46 @@ export function pixelText(buffer: CellBuffer, x: number, y: number, str: string,
     cx += (PIXEL_FONT_WIDTH + 1) * scale;
   }
 }
+
+export interface BannerOptions {
+  /**
+   * Character drawn for each lit bit. Default '#'. Pass 'self' to build each
+   * letter out of itself (a 'P' made of P's).
+   */
+  ink?: string;
+  /** Cells per bit horizontally. Default 1. */
+  scaleX?: number;
+  /** Cells per bit vertically. Default 1. */
+  scaleY?: number;
+}
+
+/** Width in cells of `str` drawn with banner(). */
+export function bannerWidth(str: string, options: BannerOptions = {}): number {
+  return pixelTextWidth(str, 1) * (options.scaleX ?? 1);
+}
+
+/**
+ * ASCII-art banner text: the 3x5 font drawn in whole cells with a character,
+ * like old terminal title screens. Unknown characters draw as blanks.
+ */
+export function banner(buffer: CellBuffer, x: number, y: number, str: string, fg: Color, options: BannerOptions = {}): void {
+  const { ink = '#', scaleX = 1, scaleY = 1 } = options;
+  let cx = Math.floor(x);
+  const cy = Math.floor(y);
+  for (const raw of str) {
+    const ch = raw.toUpperCase();
+    const bits = BITMAPS.get(ch);
+    const glyph = ink === 'self' ? ch : ink;
+    if (bits) {
+      for (let r = 0; r < PIXEL_FONT_HEIGHT; r++) {
+        for (let c = 0; c < PIXEL_FONT_WIDTH; c++) {
+          if (!bits[r * PIXEL_FONT_WIDTH + c]) continue;
+          for (let sy = 0; sy < scaleY; sy++) {
+            for (let sx = 0; sx < scaleX; sx++) buffer.set(cx + c * scaleX + sx, cy + r * scaleY + sy, glyph, fg);
+          }
+        }
+      }
+    }
+    cx += (PIXEL_FONT_WIDTH + 1) * scaleX;
+  }
+}
