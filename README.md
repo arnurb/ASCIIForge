@@ -2,7 +2,7 @@
 
 A 3D ASCII game engine for desktop browsers, written in TypeScript. Every renderer draws into one grid of character cells (glyph, foreground, background, depth); a backend turns that grid into pixels.
 
-Status: **Phase 1 (Atari-style 2D games)**. Games so far: Pong, Bricksmith (brick breaker), Glyph Raid (fixed shooter) and Driftchord (a particle-flow music puzzle), all drawn with plain characters, plus Orbkeep, a first-person raycaster prototype that opens Phase 2 (pseudo-3D). See the design doc and roadmap for the full plan.
+Status: **Phase 1 (Atari-style 2D games)**. Games so far: Runestead (a small real-time strategy game), Pong, Bricksmith (brick breaker), Glyph Raid (fixed shooter) and Driftchord (a particle-flow music puzzle), all drawn with plain characters, plus Orbkeep, a first-person raycaster prototype that opens Phase 2 (pseudo-3D). See the design doc and roadmap for the full plan.
 
 ## Quick start
 
@@ -35,21 +35,25 @@ sketch({ cols: 80, rows: 40 }, (g) => {
 | `src/core/cell-buffer.ts` | The cell grid: typed arrays for glyph, fg, bg, depth |
 | `src/core/loop.ts` | Fixed-step simulation, variable-rate render |
 | `src/core/input.ts` | Action-based keyboard input |
-| `src/core/pointer.ts` | Mouse and touch in cell coordinates (`g.pointer`): position, button edges, wheel |
+| `src/core/pointer.ts` | Mouse and touch in cell coordinates (`g.pointer`): position, left and right button edges, drag start, wheel |
 | `src/core/world.ts` | Object management: `World` (ids, tags, systems, deferred removal, `pick` for hit-testing) and `ObjectPool` |
 | `src/core/ramp.ts` | Brightness-to-glyph ramps |
 | `src/core/pixels.ts` | Half-block pixels: two square pixels per cell (`g.pixel`, `g.pixelRect`) |
 | `src/core/pixel-font.ts` | 3x5 font: half-block pixels (`g.bigText`) or ASCII-art banners in cells (`g.banner`) |
 | `src/core/collide.ts` | Box overlap, swept collision (no tunnelling), `sweepAll` for the first hit among many boxes |
 | `src/core/debris.ts` | `Debris`: bursts of flying, fading characters for explosions and broken bricks |
-| `src/raycast/grid-map.ts` | Tile maps for first-person worlds: DDA `castRay`, `lineOfSight`, sliding `moveCircle`, BFS `flowField` / `findPath` |
+| `src/raycast/grid-map.ts` | Tile maps: DDA `castRay`, `lineOfSight`, sliding `moveCircle`, BFS `flowField` / `findPath`, and `findPathNear` to reach the closest side of a building or tree |
 | `src/raycast/raycaster.ts` | `Raycaster`: glyph-shaded textured walls, fading floor and ceiling, ASCII-art billboard sprites with sizes for distance |
 | `src/audio/beeper.ts` | Chiptune tones via Web Audio (`g.beep`, `g.jingle` for note runs), with flat, pluck and pad envelopes |
 | `src/audio/music.ts` | Layered music (`g.music`): text patterns per stem, look-ahead scheduling on the audio clock, per-stem levels that fade with play, `pulse()` for visuals on the beat |
 | `src/particles/` | Particle system: struct-of-arrays `ParticlePool`, `Emitter`, fields (`DirectionalField`, `PointForce`, `Vortex`, `Cruise`, `Drag`, `UniformForce`, `Bounds`, `Recolor`, `Sink`, `Zone`), and `ParticleRenderer`, which draws thousands of particles as density and flow-direction glyphs |
+| `src/core/inventory.ts` | `Inventory`: counted items with caps, `canAfford` / `spend` / `missing` / `refund` on cost objects, change listeners |
+| `src/ui/draw.ts` | Interface chrome from characters: `drawFrame` (ascii, single, double, round, heavy boxes), `drawBar`, `wrapText`, `drawCentered`, `dimBuffer` for backdrops, a shared `Theme` |
+| `src/ui/widgets.ts` | Retained widgets driven by keyboard and mouse: `Menu` (arrows/Enter, hover/click, hotkeys, disabled items, hints) and `Button` |
+| `src/ui/screens.ts` | `ScreenStack`: title, game, pause and dialog screens with push/pop/replace, overlays that draw over a frozen screen, and a dissolve wipe between screens |
 | `src/render/canvas2d.ts` | Canvas 2D backend with dirty-cell redraw |
 | `src/sketch/sketch.ts` | p5.js-style `sketch()` API and `headless()` for tests |
-| `examples/sketches/` | Games and demos: Driftchord, Orbkeep, Bricksmith, Glyph Raid, Pong, lit cube, plasma, starfield, glyph rain |
+| `examples/sketches/` | Games and demos: Runestead (RTS, in its own folder: data tables, rules, autoplayer, drawing, screens), Driftchord, Orbkeep, Bricksmith, Glyph Raid, Pong, lit cube, plasma, starfield, glyph rain |
 | `tests/__golden__/` | Golden frames: expected cell grids per demo |
 
 ## Particles and music in a sketch
@@ -82,3 +86,20 @@ Each demo runs headlessly with a fixed seed for 120 steps, and its cell grid is 
 ## Deploys
 
 Every push to `main` runs CI and deploys the playground to GitHub Pages (enable Pages with source "GitHub Actions" in the repository settings).
+
+## Menus and screens
+
+```ts
+import { Menu, ScreenStack, sketch } from './src';
+
+sketch({ cols: 80, rows: 45 }, (g) => {
+  const screens = new ScreenStack(g.buffer);
+  const menu = new Menu({ x: 0, y: 0, items: [{ label: 'Play', action: 'play' }, { label: 'Quit', action: 'quit' }] }).centerOn(40, 22);
+  const play = { update() { if (g.pressed('pause')) screens.push(pause); }, draw() { g.clear(); g.text(2, 2, 'playing'); } };
+  const pause = { overlay: true, update() { if (g.pressed('pause')) screens.pop(); }, draw() { g.text(36, 22, 'PAUSED'); } };
+  const title = { update() { if (menu.update(g) === 'play') screens.replace(play, undefined, { wipe: 0.4 }); }, draw() { g.clear(); menu.draw(g.buffer); } };
+  screens.reset(title);
+  g.update = (dt) => screens.update(dt);
+  g.draw = () => screens.draw();
+});
+```

@@ -192,15 +192,25 @@ export function moveCircle(map: GridMap, p: Point, dx: number, dy: number, radiu
  * target: each steps to its neighbor with the smallest distance (see downhill()).
  */
 export function flowField(map: GridMap, cx: number, cy: number, out?: Int32Array): Int32Array {
+  return flowFieldFrom(map, map.solidCell(cx, cy) ? [] : [cy * map.w + cx], out);
+}
+
+/**
+ * A flow field with several targets at once: distances to the nearest of the
+ * seed cells (given as indices, y * w + x). Solid seeds are skipped. Use it to
+ * walk to whichever side of a building or ore vein is closest.
+ */
+export function flowFieldFrom(map: GridMap, seeds: Iterable<number>, out?: Int32Array): Int32Array {
   const field = out ?? new Int32Array(map.w * map.h);
   field.fill(-1);
-  if (map.solidCell(cx, cy)) return field;
   const queue = new Int32Array(map.w * map.h);
   let head = 0;
   let tail = 0;
-  const start = cy * map.w + cx;
-  field[start] = 0;
-  queue[tail++] = start;
+  for (const i of seeds) {
+    if (i < 0 || i >= map.w * map.h || map.cells[i] !== 0 || field[i] !== -1) continue;
+    field[i] = 0;
+    queue[tail++] = i;
+  }
   while (head < tail) {
     const i = queue[head++]!;
     const x = i % map.w;
@@ -219,6 +229,30 @@ export function flowField(map: GridMap, cx: number, cy: number, out?: Int32Array
     visit(x, y - 1);
   }
   return field;
+}
+
+/** Indices of the open cells inside or touching (8-way) the rectangle of cells x, y, w, h. */
+export function cellsAround(map: GridMap, x: number, y: number, w = 1, h = 1): number[] {
+  const out: number[] = [];
+  for (let cy = y - 1; cy <= y + h; cy++) {
+    for (let cx = x - 1; cx <= x + w; cx++) if (!map.solidCell(cx, cy)) out.push(cy * map.w + cx);
+  }
+  return out;
+}
+
+/**
+ * Waypoints from (fx, fy) to the nearest open cell inside or touching the
+ * rectangle of cells (x, y, w, h), such as a tree, a building or a spot on
+ * the map. Empty when already there; undefined when no side can be reached.
+ */
+export function findPathNear(map: GridMap, fx: number, fy: number, x: number, y: number, w = 1, h = 1): Point[] | undefined {
+  const field = flowFieldFrom(map, cellsAround(map, x, y, w, h));
+  const startD = field[Math.floor(fy) * map.w + Math.floor(fx)] ?? -1;
+  if (startD < 0) return undefined;
+  const path: Point[] = [];
+  let p: Point | undefined = { x: fx, y: fy };
+  while ((p = downhill(map, field, p.x, p.y))) path.push(p);
+  return path;
 }
 
 const NEIGHBORS = [

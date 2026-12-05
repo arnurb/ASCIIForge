@@ -7,6 +7,7 @@ import { orbkeep } from './orbkeep';
 import { plasma } from './plasma';
 import { pong } from './pong';
 import { rain } from './rain';
+import { runestead } from './runestead';
 import { starfield } from './starfield';
 
 export interface Demo {
@@ -17,6 +18,7 @@ export interface Demo {
 }
 
 export const demos: Demo[] = [
+  { id: 'runestead', title: 'Runestead', blurb: 'Real-time strategy: workers cut wood and mine ore, raise huts, barracks and a forge, research up to a Keep, and burn the raiders\' warcamp.', setup: runestead },
   { id: 'driftchord', title: 'Driftchord', blurb: 'Particle-flow music puzzle: drag arrows and wells to steer thousands of motes into jars; each full jar brings a layer of the song in.', setup: driftchord },
   { id: 'orbkeep', title: 'Orbkeep', blurb: 'First-person raycaster: glyph-shaded walls, ASCII-art Husks that shrink with distance, six orbs to gather across four rooms.', setup: orbkeep },
   { id: 'bricksmith', title: 'Bricksmith', blurb: 'Brick breaker: bracketed bricks that wear down, a paddle that grows D\'s, power-up capsules, five forge-themed levels.', setup: bricksmith },
