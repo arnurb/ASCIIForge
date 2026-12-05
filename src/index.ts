@@ -1,6 +1,6 @@
 /**
  * ASCIIForge public API. The engine is layered; each folder is one module
- * and may only import from modules in lower layers (see docs/ARCHITECTURE.md,
+ * and may only import from modules in lower layers (see docs/README.md,
  * enforced by tests/architecture.test.ts):
  *
  *   6  app, tools        sketch() / headless(), editor building blocks

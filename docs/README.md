@@ -1,0 +1,274 @@
+# ASCIIForge engine docs
+
+ASCIIForge is a game engine for desktop browsers, written in TypeScript, in
+which everything on screen is a character. Games, menus, particles and even a
+first-person raycaster all draw into one grid of character cells (glyph,
+foreground color, background color, depth). A render backend turns that grid
+into pixels, or into text when the engine runs headless in tests.
+
+These docs describe how the engine is put together: its layers, what each
+module does, the main APIs, and the rules that keep the structure clean.
+
+## Contents
+
+- [Architecture](#architecture)
+- [One frame](#one-frame)
+- [Modules](#modules)
+- [Writing a game](#writing-a-game)
+- [Testing](#testing)
+- [Rules and adding a module](#rules-and-adding-a-module)
+
+## Architecture
+
+The engine is organised the way game engines are usually drawn in engine books
+and tutorials: a stack of runtime layers, from the host platform at the bottom
+to the games at the top. Each layer is built only on the layers below it, so
+lower layers never know about higher ones. Every folder in `src/` is one
+module, and every module belongs to exactly one layer.
+
+![ASCIIForge runtime architecture](architecture.svg)
+
+The same stack as text:
+
+```
++----------------------------------------------------------------------------+
+|  GAMES & TOOLS   Ringward  Afterglyph  Unspell  Wickrun  Runestead  ...     |
+|                  Editor (examples/editor)   Landing page (examples/landing) |
++============================================================================+
+| 6 APPLICATION    app: Sketch API, sketch(), headless()  |  tools: GlyphGrid, |
+|                                                          |  History          |
++----------------------------------------------------------------------------+
+| 5 GENRE KITS     kits/platformer                |  kits/raycast              |
++----------------------------------------------------------------------------+
+| 4 GAMEPLAY       scene     | particles   | ui         | nav        | gameplay|
+|   FOUNDATIONS    World,    | pool, fields| widgets,   | flow fields| Inven-  |
+|                  ObjectPool| Debris      | screens    | paths      | tory    |
++----------------------------------------------------------------------------+
+| 3 LOW-LEVEL      render             | input       | audio      | physics     |
+|   SUBSYSTEMS     CellBuffer, text,  | actions,    | Beeper,    | sweep,      |
+|                  Canvas2D / Text    | pointer     | Music      | GridMap rays|
++----------------------------------------------------------------------------+
+| 2 RESOURCES      assets: Library (maps, sprites, saves), glyph ramps         |
++----------------------------------------------------------------------------+
+| 1 CORE SYSTEMS   core: FixedStepLoop, math, color, Random                    |
++----------------------------------------------------------------------------+
+| 0 PLATFORM       platform: frames, keyboard, pointer, audio, storage, canvas |
++============================================================================+
+|  BROWSER         Canvas 2D, DOM events, Web Audio, Web Storage, rAF          |
++----------------------------------------------------------------------------+
+```
+
+| Layer | Name | Modules | Why it is a layer |
+| --- | --- | --- | --- |
+| 0 | Platform | `platform` | The only code that touches the browser. Porting the engine to another host means rewriting this folder and nothing else. |
+| 1 | Core systems | `core` | Plain building blocks with no dependencies: the game loop, math, color and random numbers. |
+| 2 | Resources | `assets` | Data the engine loads and saves: documents (maps, sprites, saves) and glyph ramps. |
+| 3 | Low-level subsystems | `render`, `input`, `audio`, `physics` | One subsystem per kind of hardware or simulation: pixels, keys and mouse, sound, collision. |
+| 4 | Gameplay foundations | `scene`, `particles`, `ui`, `nav`, `gameplay` | Genre-neutral machinery most games need: entities, effects, menus, pathfinding, inventories. |
+| 5 | Genre kits | `kits/platformer`, `kits/raycast` | Complete ways to make one kind of game, assembled from the layers below. |
+| 6 | Application | `app`, `tools` | The API a game is written against, and building blocks for editors. |
+| | Games and tools | `examples/` | Games, demos, the editor and the landing page. They use only the public API in `src/index.ts`. |
+
+## One frame
+
+```
+ platform frames ──> FixedStepLoop.tick(time)
+                       │
+                       ├─ while time is owed: update(1/60)     (fixed step)
+                       │     input + pointer edges ──> game update
+                       │     scene / physics / particles / audio
+                       │
+                       └─ render(alpha)                        (once per frame)
+                             game draw ──> CellBuffer (glyph, fg, bg, depth)
+                                              │
+                               Renderer backend presents changed cells
+                               Canvas2DRenderer (browser) | TextRenderer (headless)
+```
+
+- **Fixed step.** Simulation always advances in steps of exactly 1/60 s, so
+  games behave the same on every machine and in tests. If the page stalls, the
+  loop runs at most five steps in one frame and drops the rest, so it never
+  spirals.
+- **One buffer.** Everything that draws (UI, particles, the raycaster, games)
+  writes into one `CellBuffer`. Backends only present it, so a new backend
+  (WebGL, DOM, a terminal) needs no change to game code.
+- **Dirty cells.** The Canvas 2D backend compares the buffer with the last
+  frame and redraws only the cells that changed. Cells are laid out in whole
+  device pixels, and a glyph whose ink would reach outside its cell is clipped
+  to it, so a partial redraw is pixel-identical to a full one.
+
+## Modules
+
+Every module has an `index.ts` that lists its public API, and `src/index.ts`
+re-exports them all (`platform` as a namespace: `platform.now()`).
+
+### platform (layer 0)
+
+Every browser API the engine uses, behind small functions. The rest of the
+engine is plain TypeScript that also runs in Node.
+
+| API | What |
+| --- | --- |
+| `now()`, `requestFrame(cb)`, `cancelFrame(id)`, `hasFrames()` | Frame clock; no frames outside a browser |
+| `listenKeys(target, sink, claims)` | Keyboard events into a `KeySink` (Input implements it) |
+| `listenPointer(element, cols, rows, sink)` | Mouse, pen and touch mapped to cell coordinates |
+| `createAudioContext()`, `onUserGesture(target, fn)` | Web Audio, unlocked on the first key or click |
+| `defaultStore()`, `MemoryStore` | localStorage where allowed, memory elsewhere |
+| `createCanvas(parent)`, `pixelRatio()` | Canvas mounting and device pixel ratio |
+
+### core (layer 1)
+
+| API | What |
+| --- | --- |
+| `FixedStepLoop` | `tick(timeMs)` from frames, `step(n)` in tests, `start()`, `stop()`, `stats` |
+| `rgb`, `hsl`, `hex`, `named`, `shade`, `alpha` | Colors are packed 32-bit RGBA numbers |
+| `Random` | Seeded: `next()`, `range(a, b)`, `int(a, b)`, `pick(list)` |
+| `clamp`, `angleDelta` | Small math helpers |
+
+### assets (layer 2)
+
+| API | What |
+| --- | --- |
+| `Library` | Named JSON documents by kind: `save(kind, name, doc)`, `load`, `list`, `remove`. The editor saves maps here and games load them with `?map=NAME`. |
+| `Ramp`, `ramps` | Brightness-to-glyph ramps, such as ` .:-=+*#%@`, used for shading |
+
+### render (layer 3)
+
+| API | What |
+| --- | --- |
+| `CellBuffer` | Typed arrays for glyph, fg, bg and depth: `set`, `text`, `rect`, `line`, `setDepth` (depth-tested), `toText()`, `hash()` |
+| `banner`, `bannerWidth` | ASCII-art titles from a 3x5 font, inked with `#` or the letter itself |
+| `setPixel`, `fillPixels`, `pixelText` | Half-block pixels: two square pixels per cell |
+| `Renderer` | Backend interface: `present()`, `invalidate()`, `lastDirtyCount` |
+| `Canvas2DRenderer` | Browser backend with dirty-cell redraw |
+| `TextRenderer` | Headless backend; `text` is the last frame as plain text |
+
+### input (layer 3)
+
+| API | What |
+| --- | --- |
+| `Input` | Action mapping: `bind('jump', ['Space'])`, then `down`, `pressed`, `released` (edges last one step), `axis('left', 'right')`, `typed` text |
+| `Pointer` | Mouse in cell coordinates (floats): `x`, `y`, `pressed`, `released`, `rightPressed`, `wheel`, `dragDistance` |
+
+### audio (layer 3)
+
+| API | What |
+| --- | --- |
+| `Beeper` | Chiptune tones: `tone({ freq, to, duration, wave, envelope })`, `jingle(freqs)`; square, triangle, sawtooth, sine and noise |
+| `Music` | Layered songs from text patterns per stem, scheduled ahead on the audio clock; `setLevel(stem, level)` fades stems in and out with play, `pulse(stem)` drives visuals on the beat |
+
+### physics (layer 3)
+
+| API | What |
+| --- | --- |
+| `overlaps`, `sweep`, `sweepAll` | Box overlap and swept moves: the time of first contact and the normal, so fast objects never tunnel |
+| `GridMap` | Tile maps from text rows: `parse(rows, walls)`, `solid(x, y)`, `find(ch)` |
+| `castRay`, `lineOfSight`, `moveCircle` | DDA ray casts, visibility, and sliding circle movement on a grid |
+
+### scene (layer 4)
+
+| API | What |
+| --- | --- |
+| `World` | Entities with ids and tags: `add`, `remove` (deferred to the end of the update), `tagged`, `each`, `filter`, `pick` for hit-testing, `addSystem(name, fn)` and `update(dt)` |
+| `ObjectPool` | Reuses objects instead of allocating, for bullets and sparks |
+
+### particles (layer 4)
+
+| API | What |
+| --- | --- |
+| `ParticleSystem` | Struct-of-arrays pool of thousands of particles: `addEmitter`, `addField`, `step(dt)` |
+| `Emitter` | Position, angle, spread, speed, rate, life, color |
+| Fields | `DirectionalField`, `PointForce`, `Vortex`, `Cruise`, `Drag`, `UniformForce`, `Bounds`, `Recolor`, `Sink`, `Zone` |
+| `ParticleRenderer` | Draws particles as density and flow-direction glyphs |
+| `Debris` | Bursts of flying, fading characters for explosions and broken bricks |
+
+### ui (layer 4)
+
+| API | What |
+| --- | --- |
+| `drawFrame`, `drawBar`, `drawWrapped`, `drawCentered`, `dimBuffer` | Interface chrome from characters, in ascii, single, double, round and heavy box styles |
+| `Menu`, `Button`, `TextField` | Widgets driven by keyboard and mouse: arrows and Enter, hover and click, hotkeys, disabled items |
+| `ScreenStack` | Title, game, pause and dialog screens: `push`, `pop`, `replace`, overlays that draw over a frozen screen, dissolve transitions |
+| `PauseMenu` | The shared pause menu every game uses: Resume, Restart, Sound, Main menu, Exit game |
+
+### nav (layer 4)
+
+| API | What |
+| --- | --- |
+| `flowField`, `flowFieldFrom`, `downhill` | One breadth-first field that many walkers share to reach a target |
+| `findPath`, `findPathNear` | Single paths, or a path to the nearest free side of a building |
+
+### gameplay (layer 4)
+
+| API | What |
+| --- | --- |
+| `Inventory` | Counted items with caps: `canAfford(cost)`, `spend`, `missing`, `refund`, change listeners |
+
+### kits (layer 5)
+
+| Kit | What |
+| --- | --- |
+| `kits/platformer` | `TileMap` (solid, one-way, hazard and ramp tiles from text), `moveBody` (no tunnelling, ramps, step-up), `PlatformerController` (coyote time, jump buffering, variable jump), `FollowCamera`, `MovingPlatform`, `Patroller`, `Checkpoints` |
+| `kits/raycast` | `Raycaster`: first-person glyph-shaded walls, fading floor and ceiling, ASCII-art billboard sprites that shrink with distance |
+
+### app and tools (layer 6)
+
+| API | What |
+| --- | --- |
+| `sketch(options, setup, parent)` | Mounts a canvas and starts a game in the browser; returns `{ g, loop, renderer, stop }` |
+| `headless(options, setup)` | The same game with no display, for tests and tools; returns `{ g, loop, renderer }` |
+| `Sketch` (`g`) | What a game receives: `g.update` and `g.draw` callbacks; drawing (`char`, `text`, `rect`, `line`, `banner`, `color`, `rgb`, `hsl`); `g.input`, `g.pointer`, `g.beep`, `g.jingle`, `g.music`, `g.random`, `g.buffer` |
+| `GlyphGrid`, `lineCells`, `rectCells`, `floodFill`, `History` | Editor building blocks: a character and color grid document with paint operations, and undo/redo |
+
+## Writing a game
+
+A game is a setup function that receives `g` and assigns `update` and `draw`:
+
+```ts
+import { sketch } from './src';
+
+sketch({ cols: 80, rows: 45 }, (g) => {
+  g.input.bind('jump', ['Space']);
+  let x = 0;
+  g.update = (dt) => {
+    x = (x + 20 * dt) % g.cols;
+    if (g.pressed('jump')) g.beep({ freq: 660, duration: 0.05 });
+  };
+  g.draw = () => {
+    g.clear();
+    g.char(x, 20, '@', g.color('yellow'));
+  };
+});
+```
+
+Larger games keep their rules as plain functions on plain state
+(`newRingward()`, `stepRingward(state, controls, dt, random)`) and keep drawing
+in the setup function. Then tests can play the rules headless, and an
+autoplayer can prove a level can be beaten or a game is balanced.
+
+## Testing
+
+- **Unit tests** per module and game, with Vitest (`npm test`).
+- **Golden frames**: each demo runs headless for 120 steps and its buffer is
+  compared with a stored snapshot in `tests/__golden__/` (glyphs as text plus
+  a hash of the colors). Update after an intended visual change with
+  `npx vitest run -u`.
+- **Architecture test**: `tests/architecture.test.ts` checks the layer rules below.
+- **In the browser**, `examples/play.html` puts the running sketch handle on
+  `window.forge`, so smoke tests and the console can step, stop and inspect a game.
+
+## Rules and adding a module
+
+`tests/architecture.test.ts` runs with the rest of the tests and fails when:
+
+- a module imports from a module in the same or a higher layer;
+- a module outside `platform` uses a browser global (`window`, `document`,
+  `localStorage`, `requestAnimationFrame`, `AudioContext`, ...);
+- a file in `examples/` imports from inside `src/` instead of `src/index.ts`;
+- a new folder in `src/` has no layer.
+
+To add a module:
+
+1. Create `src/<name>/` with an `index.ts` that exports its public API.
+2. Give it a layer in `LAYERS` in `tests/layers.ts` and in the tables above.
+3. Re-export it from `src/index.ts`.
