@@ -34,3 +34,7 @@ canvas.asciiforge { display: block; image-rendering: pixelated; }
 .landing .demos h2 { color: var(--accent); font-size: 15px; margin: 12px 4px 0; }
 .landing .demos h2::before { content: '> '; color: var(--muted); }
 .landing .demos p { margin: 6px 4px 0; }
+.site-footer { max-width: 1240px; margin: 28px auto 0; padding: 14px 20px 24px; border-top: 1px solid #1c222b; color: var(--muted); font-size: 11px; text-align: center; }
+.site-footer p { margin: 0; }
+.site-footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
+.site-footer a:hover { color: var(--accent); }
