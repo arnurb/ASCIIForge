@@ -92,6 +92,17 @@ export class Beeper {
     source.onended = () => gain.disconnect();
   }
 
+  /**
+   * A run of notes, one after another: a jingle for level clears, game overs
+   * and power-ups. A frequency of 0 is a rest.
+   */
+  jingle(freqs: readonly number[], options: ToneOptions & { step?: number } = {}): void {
+    const { step = 0.1, delay = 0, ...rest } = options;
+    freqs.forEach((freq, i) => {
+      if (freq > 0) this.tone({ duration: step * 0.9, ...rest, freq, delay: delay + i * step });
+    });
+  }
+
   dispose(): void {
     this.detach?.();
     this.detach = undefined;

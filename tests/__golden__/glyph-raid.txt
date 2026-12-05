@@ -1,0 +1,46 @@
+hash 6cdfacbc
+ SCORE 00010                        HI 00000                          WAVE 1    
+--------------------------------------------------------------------------------
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+             \o/  \o/  \o/  \o/  \o/  \o/  \o/  \o/  \o/  \o/  \o/              
+                                                                                
+             {@}  {@}  {@}  {@}  {@}  {@}  {@}  {@}  {@}  {@}  {@}              
+                                                                                
+             {@}  {@}  {@}  {@}  {@}  {@}  {@}  {@}  {@}  {@}  {@}              
+                                                                                
+             <#>  <#>  <#>  <#>  <#>  <#>  <#>  <#>  <#>  <#>  <#>              
+                                      <                                         
+             <#>  <#>  <#>  <#>  <#>  -*-  <#>  <#>  <#>  <#>  <#>              
+                                                                                
+                                                                                
+                                                                                
+                                       !                                        
+   GGGG  LL      YY  YY  PPPPPP  HH  HH          RRRR      AA    IIIIII  DDDD   
+ GG      LL      YY  YY  PP  PP  HH  HH          RR  RR  AA  AA    II    DD  DD 
+ GG  GG  LL        YY    PPPPPP  HHHHHH          RRRR    AAAAAA    II    DD  DD 
+ GG  GG  LL        YY    PP      HH  HH          RR  RR  AA  AA    II    DD  DD 
+   GGGG  LLLLLL    YY    PP      HH  HH          RR  RR  AA  AA  IIIIII  DDDD   
+                                                                                
+                                                                                
+                \o/ = 30    {@} = 20    <#> = 10    <=o=> = ???                 
+                                                                                
+                             [1] or [Space]  start                              
+                                                                                
+                Move: Left / Right or A / D     Fire: Space / Up                
+                                                                                
+                                                                                
+                                                                                
+                                                                                
+           #####             #####            #####             #####           
+          #######           #######          #######           #######          
+          ##   ##           ##   ##          ##   ##           ##   ##          
+                                                                                
+                                        |                                       
+                                                                                
+                                      /=^=\                                     
+________________________________________________________________________________
+ 3  /^\ /^\                                                                     
+                                                 sound on  [M]   pause [Esc]    

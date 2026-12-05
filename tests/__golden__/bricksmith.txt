@@ -1,0 +1,46 @@
+hash 2de4d283
+ SCORE 000000                 LEVEL 1  FIRST HEAT                         O O   
++==============================================================================+
+|                                                                              |
+|                                                                              |
+|                                                                              |
+|[####][####][####][####][####][####][####][####][####][####][####][####][####]|
+|[====][====][====][====][====][====][====][====][====][====][====][====][====]|
+|[====]      [====]      [====]      [====]      [====]      [====]      [====]|
+|[====][====][====][====][====][====][====][====][====][====][====][====][====]|
+|      [====]      [====]      [====]      [====]      [====]      [====]      |
+|                                                                              |
+|                                                                              |
+|                                                                              |
+|                                                                              |
+|                                                                              |
+|                                                                              |
+|                                                                              |
+|                                                                              |
+|                                                                              |
+|                                                                              |
+|                                                                              |
+|                                                                              |
+|                                                                              |
+|                                                                              |
+|                                                                              |
+|BBBB    RRRR    IIIIII    CCCC  KK  KK    SSSS  MM  MM  IIIIII  TTTTTT  HH  HH|
+|BB  BB  RR  RR    II    CC      KK  KK  SS      MMMMMM    II      TT    HH  HH|
+|BBBB    RRRR      II    CC      KKKK      SS    MMMMMM    II      TT    HHHHHH|
+|BB  BB  RR  RR    II    CC      KK  KK      SS  MM  MM    II      TT    HH  HH|
+|BBBB    RR  RR  IIIIII    CCCC  KK  KK  SSSS    MM  MM  IIIIII    TT    HH  HH|
+|                                                                              |
+|                                                                              |
+|                            [1] or [Space]  start                             |
+|                                                                              |
+|                Move: Left / Right or A / D     Launch: Space                 |
+|                                                                              |
+|                 (W) wide  (M) multi-ball  (S) slow  (+) life                 |
+|                                                                              |
+|                                                                              |
+|                                       O                                      |
+|                                   <PADDLE>                                   |
+|                                                                              |
+|                                                                              |
+|                                                                              |
+ sound on  [M]   pause [Esc]                                                    
