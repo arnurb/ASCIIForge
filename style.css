@@ -24,6 +24,9 @@ canvas.asciiforge { display: block; image-rendering: pixelated; }
 .hero { padding: 28px 20px 8px; text-align: center; }
 .banner { max-width: 840px; margin: 0 auto; }
 .tagline { color: var(--muted); margin: 6px 0 0; letter-spacing: 0.04em; }
+.tool-links { display: flex; justify-content: center; gap: 10px; margin: 18px 0 0; }
+.tool-button { color: var(--accent); font-size: 13px; text-decoration: none; padding: 4px 10px; border: 1px solid #1c222b; border-radius: 4px; background: #0f1216; transition: border-color 0.15s; }
+.tool-button:hover, .tool-button:focus-visible { border-color: var(--accent); outline: none; }
 .section { color: var(--muted); font-size: 13px; font-weight: 400; text-align: center; margin: 20px 0 14px; letter-spacing: 0.1em; }
 .landing .demos { gap: 18px; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); margin: 0; }
 .landing .demos li { padding: 0; border-color: #1c222b; background: #0f1216; transition: border-color 0.15s, transform 0.15s; }

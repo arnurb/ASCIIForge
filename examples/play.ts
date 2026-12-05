@@ -19,6 +19,11 @@ if (params.get('art') === '1') {
 if (mapName) document.getElementById('title')!.textContent = `/ ${demo.title} / ${map ? mapName : `map "${mapName}" not found`}`;
 const setup = demo.load && (map || art) ? demo.load(map, art) : demo.setup;
 const handle = sketch({ cols: 80, rows: 45, fontSize: 14 }, setup, document.getElementById('stage')!);
+// "Exit game" in a pause menu goes back to the landing page.
+handle.g.onExit = () => {
+  handle.stop();
+  location.href = new URL('../', location.href).href;
+};
 
 // Minimal profiler overlay: frame rate, step and render time, cells redrawn.
 const stats = document.getElementById('stats')!;

@@ -1,4 +1,4 @@
-import { type Box, bannerWidth, clamp, type Random, type SketchSetup, sweep } from '../../src';
+import { type Box, bannerWidth, clamp, type Random, type SketchSetup, sweep, PauseMenu } from '../../src';
 
 /**
  * Pong, the first Phase 1 game, drawn entirely with characters: lettered
@@ -231,7 +231,7 @@ export const pong: SketchSetup = (g) => {
   const COURT_ROWS = g.rows - 1;
   const H = COURT_ROWS * 2;
   let s = newPong(W, H, 'attract');
-  let paused = false;
+  const pause = new PauseMenu({ cols: g.cols, rows: g.rows });
 
   const white = g.color('white');
   const dim = g.rgb(90, 90, 100);
@@ -257,14 +257,17 @@ export const pong: SketchSetup = (g) => {
 
   g.update = (dt) => {
     if (g.pressed('mute')) g.sound.muted = !g.sound.muted;
+    if (pause.open) {
+      const a = pause.update(g);
+      if (a === 'restart') s = newPong(W, H, s.mode);
+      else if (a === 'title') s = newPong(W, H, 'attract');
+      return;
+    }
 
     if (s.mode === 'attract' || s.phase === 'over') {
       if (g.pressed('one')) s = newPong(W, H, 'one');
       else if (g.pressed('two')) s = newPong(W, H, 'two');
-    } else if (g.pressed('pause')) {
-      paused = !paused;
-    }
-    if (paused) return;
+    } else if (g.pressed('pause')) return pause.show();
 
     const axis = (up: string, down: string) => (g.down(down) ? 1 : 0) - (g.down(up) ? 1 : 0);
     let controls: Controls;
@@ -336,9 +339,8 @@ export const pong: SketchSetup = (g) => {
       const big = { ink: 'self', scaleX: 1 };
       g.banner(Math.floor((W - bannerWidth(who, big)) / 2), 14, who, s.winner === undefined ? white : sideColor[s.winner], big);
       centerText(22, '[1] 1 player   [2] 2 players');
-    } else if (paused) {
-      centerText(20, ' PAUSED  [Esc] to resume ', white);
     }
-    g.text(1, g.rows - 1, `${g.sound.muted ? 'sound off' : 'sound on '} [M]   pause [Esc]`, faint);
+    g.text(1, g.rows - 1, `${g.sound.muted ? 'sound off' : 'sound on '} [M]   menu [Esc]`, faint);
+    pause.draw(g.buffer);
   };
 };

@@ -1,4 +1,4 @@
-hash 252f8b40
+hash 0e87ff80
                                                                                 
                                                                                 
                                                                                 
@@ -42,5 +42,5 @@ hash 252f8b40
 --------------------------------------------------------------------------------
 ================================================================================
  HEALTH [####################]  ORBS o o o o o o   TIME 00:01   HUSKS 0/4       
- [WASD/arrows] move  [Q E] strafe  [Space] fire  [Tab] map  [P] pause  [M] mute 
+ [WASD/arrows] move  [Q E] strafe  [Space] fire  [Tab] map  [Esc] menu  [M] mute
                                                                                 

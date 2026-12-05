@@ -14,8 +14,7 @@ import {
   Raycaster,
   type Sprite,
   type SketchSetup,
-  type Viewport,
-} from '../../src';
+  type Viewport, PauseMenu } from '../../src';
 
 /**
  * Orbkeep, a first-person maze shooter drawn in characters. Walk the keep's
@@ -454,7 +453,7 @@ export const makeOrbkeep = (options: OrbkeepOptions = {}): SketchSetup => (g) =>
   g.input.bind('mute', ['KeyM']);
 
   let s = fresh('attract');
-  let paused = false;
+  const pause = new PauseMenu({ cols: g.cols, rows: g.rows });
   let showMap = false;
   const sparks = new Debris();
   sparks.gravity = 20;
@@ -509,17 +508,22 @@ export const makeOrbkeep = (options: OrbkeepOptions = {}): SketchSetup => (g) =>
 
   g.update = (dt) => {
     if (g.pressed('mute')) g.sound.muted = !g.sound.muted;
+    if (pause.open) {
+      const a = pause.update(g);
+      if (a === 'restart') s = fresh('play');
+      else if (a === 'title') s = fresh('attract');
+      sparks.clear();
+      return;
+    }
     const idle = s.mode === 'attract' || s.phase !== 'play';
     if (idle && g.pressed('start') && (s.mode === 'attract' || s.endTime > 1)) {
       s = fresh('play');
       sparks.clear();
-      paused = false;
       return;
     }
     if (s.mode === 'attract' && s.phase !== 'play' && s.endTime > 4) s = fresh('attract');
-    if (s.mode === 'play' && s.phase === 'play' && g.pressed('pause')) paused = !paused;
+    if (s.mode === 'play' && s.phase === 'play' && g.pressed('pause')) return pause.show();
     if (g.pressed('map')) showMap = !showMap;
-    if (paused) return;
 
     const controls: KeepControls | undefined =
       s.mode === 'attract'
@@ -631,7 +635,7 @@ export const makeOrbkeep = (options: OrbkeepOptions = {}): SketchSetup => (g) =>
     const secs = Math.floor(s.time);
     g.text(51, hudY + 1, `TIME ${String(Math.floor(secs / 60)).padStart(2, '0')}:${String(secs % 60).padStart(2, '0')}`, dim);
     g.text(64, hudY + 1, `HUSKS ${s.kills}/${s.husks.length}`, dim);
-    g.text(1, hudY + 2, '[WASD/arrows] move  [Q E] strafe  [Space] fire  [Tab] map  [P] pause  [M] mute', faint);
+    g.text(1, hudY + 2, '[WASD/arrows] move  [Q E] strafe  [Space] fire  [Tab] map  [Esc] menu  [M] mute', faint);
 
     if (showMap) drawMap();
 
@@ -654,11 +658,10 @@ export const makeOrbkeep = (options: OrbkeepOptions = {}): SketchSetup => (g) =>
       g.banner(Math.floor((g.cols - bannerWidth(title, { ink: 'self' })) / 2), 12, title, red, { ink: 'self' });
       centerText(18, `${s.orbs.length - orbsLeft(s)} of ${s.orbs.length} orbs gathered.`, white);
       if (s.endTime > 1) centerText(20, '[Enter] try again', dim);
-    } else if (paused) {
-      centerText(Math.floor(view.h / 2) - 3, '  PAUSED  ', white);
     } else if (s.time < 3) {
       centerText(4, ' Gather the six orbs. ', white);
     }
+    pause.draw(g.buffer);
   };
 
   /** Overhead map, two cells per tile so tiles come out roughly square. */

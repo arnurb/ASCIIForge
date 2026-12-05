@@ -1,4 +1,4 @@
-import { bannerWidth, clamp, Debris, type Random, type SketchSetup } from '../../src';
+import { bannerWidth, clamp, Debris, type Random, type SketchSetup, PauseMenu } from '../../src';
 
 /**
  * Glyph Raid, a fixed shooter drawn entirely with characters: a marching
@@ -482,7 +482,7 @@ export const glyphRaid: SketchSetup = (g) => {
 
   const W = g.cols;
   let s = newGlyphRaid(W, 'attract');
-  let paused = false;
+  const pause = new PauseMenu({ cols: g.cols, rows: g.rows });
   let hiScore = 0;
   const debris = new Debris();
   debris.gravity = 8;
@@ -513,14 +513,20 @@ export const glyphRaid: SketchSetup = (g) => {
 
   g.update = (dt) => {
     if (g.pressed('mute')) g.sound.muted = !g.sound.muted;
+    if (pause.open) {
+      const a = pause.update(g);
+      if (a === 'restart') s = newGlyphRaid(W, 'play');
+      else if (a === 'title') s = newGlyphRaid(W, 'attract');
+      debris.clear();
+      return;
+    }
     const idle = s.mode === 'attract' || s.phase === 'over';
     if (idle && g.pressed('start')) {
       s = newGlyphRaid(W, 'play');
       debris.clear();
       return;
     }
-    if (!idle && g.pressed('pause')) paused = !paused;
-    if (paused) return;
+    if (!idle && g.pressed('pause')) return pause.show();
 
     const before = new Set(s.raiders.filter((r) => r.alive));
     const fx = s.fx;
@@ -607,8 +613,8 @@ export const glyphRaid: SketchSetup = (g) => {
       g.banner(Math.floor((W - bannerWidth('GAME OVER', big)) / 2), 22, 'GAME OVER', g.color('red'), big);
       centerText(29, '[1] or [Space]  play again', dim);
     }
-    if (paused) centerText(26, ' PAUSED  [Esc] to resume ', white);
-    g.text(W - 31, g.rows - 1, `${g.sound.muted ? 'sound off' : 'sound on '} [M]   pause [Esc]`, faint);
+    g.text(W - 30, g.rows - 1, `${g.sound.muted ? 'sound off' : 'sound on '} [M]   menu [Esc]`, faint);
+    pause.draw(g.buffer);
   };
 
   function dimColor(c: number): number {
