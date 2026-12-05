@@ -1,7 +1,10 @@
+import { Beeper, type ToneOptions } from '../audio/beeper';
 import { CellBuffer } from '../core/cell-buffer';
 import { type Color, type ColorName, hex, hsl, named, rgb } from '../core/color';
 import { type Bindings, Input } from '../core/input';
 import { FixedStepLoop } from '../core/loop';
+import { pixelText } from '../core/pixel-font';
+import { fillPixels, setPixel } from '../core/pixels';
 import { Random } from '../core/random';
 import { Canvas2DRenderer } from '../render/canvas2d';
 
@@ -27,6 +30,8 @@ export class Sketch {
   readonly buffer: CellBuffer;
   readonly input: Input;
   readonly random: Random;
+  /** Chiptune tones. Silent headless and until the first key press or click. */
+  readonly sound = new Beeper();
   readonly dt: number;
   /** Simulation steps run so far. */
   frame = 0;
@@ -81,6 +86,31 @@ export class Sketch {
 
   hsl(h: number, s: number, l: number): Color {
     return hsl(h, s, l);
+  }
+
+  /** Half-block pixel space is cols wide and rows * 2 tall, with square pixels. */
+  get pixelRows(): number {
+    return this.buffer.rows * 2;
+  }
+
+  /** Set one half-block pixel. */
+  pixel(x: number, y: number, fg: Color): void {
+    setPixel(this.buffer, x, y, fg);
+  }
+
+  /** Fill a rectangle of half-block pixels. */
+  pixelRect(x: number, y: number, w: number, h: number, fg: Color): void {
+    fillPixels(this.buffer, x, y, w, h, fg);
+  }
+
+  /** Draw text in the 3x5 pixel font, in pixel space, optionally scaled. */
+  bigText(x: number, y: number, str: string, fg: Color, scale = 1): void {
+    pixelText(this.buffer, x, y, str, fg, scale);
+  }
+
+  /** Play a chiptune tone, e.g. g.beep({ freq: 440, duration: 0.05 }). */
+  beep(options?: ToneOptions): void {
+    this.sound.tone(options);
   }
 
   /** Raw key held, by KeyboardEvent.code ('ArrowUp', 'KeyW'). */
@@ -142,6 +172,7 @@ export function sketch(options: SketchOptions, setup: SketchSetup, parent?: HTML
     clearColor: options.clearColor,
   });
   g.input.attach(window);
+  g.sound.attach(window);
   setup(g);
   const loop = new FixedStepLoop(
     {
@@ -161,6 +192,7 @@ export function sketch(options: SketchOptions, setup: SketchSetup, parent?: HTML
     stop() {
       loop.stop();
       g.input.dispose();
+      g.sound.dispose();
       canvas.remove();
     },
   };

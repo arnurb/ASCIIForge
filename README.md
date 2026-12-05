@@ -2,7 +2,7 @@
 
 A 3D ASCII game engine for desktop browsers, written in TypeScript. Every renderer draws into one grid of character cells (glyph, foreground, background, depth); a backend turns that grid into pixels.
 
-Status: **Phase 0 (foundations)**. See the design doc and roadmap for the full plan.
+Status: **Phase 1 (Atari-style 2D games)**. First game: Pong. See the design doc and roadmap for the full plan.
 
 ## Quick start
 
@@ -36,9 +36,13 @@ sketch({ cols: 80, rows: 40 }, (g) => {
 | `src/core/loop.ts` | Fixed-step simulation, variable-rate render |
 | `src/core/input.ts` | Action-based keyboard input |
 | `src/core/ramp.ts` | Brightness-to-glyph ramps |
+| `src/core/pixels.ts` | Half-block pixels: two square pixels per cell (`g.pixel`, `g.pixelRect`) |
+| `src/core/pixel-font.ts` | 3x5 pixel font for scores and titles (`g.bigText`) |
+| `src/core/collide.ts` | Box overlap and swept collision (no tunnelling) |
+| `src/audio/beeper.ts` | Chiptune tones via Web Audio (`g.beep`) |
 | `src/render/canvas2d.ts` | Canvas 2D backend with dirty-cell redraw |
 | `src/sketch/sketch.ts` | p5.js-style `sketch()` API and `headless()` for tests |
-| `examples/sketches/` | Demos: lit cube, plasma, starfield, glyph rain |
+| `examples/sketches/` | Games and demos: Pong, lit cube, plasma, starfield, glyph rain |
 | `tests/__golden__/` | Golden frames: expected cell grids per demo |
 
 ## Golden-frame tests

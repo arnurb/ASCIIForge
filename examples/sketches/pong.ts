@@ -1,0 +1,304 @@
+import { type Box, clamp, pixelTextWidth, type Random, type SketchSetup, sweep } from '../../src';
+
+/**
+ * Pong, the first Phase 1 game. The court is in half-block pixel space
+ * (cols x rows*2, square pixels). Game rules live in plain functions on a plain
+ * state object, so tests can play whole matches without a screen.
+ */
+
+export const PADDLE_H = 10;
+export const PADDLE_W = 1;
+export const BALL = 2;
+export const PADDLE_SPEED = 75; // pixels per second
+export const SERVE_SPEED = 45;
+export const MAX_SPEED = 130;
+export const SPEEDUP = 1.07;
+export const WIN_SCORE = 7;
+const MAX_BOUNCE = (55 * Math.PI) / 180;
+const SERVE_DELAY = 1; // seconds
+
+export type Mode = 'attract' | 'one' | 'two';
+export type Phase = 'serve' | 'play' | 'over';
+export type Side = 0 | 1;
+export type PongEvent = 'paddle' | 'wall' | 'score' | 'serve' | 'win';
+
+export interface Paddle extends Box {
+  score: number;
+  /** Steps left of the hit flash. */
+  flash: number;
+  /** CPU aim error in pixels, rerolled every hit. */
+  aimError: number;
+}
+
+export interface PongState {
+  w: number;
+  h: number;
+  mode: Mode;
+  phase: Phase;
+  /** Seconds left before the ball launches. */
+  timer: number;
+  ball: Box & { vx: number; vy: number; speed: number };
+  trail: { x: number; y: number }[];
+  paddles: [Paddle, Paddle];
+  /** Side the next serve goes toward. */
+  serveTo: Side;
+  winner: Side | undefined;
+  rally: number;
+}
+
+/** Per-paddle movement this step: -1 up, 0, 1 down. undefined means the CPU plays it. */
+export type Controls = [number | undefined, number | undefined];
+
+export function newPong(w: number, h: number, mode: Mode, serveTo: Side = 0): PongState {
+  const paddle = (x: number): Paddle => ({ x, y: (h - PADDLE_H) / 2, w: PADDLE_W, h: PADDLE_H, score: 0, flash: 0, aimError: 0 });
+  const s: PongState = {
+    w,
+    h,
+    mode,
+    phase: 'serve',
+    timer: SERVE_DELAY,
+    ball: { x: 0, y: 0, w: BALL, h: BALL, vx: 0, vy: 0, speed: SERVE_SPEED },
+    trail: [],
+    paddles: [paddle(3), paddle(w - 3 - PADDLE_W)],
+    serveTo,
+    winner: undefined,
+    rally: 0,
+  };
+  centerBall(s);
+  return s;
+}
+
+function centerBall(s: PongState): void {
+  s.ball.x = (s.w - BALL) / 2;
+  s.ball.y = (s.h - BALL) / 2;
+  s.ball.vx = 0;
+  s.ball.vy = 0;
+  s.ball.speed = SERVE_SPEED;
+  s.trail.length = 0;
+  s.rally = 0;
+}
+
+/** Advance one fixed step. Returns the sound-worthy events that happened. */
+export function stepPong(s: PongState, controls: Controls, dt: number, random: Random): PongEvent[] {
+  const events: PongEvent[] = [];
+  const top = 1;
+  const bottom = s.h - 1;
+
+  for (const side of [0, 1] as const) {
+    const p = s.paddles[side];
+    const dir = controls[side] ?? cpuMove(s, side);
+    p.y = clamp(p.y + dir * PADDLE_SPEED * dt, top, bottom - p.h);
+    if (p.flash > 0) p.flash--;
+  }
+
+  if (s.phase === 'over') return events;
+
+  if (s.phase === 'serve') {
+    s.timer -= dt;
+    if (s.timer > 0) return events;
+    s.phase = 'play';
+    const angle = random.range(-0.35, 0.35);
+    const dir = s.serveTo === 0 ? -1 : 1;
+    s.ball.vx = dir * SERVE_SPEED * Math.cos(angle);
+    s.ball.vy = SERVE_SPEED * Math.sin(angle);
+    for (const p of s.paddles) p.aimError = random.range(-PADDLE_H * 0.6, PADDLE_H * 0.6);
+    events.push('serve');
+    return events;
+  }
+
+  const b = s.ball;
+  s.trail.unshift({ x: b.x, y: b.y });
+  if (s.trail.length > 4) s.trail.length = 4;
+
+  let dx = b.vx * dt;
+  let dy = b.vy * dt;
+
+  // Paddles: sweep so a fast ball cannot pass through a 1-pixel paddle.
+  for (const side of [0, 1] as const) {
+    const p = s.paddles[side];
+    const hit = sweep(b, dx, dy, p);
+    if (!hit) continue;
+    b.x += dx * hit.t;
+    b.y += dy * hit.t;
+    const rest = 1 - hit.t;
+    if (hit.nx !== 0) {
+      // Face hit: bounce angle from where it struck the paddle, and speed up.
+      const offset = clamp((b.y + b.h / 2 - (p.y + p.h / 2)) / (p.h / 2 + b.h / 2), -1, 1);
+      const angle = offset * MAX_BOUNCE;
+      b.speed = Math.min(MAX_SPEED, b.speed * SPEEDUP);
+      b.vx = hit.nx * b.speed * Math.cos(angle);
+      b.vy = b.speed * Math.sin(angle);
+      s.rally++;
+      p.flash = 8;
+      for (const q of s.paddles) q.aimError = random.range(-PADDLE_H * 0.6, PADDLE_H * 0.6);
+    } else {
+      // Edge hit on the paddle's top or bottom.
+      b.vy = hit.ny * Math.abs(b.vy || b.speed * 0.5);
+    }
+    dx = b.vx * dt * rest;
+    dy = b.vy * dt * rest;
+    events.push('paddle');
+    break;
+  }
+
+  b.x += dx;
+  b.y += dy;
+
+  if (b.y < top) {
+    b.y = top + (top - b.y);
+    b.vy = Math.abs(b.vy);
+    events.push('wall');
+  } else if (b.y + b.h > bottom) {
+    b.y = bottom - b.h - (b.y + b.h - bottom);
+    b.vy = -Math.abs(b.vy);
+    events.push('wall');
+  }
+
+  const scorer: Side | undefined = b.x + b.w < 0 ? 1 : b.x > s.w ? 0 : undefined;
+  if (scorer !== undefined) {
+    s.paddles[scorer].score++;
+    events.push('score');
+    // The player who lost the point receives the next serve.
+    s.serveTo = scorer === 0 ? 1 : 0;
+    centerBall(s);
+    if (s.paddles[scorer].score >= WIN_SCORE && s.mode !== 'attract') {
+      s.phase = 'over';
+      s.winner = scorer;
+      events.push('win');
+    } else {
+      if (s.mode === 'attract' && s.paddles[scorer].score >= WIN_SCORE) for (const p of s.paddles) p.score = 0;
+      s.phase = 'serve';
+      s.timer = SERVE_DELAY;
+    }
+  }
+  return events;
+}
+
+/** Where the ball's top edge will be when it reaches x, folding wall bounces. */
+export function predictY(s: PongState, x: number): number {
+  const b = s.ball;
+  if (b.vx === 0) return b.y;
+  const t = (x - b.x) / b.vx;
+  if (t < 0) return b.y;
+  const lo = 1;
+  const span = s.h - 2 - b.h;
+  let y = b.y + b.vy * t - lo;
+  const period = span * 2;
+  y = ((y % period) + period) % period;
+  return lo + (y > span ? period - y : y);
+}
+
+function cpuMove(s: PongState, side: Side): number {
+  const p = s.paddles[side];
+  const b = s.ball;
+  const coming = side === 0 ? b.vx < 0 : b.vx > 0;
+  let target: number;
+  if (s.phase === 'play' && coming) {
+    const faceX = side === 0 ? p.x + p.w : p.x - b.w;
+    target = predictY(s, faceX) + b.h / 2 + p.aimError;
+  } else {
+    target = s.h / 2;
+  }
+  const diff = target - (p.y + p.h / 2);
+  if (Math.abs(diff) < 1.5) return 0;
+  // A little slower than a person, so it can be beaten.
+  return Math.sign(diff) * 0.8;
+}
+
+export const pong: SketchSetup = (g) => {
+  g.input.bind('p1up', ['KeyW']);
+  g.input.bind('p1down', ['KeyS']);
+  g.input.bind('p2up', ['ArrowUp']);
+  g.input.bind('p2down', ['ArrowDown']);
+  g.input.bind('one', ['Digit1', 'Space', 'Enter']);
+  g.input.bind('two', ['Digit2']);
+  g.input.bind('mute', ['KeyM']);
+
+  const W = g.cols;
+  // The court leaves the last text row free for the status line.
+  const H = g.pixelRows - 2;
+  let s = newPong(W, H, 'attract');
+  let paused = false;
+
+  const white = g.color('white');
+  const dim = g.rgb(70, 70, 80);
+  const trailColors = [g.rgb(150, 150, 160), g.rgb(100, 100, 110), g.rgb(60, 60, 70), g.rgb(40, 40, 48)];
+  const sideColor = [g.color('cyan'), g.color('orange')] as const;
+  const flashColor = g.color('yellow');
+
+  const sounds: Record<PongEvent, () => void> = {
+    paddle: () => g.beep({ freq: 480 + s.rally * 12, duration: 0.05 }),
+    wall: () => g.beep({ freq: 240, duration: 0.04 }),
+    score: () => g.beep({ freq: 420, to: 90, duration: 0.35 }),
+    serve: () => g.beep({ freq: 880, duration: 0.03, volume: 0.5 }),
+    win: () => {
+      [523, 659, 784, 1047].forEach((f, i) => g.beep({ freq: f, duration: 0.1, delay: 0.4 + i * 0.11 }));
+    },
+  };
+
+  g.update = (dt) => {
+    if (g.pressed('mute')) g.sound.muted = !g.sound.muted;
+
+    if (s.mode === 'attract' || s.phase === 'over') {
+      if (g.pressed('one')) s = newPong(W, H, 'one');
+      else if (g.pressed('two')) s = newPong(W, H, 'two');
+    } else if (g.pressed('pause')) {
+      paused = !paused;
+    }
+    if (paused) return;
+
+    const axis = (up: string, down: string) => (g.down(down) ? 1 : 0) - (g.down(up) ? 1 : 0);
+    let controls: Controls;
+    if (s.mode === 'attract') controls = [undefined, undefined];
+    else if (s.mode === 'one') controls = [clamp(axis('p1up', 'p1down') + axis('p2up', 'p2down'), -1, 1), undefined];
+    else controls = [axis('p1up', 'p1down'), axis('p2up', 'p2down')];
+
+    for (const e of stepPong(s, controls, dt, g.random)) if (s.mode !== 'attract') sounds[e]();
+  };
+
+  const centerText = (row: number, str: string, fg = white) => g.text(Math.floor((W - str.length) / 2), row, str, fg);
+
+  g.draw = () => {
+    g.clear();
+    const attract = s.mode === 'attract';
+
+    // Court: top and bottom walls, dashed net.
+    g.pixelRect(0, 0, W, 1, dim);
+    g.pixelRect(0, H - 1, W, 1, dim);
+    for (let y = 2; y < H - 2; y += 4) g.pixelRect(W / 2, y, 1, 2, dim);
+
+    // Scores in the 3x5 pixel font at double size.
+    const scoreY = 4;
+    const [l, r] = s.paddles;
+    const ls = String(l.score);
+    g.bigText(W / 2 - 6 - pixelTextWidth(ls, 2), scoreY, ls, attract ? dim : sideColor[0], 2);
+    g.bigText(W / 2 + 7, scoreY, String(r.score), attract ? dim : sideColor[1], 2);
+
+    // Ball trail, then paddles and ball.
+    if (s.phase === 'play') {
+      for (let i = s.trail.length - 1; i >= 0; i--) {
+        const t = s.trail[i]!;
+        g.pixelRect(t.x, t.y, BALL, BALL, trailColors[i]!);
+      }
+    }
+    s.paddles.forEach((p, i) => g.pixelRect(p.x, p.y, p.w, p.h, p.flash > 0 ? flashColor : attract ? white : sideColor[i]!));
+    if (s.phase !== 'over' && (s.phase === 'play' || Math.floor(s.timer * 6) % 2 === 0)) {
+      g.pixelRect(s.ball.x, s.ball.y, BALL, BALL, white);
+    }
+
+    if (attract) {
+      const title = 'PONG';
+      g.bigText((W - pixelTextWidth(title, 4)) / 2 + 1, 26, title, white, 4);
+      centerText(29, '[1] or [Space]  1 player vs CPU');
+      centerText(31, '[2]  2 players');
+      centerText(34, 'Left: W / S     Right: Up / Down', dim);
+    } else if (s.phase === 'over') {
+      const who = s.mode === 'one' ? (s.winner === 0 ? 'YOU WIN' : 'CPU WINS') : s.winner === 0 ? 'LEFT WINS' : 'RIGHT WINS';
+      g.bigText((W - pixelTextWidth(who, 2)) / 2 + 1, 36, who, s.winner === undefined ? white : sideColor[s.winner], 2);
+      centerText(26, '[1] 1 player   [2] 2 players');
+    } else if (paused) {
+      centerText(22, ' PAUSED  [Esc] to resume ', white);
+    }
+    g.text(1, g.rows - 1, ` ${g.sound.muted ? 'sound off' : 'sound on '} [M]  pause [Esc] `, dim);
+  };
+};
