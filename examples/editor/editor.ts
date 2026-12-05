@@ -24,7 +24,7 @@ import {
 } from '../../src';
 import { BUILDINGS, type BuildingType } from '../sketches/runestead/data';
 import { cellHash } from '../sketches/runestead/draw';
-import { MAP_KINDS, type MapKind, runesteadKind, wickrunKind } from './kinds';
+import { MAP_KINDS, type MapKind, runesteadKind, unspellKind, wickrunKind } from './kinds';
 
 /**
  * The ASCIIForge editor: a map editor for Runestead and Orbkeep levels and a
@@ -655,13 +655,14 @@ function setupEditor(g: Sketch, options: EditorOptions): void {
   }
   let openMenu: Menu<OpenItem> | undefined;
   let armedDelete: { name: string; time: number } | undefined;
-  const KIND_LABEL: Record<string, string> = { 'runestead-map': 'Runestead', 'orbkeep-map': 'Orbkeep', 'wickrun-map': 'Wickrun', sprite: 'sprite', 'runestead-art': 'bldg art' };
+  const KIND_LABEL: Record<string, string> = { 'runestead-map': 'Runestead', 'orbkeep-map': 'Orbkeep', 'wickrun-map': 'Wickrun', 'unspell-map': 'Unspell', sprite: 'sprite', 'runestead-art': 'bldg art' };
 
   const buildOpenMenu = (only?: string) => {
     const items: MenuItem<OpenItem>[] = [
       { label: 'Runestead: built-in map', action: { kind: 'runestead-map', name: '', builtin: true }, hint: 'built-in' },
       { label: 'Orbkeep: built-in keep', action: { kind: 'orbkeep-map', name: '', builtin: true }, hint: 'built-in' },
       ...(wickrunKind.builtins ?? []).map((b) => ({ label: `Wickrun: ${b.name}`, action: { kind: 'wickrun-map', name: '', builtin: true, rows: b.rows }, hint: 'built-in' })),
+      ...(unspellKind.builtins ?? []).map((b) => ({ label: `Unspell: ${b.name}`, action: { kind: 'unspell-map', name: '', builtin: true, rows: b.rows }, hint: 'built-in' })),
     ];
     for (const e of lib.list()) {
       if (!KIND_LABEL[e.kind]) continue;
@@ -854,6 +855,8 @@ function setupEditor(g: Sketch, options: EditorOptions): void {
       { label: 'Edit the Orbkeep keep', action: 'edit-ok' },
       { label: 'New Wickrun level', action: 'new-wr' },
       { label: 'Edit a Wickrun level', action: 'edit-wr' },
+      { label: 'New Unspell level', action: 'new-us' },
+      { label: 'Edit an Unspell level', action: 'edit-us' },
       { label: 'New sprite', action: 'sprite' },
       { label: 'Open saved...', action: 'open', hint: () => `${lib.list().length}` },
       { label: 'Help', action: 'help' },
@@ -871,6 +874,8 @@ function setupEditor(g: Sketch, options: EditorOptions): void {
       else if (a === 'edit-ok') openMap(okKind, okKind.builtin, undefined);
       else if (a === 'new-wr') openMap(wickrunKind, wickrunKind.empty(), undefined);
       else if (a === 'edit-wr') screens.push(openDialog, { only: 'wickrun-map' });
+      else if (a === 'new-us') openMap(unspellKind, unspellKind.empty(), undefined);
+      else if (a === 'edit-us') screens.push(openDialog, { only: 'unspell-map' });
       else if (a === 'sprite') {
         const gr = new GlyphGrid(5, 3);
         BUILDINGS.hall.art.forEach((r, y) => [...r].forEach((ch, x) => gr.set(x, y, ch)));
@@ -901,7 +906,7 @@ function setupEditor(g: Sketch, options: EditorOptions): void {
       const bw = bannerWidth(word, { scaleX: 2 });
       buf.rect(0, 8, EDITOR_COLS, 9, ' ', C.fg, rgb(0, 0, 0));
       g.banner(Math.floor((EDITOR_COLS - bw) / 2), 9, word, theme.accent, { scaleX: 2 });
-      drawCentered(buf, EDITOR_COLS / 2, 15, 'maps for Runestead, Orbkeep and Wickrun  .  glyph sprites', C.fg, rgb(0, 0, 0));
+      drawCentered(buf, EDITOR_COLS / 2, 15, 'maps for Runestead, Orbkeep, Wickrun and Unspell  .  glyph sprites', C.fg, rgb(0, 0, 0));
       homeMenu.draw(buf);
       drawCentered(buf, EDITOR_COLS / 2, 36, 'arrows + Enter, or click', C.dim, rgb(0, 0, 0));
       bottomBar('ASCIIForge editor: saves stay in this browser; export to share', 'home');
