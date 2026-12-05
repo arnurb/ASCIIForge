@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ASCIIForge</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <header>ASCIIForge <span>a 3D ASCII game engine for the browser</span></header>
+    <main>
+      <ul id="demos" class="demos"></ul>
+    </main>
+    <script type="module">
+      import { demos } from './examples/sketches';
+      const list = document.getElementById('demos');
+      for (const d of demos) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = `./examples/play.html?demo=${d.id}`;
+        a.textContent = d.title;
+        const p = document.createElement('p');
+        p.textContent = d.blurb;
+        li.append(a, p);
+        list.append(li);
+      }
+    </script>
+  </body>
+</html>
