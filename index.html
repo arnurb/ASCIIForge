@@ -4,26 +4,19 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>ASCIIForge</title>
+    <meta name="description" content="ASCIIForge, a 3D ASCII game engine for the browser." />
     <link rel="stylesheet" href="./style.css" />
   </head>
-  <body>
-    <header>ASCIIForge <span>a 3D ASCII game engine for the browser</span></header>
+  <body class="landing">
+    <header class="hero">
+      <h1 class="visually-hidden">ASCIIForge</h1>
+      <div id="banner" class="banner"></div>
+      <p class="tagline">a 3D ASCII game engine for the browser</p>
+    </header>
     <main>
+      <h2 class="section">-- games &amp; demos --</h2>
       <ul id="demos" class="demos"></ul>
     </main>
-    <script type="module">
-      import { demos } from './examples/sketches';
-      const list = document.getElementById('demos');
-      for (const d of demos) {
-        const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = `./examples/play.html?demo=${d.id}`;
-        a.textContent = d.title;
-        const p = document.createElement('p');
-        p.textContent = d.blurb;
-        li.append(a, p);
-        list.append(li);
-      }
-    </script>
+    <script type="module" src="./examples/landing/landing.ts"></script>
   </body>
 </html>

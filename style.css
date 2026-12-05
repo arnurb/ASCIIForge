@@ -17,3 +17,20 @@ canvas.asciiforge { display: block; image-rendering: pixelated; }
 .demos li { border: 1px solid #222831; border-radius: 8px; padding: 12px 14px; }
 .demos a { color: var(--accent); font-weight: 600; text-decoration: none; }
 .demos p { color: var(--muted); margin: 6px 0 0; font-size: 13px; }
+
+/* Landing page */
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.landing main { max-width: 1240px; margin: 0 auto; }
+.hero { padding: 28px 20px 8px; text-align: center; }
+.banner { max-width: 840px; margin: 0 auto; }
+.tagline { color: var(--muted); margin: 6px 0 0; letter-spacing: 0.04em; }
+.section { color: var(--muted); font-size: 13px; font-weight: 400; text-align: center; margin: 20px 0 14px; letter-spacing: 0.1em; }
+.landing .demos { gap: 18px; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); margin: 0; }
+.landing .demos li { padding: 0; border-color: #1c222b; background: #0f1216; transition: border-color 0.15s, transform 0.15s; }
+.landing .demos li:hover, .landing .demos li:focus-within { border-color: var(--accent); transform: translateY(-2px); }
+.landing .demos a { display: block; padding: 10px 10px 14px; color: inherit; font-weight: 400; }
+.landing .demos a:focus-visible { outline: none; }
+.screen { background: #000; border: 1px solid #1c222b; border-radius: 4px; overflow: hidden; line-height: 0; }
+.landing .demos h2 { color: var(--accent); font-size: 15px; margin: 12px 4px 0; }
+.landing .demos h2::before { content: '> '; color: var(--muted); }
+.landing .demos p { margin: 6px 4px 0; }
