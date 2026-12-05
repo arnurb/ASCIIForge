@@ -37,7 +37,7 @@ sketch({ cols: 80, rows: 40 }, (g) => {
 | `src/core/input.ts` | Action-based keyboard input |
 | `src/core/ramp.ts` | Brightness-to-glyph ramps |
 | `src/core/pixels.ts` | Half-block pixels: two square pixels per cell (`g.pixel`, `g.pixelRect`) |
-| `src/core/pixel-font.ts` | 3x5 pixel font for scores and titles (`g.bigText`) |
+| `src/core/pixel-font.ts` | 3x5 font: half-block pixels (`g.bigText`) or ASCII-art banners in cells (`g.banner`) |
 | `src/core/collide.ts` | Box overlap and swept collision (no tunnelling) |
 | `src/audio/beeper.ts` | Chiptune tones via Web Audio (`g.beep`) |
 | `src/render/canvas2d.ts` | Canvas 2D backend with dirty-cell redraw |
