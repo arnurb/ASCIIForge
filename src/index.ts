@@ -1,9 +1,41 @@
 export { Beeper, type ToneOptions, type Wave } from './audio/beeper';
+export {
+  BeeperSink,
+  Music,
+  type MusicNote,
+  type MusicSink,
+  noteFreq,
+  parsePattern,
+  type Song,
+  type Step,
+  type StemSpec,
+} from './audio/music';
 export { CellBuffer } from './core/cell-buffer';
 export { type Box, clamp, overlaps, type SweepHit, sweep, sweepAll } from './core/collide';
 export { type Bit, type BurstOptions, Debris } from './core/debris';
 export { type Color, type ColorName, alpha, hex, hsl, named, rgb, shade, toCss } from './core/color';
 export { type Bindings, Input, defaultBindings } from './core/input';
+export { Pointer } from './core/pointer';
+export { type Entity, ObjectPool, type Spawn, type System, World } from './core/world';
+export { Emitter, type EmitterOptions } from './particles/emitter';
+export {
+  Bounds,
+  type BoundsMode,
+  Cruise,
+  DirectionalField,
+  Drag,
+  type Field,
+  PointForce,
+  Recolor,
+  Sink,
+  UniformForce,
+  Vortex,
+  Zone,
+} from './particles/fields';
+export { ParticlePool } from './particles/pool';
+export { ParticleRenderer, type ParticleRenderOptions } from './particles/render';
+export { circle, inside, rect, type Shape } from './particles/shape';
+export { ParticleSystem } from './particles/system';
 export { type FrameStats, FixedStepLoop, type LoopCallbacks, type LoopOptions } from './core/loop';
 export {
   type BannerOptions,
