@@ -5,7 +5,7 @@
  *
  *   6  app, tools        sketch() / headless(), editor building blocks
  *   5  kits              platformer, raycast
- *   4  scene, particles, ui, nav, gameplay, light
+ *   4  scene, particles, ui, nav, gameplay, light, physdraw
  *   3  render, input, audio, physics
  *   2  assets            ramps, document library
  *   1  core              math, color, random, game loop
@@ -21,6 +21,7 @@ export * from './kits';
 export * from './light';
 export * from './nav';
 export * from './particles';
+export * from './physdraw';
 export * from './physics';
 export * as platform from './platform';
 export * from './render';

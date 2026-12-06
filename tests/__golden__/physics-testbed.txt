@@ -1,0 +1,46 @@
+hash c015e557
+                                                         │                      
+                                                         │ PHYSICS TESTBED      
+                                                         │                      
+                                                         │>1 Vertical stack     
+                                                         │ 2 Pyramid            
+                                                         │ 3 Dominoes           
+                                                         │ 4 Friction           
+                                                         │ 5 Restitution        
+                                                         │ 6 Bridge             
+                                                         │ 7 Chain              
+                                                         │ 8 Seesaw             
+                                                         │ 9 Pile               
+                                                         │                      
+                +---+                                    │ Two towers of        
+                |:::|                                    │ crates. Warm         
+                +---+                                    │ starting keeps them  
+                +---+             +------+               │ still; bomb them.    
+                +---+             |::::::|               │                      
+                +---+             +------+               │ bodies     21        
+                |:::|             +------+               │ awake      0         
+                +---+             |::::::|               │ contacts   0         
+                +---+             +------+               │ joints     0         
+                +---+             +------+               │ iterations 10        
+                +---+             |::::::|               │ step       0.04 ms   
+                |:::|             +------+               │ sim        running   
+                +---+             +------+               │                      
+                +---+             |::::::|               │ 1-9 <- -> scene      
+                +---+             +------+               │ drag      grab & thro
+                +---+             +------+               │ right clk drop bomb  
+                |:::|             |::::::|               │ Space     run/pause  
+                +---+             +------+               │ N         single step
+                +---+             +------+               │ - / =     iterations 
+                +---+             |::::::|               │ C         contacts   
+                +---+             +------+               │ J *       joints     
+                |:::|             +------+               │ S *       sleeping   
+                +---+             |::::::|               │ R         restart    
+                +---+             +------+               │                      
+                +---+             +------+               │                      
+                +---+             |::::::|               │                      
+                |:::|             +------+               │                      
+                +---+             +------+               │                      
+                +---+             |::::::|               │                      
+                +---+             +------+               │                      
+---------------------------------------------------------│                      
+#########################################################│                      

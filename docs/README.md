@@ -40,13 +40,13 @@ The same stack as text:
 +----------------------------------------------------------------------------+
 | 5 GENRE KITS     kits/platformer                |  kits/raycast              |
 +----------------------------------------------------------------------------+
-| 4 GAMEPLAY       scene     |particles |ui       |nav    |gameplay |light     |
-|   FOUNDATIONS    World,    |pool,     |widgets, |flow   |Inven-   |LightMap, |
-|                  ObjectPool|Debris    |screens  |fields |tory     |shadows   |
+| 4 GAMEPLAY       scene  |particles|ui      |nav  |gameplay|light    |physdraw|
+|   FOUNDATIONS    World, |fields,  |widgets |flow |Inven-  |LightMap |view,   |
+|                  pools  |Debris   |pause   |paths|tory    |shadows  |bodies  |
 +----------------------------------------------------------------------------+
 | 3 LOW-LEVEL      render             | input       | audio      | physics     |
-|   SUBSYSTEMS     CellBuffer, text,  | actions,    | Beeper,    | rigid,Verlet|
-|                  Canvas2D / Text    | pointer     | Music      | GridMap rays|
+|   SUBSYSTEMS     CellBuffer, text,  | actions,    | Beeper,    | joints,     |
+|                  Canvas2D / Text    | pointer     | Music      | Verlet, rays|
 +----------------------------------------------------------------------------+
 | 2 RESOURCES      assets: Library (maps, sprites, saves), glyph ramps         |
 +----------------------------------------------------------------------------+
@@ -64,7 +64,7 @@ The same stack as text:
 | 1 | Core systems | `core` | Plain building blocks with no dependencies: the game loop, math, color and random numbers. |
 | 2 | Resources | `assets` | Data the engine loads and saves: documents (maps, sprites, saves) and glyph ramps. |
 | 3 | Low-level subsystems | `render`, `input`, `audio`, `physics` | One subsystem per kind of hardware or simulation: pixels, keys and mouse, sound, collision and dynamics. |
-| 4 | Gameplay foundations | `scene`, `particles`, `ui`, `nav`, `gameplay`, `light` | Genre-neutral machinery most games need: entities, effects, menus, pathfinding, inventories, lighting. |
+| 4 | Gameplay foundations | `scene`, `particles`, `ui`, `nav`, `gameplay`, `light`, `physdraw` | Genre-neutral machinery most games need: entities, effects, menus, pathfinding, inventories, lighting, and drawing physics. |
 | 5 | Genre kits | `kits/platformer`, `kits/raycast` | Complete ways to make one kind of game, assembled from the layers below. |
 | 6 | Application | `app`, `tools` | The API a game is written against, and building blocks for editors. |
 | | Games and tools | `examples/` | Games, demos, the editor and the landing page. They use only the public API in `src/index.ts`. |
@@ -164,13 +164,22 @@ engine is plain TypeScript that also runs in Node.
 | `overlaps`, `sweep`, `sweepAll` | Box overlap and swept moves: the time of first contact and the normal, so fast objects never tunnel |
 | `GridMap` | Tile maps from text rows: `parse(rows, walls)`, `solid(x, y)`, `find(ch)` |
 | `castRay`, `lineOfSight`, `moveCircle` | DDA ray casts, visibility, and sliding circle movement on a grid |
-| `RigidWorld` | 2D rigid bodies: `add({ x, y, shape, density, friction, restitution })`, `step(dt)`, `pick(x, y)`, `remove`, `contacts`. Boxes and circles rotate, stack, slide and bounce; an impulse solver with warm starting, and still bodies sleep |
+| `RigidWorld` | 2D rigid bodies: `add({ x, y, shape, density, friction, restitution })`, `join`, `step(dt)`, `pick(x, y)`, `remove`, `contacts`, `iterations`. Boxes and circles rotate, stack, slide and bounce |
 | `RigidBody` | `x`, `y`, `angle`, `vx`, `vy`, `w`, `applyImpulse`, `contains`, `toLocal`/`toWorld`, `asleep`; density 0 makes it static |
+| `RigidJoint` | `world.join(a, b, x, y)` pins two bodies at a point (a hinge): chains, bridges, pendulums, seesaws. Pin to the world with a static body. Joined bodies do not collide with each other |
 | `collideBodies` | Contact points, normal and depth between two bodies (separating axes with edge clipping) |
 | `VerletWorld` | Points and sticks: `rope`, `cloth`, `addPoint`, `addStick`, `nearest`, `cut`, a `force` field (wind) and circle `colliders`; sticks past their tear limit break |
 
 Rigid bodies and Verlet points work in any units; the demos use square units
 where a column is 1 and a row is 2, so shapes look right on screen.
+
+How the rigid body solver works, per fixed step:
+
+1. **Forces.** Gravity is added to every awake body's velocity.
+2. **Contacts.** Pairs whose bounding circles overlap are tested: separating axes and edge clipping for box against box, closest points for circles. Contacts are kept while bodies are within a small margin of touching (speculative contacts), so a resting stack never drops a contact for a step.
+3. **Prepare.** Effective masses, a gentle push-out for overlap (Baumgarte), and bounce only on a fresh impact faster than `bounceSpeed`, never inside a resting stack. Last step's impulses are replayed (warm starting), matched by which corner touched which face.
+4. **Solve.** `iterations` passes over joints and contacts: friction first, then the normal impulse. A face-to-face contact's two points are solved together as a small 2x2 problem, so neither corner tips the body before the other pushes back. That is what lets tall towers and pyramids stand.
+5. **Integrate and sleep.** Bodies that stay slow for `sleepTime` fall asleep. A sleeping body acts as static until something hits it faster than `wakeSpeed`, or a joint partner, an impulse or a removal wakes it.
 
 ### scene (layer 4)
 
@@ -232,6 +241,27 @@ const wall = (x: number, y: number) => map.solidCell(x, y);
 lights.clear(rgb(10, 10, 20));
 lights.add({ x: 20, y: 10, color: rgb(255, 150, 60), radius: 18, flicker: 0.3 }, wall, g.time);
 g.char(x, y, ramps.standard.at(lights.level(x, y)), lights.tint(stone, x, y));
+```
+
+### physdraw (layer 4)
+
+Physics drawn in characters, the ASCII cousin of a physics engine's debug draw.
+Box faces become `-`, `|`, `/` or `\` by the angle they make on screen, one
+cell thick whatever the rotation; circles get a rim and a spoke that shows
+their spin.
+
+| API | What |
+| --- | --- |
+| `PhysicsView` | Maps world units to a rectangle of cells (`cellX`, `cellY`) and back (`worldX`, `worldY` for the pointer); a column is `1 / scale` world units and a row twice that |
+| `drawBodies`, `drawBody` | Every body of a `RigidWorld`, with a style per body (outline color, fill glyph, background); sleeping bodies dimmed |
+| `drawJoints`, `drawContacts` | Pins as `o` (with arms to each body for pendulums), contact points as `*` with a tick along the normal |
+| `drawSegment`, `drawSticks`, `edgeGlyph` | Lines in world space drawn with the glyph for their direction; Verlet ropes |
+
+```ts
+const view = new PhysicsView({ cols: 57, rows: 45 });
+drawBodies(g.buffer, view, world, { style: (b) => ({ color: rgb(225, 165, 95), fill: ':' }) });
+drawJoints(g.buffer, view, world);
+const grab = world.pick(view.worldX(g.pointer.x), view.worldY(g.pointer.y));
 ```
 
 ### kits (layer 5)
