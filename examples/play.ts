@@ -1,10 +1,19 @@
 import { Library, sketch } from '../src';
+import { likes, startAnalytics, trackPlay } from './site/analytics';
+import { likeButton } from './site/likes';
 import { demos } from './sketches';
 
 const id = new URLSearchParams(location.search).get('demo') ?? 'cube';
 const demo = demos.find((d) => d.id === id) ?? demos[0]!;
 document.title = `${demo.title} · ASCIIForge`;
 document.getElementById('title')!.textContent = `/ ${demo.title}`;
+startAnalytics(`/play/${demo.id}`, demo.title);
+trackPlay(demo.id);
+const like = likeButton(likes(), demo.id, demo.title);
+if (like) {
+  document.getElementById('like-slot')!.append(like);
+  void likes().load();
+}
 
 // ?map=<name> plays a map saved in the editor; ?art=1 uses building art saved there too.
 const params = new URLSearchParams(location.search);

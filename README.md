@@ -119,6 +119,8 @@ Each demo runs headlessly with a fixed seed for 120 steps, and its cell grid is 
 
 Every push to `main` runs CI and deploys the playground to GitHub Pages (enable Pages with source "GitHub Actions" in the repository settings).
 
+Visits (GoatCounter), likes and play events (Supabase) and the admin page at `examples/admin.html` are optional and off until configured: see [docs/ANALYTICS.md](docs/ANALYTICS.md) for the account steps.
+
 ## Menus and screens
 
 ```ts

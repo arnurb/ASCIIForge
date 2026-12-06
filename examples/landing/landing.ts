@@ -1,6 +1,12 @@
 import { type SketchHandle, hex, sketch } from '../../src';
 import { demos } from '../sketches';
+import { likes, startAnalytics } from '../site/analytics';
+import { likeButton } from '../site/likes';
 import { BANNER_COLS, BANNER_ROWS, forgeBanner } from './forge-banner';
+
+startAnalytics('/');
+const likeStore = likes();
+void likeStore.load();
 
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -42,6 +48,13 @@ for (const d of demos) {
   blurb.textContent = d.blurb;
   a.append(screen, title, blurb);
   li.append(a);
+  const like = likeButton(likeStore, d.id, d.title);
+  if (like) {
+    const actions = document.createElement('div');
+    actions.className = 'tile-actions';
+    actions.append(like);
+    li.append(actions);
+  }
   list.append(li);
   previews.set(screen, mount(screen, 80, 45, 8, d.setup, 240));
 }
