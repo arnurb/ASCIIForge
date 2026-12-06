@@ -1,4 +1,4 @@
-import { type BodyOptions, type Color, PauseMenu, type RigidBody, RigidWorld, type SketchSetup, rgb, shade } from '../../src';
+import { type BodyOptions, type Color, PauseMenu, PhysicsView, type RigidBody, RigidWorld, type SketchSetup, drawBodies, drawContacts, rgb } from '../../src';
 
 /**
  * Rigid body sandbox: drop crates, balls and planks into a yard with a ramp
@@ -66,17 +66,6 @@ export function startScene(w: RigidWorld): void {
   spawn(w, 'ball', MATERIALS[1]!, 8, 28);
   spawn(w, 'plank', wood, 63, 30);
   spawn(w, 'crate', MATERIALS[3]!, 60, 28);
-}
-
-/** A glyph for an edge running at `angle` (world radians), as it looks on screen with tall cells. */
-function edgeGlyph(angle: number): string {
-  const a = Math.atan2(Math.sin(angle) / 2, Math.cos(angle));
-  let t = ((a % Math.PI) + Math.PI) % Math.PI; // 0..pi
-  t = t / Math.PI;
-  if (t < 0.125 || t >= 0.875) return '-';
-  if (t < 0.375) return '\\';
-  if (t < 0.625) return '|';
-  return '/';
 }
 
 export const rigidSandbox: SketchSetup = (g) => {
@@ -172,61 +161,16 @@ export const rigidSandbox: SketchSetup = (g) => {
     for (const b of w.bodies) if (!b.isStatic && (b.y > YARD_H + 20 || b.x < -10 || b.x > 90)) w.remove(b);
   };
 
-  const drawBody = (b: RigidBody) => {
+  const view = new PhysicsView({ cols: g.cols, rows: H });
+  const style = (b: RigidBody) => {
     const m = MATERIALS.find((mm) => mm.name === b.tag);
-    const base = b.isStatic ? rgb(120, 125, 140) : (m?.color ?? rgb(255, 255, 255));
-    const fg = b.asleep ? shade(base, 0.6) : base;
-    const fill = b.isStatic ? '#' : (m?.fill ?? '#');
-    const r = b.bound;
-    const x0 = Math.max(0, Math.floor(b.x - r));
-    const x1 = Math.min(g.cols - 1, Math.floor(b.x + r));
-    const y0 = Math.max(0, Math.floor((b.y - r) / 2));
-    const y1 = Math.min(H - 1, Math.floor((b.y + r) / 2));
-    for (let cy = y0; cy <= y1; cy++) {
-      for (let cx = x0; cx <= x1; cx++) {
-        const px = cx + 0.5;
-        const py = (cy + 0.5) * 2;
-        const l = b.toLocal(px, py);
-        if (b.shape.kind === 'circle') {
-          const d = Math.hypot(l.x, l.y);
-          const rr = b.shape.r;
-          if (d > rr) continue;
-          if (rr - d < 0.9) {
-            g.char(cx, cy, edgeGlyph(Math.atan2(py - b.y, px - b.x) + Math.PI / 2), fg);
-          } else {
-            // A spoke shows the spin.
-            const along = l.x > 0 && Math.abs(l.y) < 0.9;
-            g.char(cx, cy, along ? '+' : fill, along ? rgb(255, 255, 255) : shade(fg, 0.75));
-          }
-        } else {
-          // Thin shapes are drawn at least a cell thick, so a tilted plank stays one line.
-          const hw = Math.max(b.shape.hw, 0.6);
-          const hh = Math.max(b.shape.hh, 1.15);
-          if (Math.abs(l.x) > hw || Math.abs(l.y) > hh) continue;
-          const ex = hw - Math.abs(l.x);
-          const ey = hh - Math.abs(l.y);
-          const e = 0.85;
-          if (ex < e && ey < e) g.char(cx, cy, '+', fg);
-          else if (ey < e) g.char(cx, cy, edgeGlyph(b.angle), fg);
-          else if (ex < e) g.char(cx, cy, edgeGlyph(b.angle + Math.PI / 2), fg);
-          else g.char(cx, cy, fill, b.isStatic ? rgb(60, 64, 78) : shade(fg, 0.7));
-        }
-      }
-    }
+    return b.isStatic ? { color: rgb(120, 125, 140), fill: '#', fillColor: rgb(60, 64, 78) } : { color: m?.color ?? rgb(255, 255, 255), fill: m?.fill ?? '#' };
   };
 
   g.draw = () => {
     g.clear();
-    for (const b of w.bodies) if (b.isStatic) drawBody(b);
-    for (const b of w.bodies) if (!b.isStatic) drawBody(b);
-    if (showContacts) {
-      for (const c of w.contacts) {
-        for (const pt of c.points) {
-          g.char(pt.x, pt.y / 2, '*', rgb(255, 70, 70));
-          g.char(pt.x + c.nx * 1.5, (pt.y + c.ny * 3) / 2, '·', rgb(255, 160, 70));
-        }
-      }
-    }
+    drawBodies(g.buffer, view, w, { style });
+    if (showContacts) drawContacts(g.buffer, view, w);
     if (grab) g.char(g.pointer.x, g.pointer.y, '¤', rgb(255, 255, 120));
 
     const dim = rgb(110, 115, 130);

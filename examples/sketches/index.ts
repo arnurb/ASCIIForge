@@ -5,6 +5,7 @@ import { cube } from './cube';
 import { driftchord } from './driftchord';
 import { glyphRaid } from './glyph-raid';
 import { makeOrbkeep, orbkeep } from './orbkeep';
+import { physicsTestbed } from './physics-testbed';
 import { plasma } from './plasma';
 import { pong } from './pong';
 import { rain } from './rain';
@@ -50,6 +51,7 @@ export const demos: Demo[] = [
   { id: 'bricksmith', section: 'games', title: 'Bricksmith', blurb: 'Brick breaker: bracketed bricks that wear down, a paddle that grows D\'s, power-up capsules, five forge-themed levels.', setup: bricksmith },
   { id: 'glyph-raid', section: 'games', title: 'Glyph Raid', blurb: 'Fixed shooter: a marching formation of two-pose raiders, bunkers that erode # % : ., a bonus courier.', setup: glyphRaid },
   { id: 'pong', section: 'games', title: 'Pong', blurb: 'All-character Pong: lettered paddles, O ball, # banner scores, chiptune beeps. 1P vs CPU or 2P.', setup: pong },
+  { id: 'physics-testbed', section: 'tech', title: 'Physics testbed', blurb: 'A bench of nine rigid body scenes: stacks, a pyramid, dominoes, friction and bounce side by side, a pinned bridge, a chain, a seesaw and a pile. Drag, bomb, single step and tune the solver.', setup: physicsTestbed },
   { id: 'torch-cellar', section: 'tech', title: 'Torch cellar', blurb: 'Colored point lights in a dark cellar: flickering torches, a drifting wisp and your lantern fall off through the glyph ramp, mix where they overlap and are blocked by walls. Click to place more.', setup: torchCellar },
   { id: 'shadow-caster', section: 'tech', title: 'Shadow caster', blurb: 'Drag a lamp around a room and watch hard shadows swing behind every wall. Sentries spot it only by clear line of sight; Tab turns the lamp into an eye with fog of war.', setup: shadowCaster },
   { id: 'rigid-sandbox', section: 'tech', title: 'Rigid sandbox', blurb: 'Crates, balls and planks that fall, tumble, stack and slide. Drop and fling them with the mouse, and switch between wood, ice, rubber and stone to feel friction and bounce.', setup: rigidSandbox },

@@ -1,4 +1,4 @@
-import { PauseMenu, type SketchSetup, type VerletPoint, VerletWorld, rgb, shade } from '../../src';
+import { PauseMenu, PhysicsView, type SketchSetup, drawSticks, type VerletPoint, VerletWorld, rgb, shade } from '../../src';
 
 /**
  * Rope and cloth: Verlet physics drawn in letters. A banner woven from the
@@ -48,17 +48,6 @@ export function newRopeScene(): RopeScene {
   return { world, flag, ropes };
 }
 
-/** A line glyph for a segment, as it looks on screen with cells twice as tall as wide. */
-function segGlyph(dx: number, dy: number): string {
-  const a = Math.atan2(dy / 2, dx);
-  let t = ((a % Math.PI) + Math.PI) % Math.PI;
-  t /= Math.PI;
-  if (t < 0.125 || t >= 0.875) return '-';
-  if (t < 0.375) return '\\';
-  if (t < 0.625) return '|';
-  return '/';
-}
-
 const STRIPES = [rgb(255, 90, 70), rgb(255, 235, 200), rgb(70, 140, 255)];
 
 export const ropeCloth: SketchSetup = (g) => {
@@ -68,6 +57,7 @@ export const ropeCloth: SketchSetup = (g) => {
   g.input.bind('sticks', ['KeyV']);
   const pause = new PauseMenu({ cols: g.cols, rows: g.rows, restart: true, titleLabel: 'Rehang' });
   const H = g.rows - HUD_ROWS;
+  const view = new PhysicsView({ cols: g.cols, rows: H });
 
   let s = newRopeScene();
   let wind = 150;
@@ -158,17 +148,7 @@ export const ropeCloth: SketchSetup = (g) => {
     }
 
     // Ropes: each link drawn as a line in the direction it points.
-    for (const st of s.world.sticks) {
-      if (st.a.tag !== 'rope') continue;
-      const dx = st.b.x - st.a.x;
-      const dy = st.b.y - st.a.y;
-      const steps = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy) / 2)));
-      const glyph = segGlyph(dx, dy);
-      for (let i = 0; i <= steps; i++) {
-        const t = i / steps;
-        g.char(st.a.x + dx * t, (st.a.y + dy * t) / 2, glyph, rgb(200, 170, 120));
-      }
-    }
+    drawSticks(g.buffer, view, s.world, rgb(200, 170, 120), (p) => p.tag === 'rope');
     for (const rope of s.ropes) {
       const end = rope[rope.length - 1]!;
       g.char(end.x, end.y / 2, '@', rgb(255, 200, 90));
