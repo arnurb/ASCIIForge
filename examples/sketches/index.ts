@@ -1,6 +1,7 @@
 import type { SketchSetup } from '../../src';
 import { afterglyph, makeAfterglyph } from './afterglyph';
 import { bricksmith } from './bricksmith';
+import { compass } from './compass';
 import { cube } from './cube';
 import { driftchord } from './driftchord';
 import { glyphRaid } from './glyph-raid';
@@ -36,6 +37,7 @@ export interface Demo {
 }
 
 export const demos: Demo[] = [
+  { id: 'liars-compass', section: 'games', title: "Liar's Compass", blurb: 'Comic-panel visual novel on Harry Frankfurt\'s On Bullshit: a night-shift fact-checker learns why a liar tracks the truth and a bullshitter ignores it, then sorts the town\'s claims into true, lie and the third bin.', setup: compass },
   { id: 'ringward', section: 'games', title: 'Ringward', blurb: 'Radial tower defense: foes close in from every side on a glowing core. Fly a curved paddle around it, bat them back into each other, and buy bolt, pulse and frost towers with the shards.', setup: ringward },
   { id: 'afterglyph', section: 'games', title: 'Afterglyph', blurb: 'Rule-pushing puzzle where rules name symbols and arrive late. [#] IS PUSH moves every #, and IS 3 only takes hold three moves on, then lingers three moves after you break it.', setup: afterglyph,
     mapKind: 'afterglyph-map', load: (map) => makeAfterglyph({ map }) },

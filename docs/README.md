@@ -270,6 +270,28 @@ const grab = world.pick(view.worldX(g.pointer.x), view.worldY(g.pointer.y));
 | --- | --- |
 | `kits/platformer` | `TileMap` (solid, one-way, hazard and ramp tiles from text), `moveBody` (no tunnelling, ramps, step-up), `PlatformerController` (coyote time, jump buffering, variable jump), `FollowCamera`, `MovingPlatform`, `Patroller`, `Checkpoints` |
 | `kits/raycast` | `Raycaster`: first-person glyph-shaded walls, fading floor and ceiling, ASCII-art billboard sprites that shrink with distance |
+| `kits/story` | Visual novels and comic-panel stories: `parseStory` reads a small script format, `StoryRunner` steps through lines, choices and variables (with rewind and a backlog), `StoryView` draws comic pages of panels with captions over a dialogue box with ASCII portraits, a typewriter and a choice menu |
+
+A story script is plain text. Knots are sections; lines inside them are
+dialogue, narration, panels, choices and variables:
+
+```text
+== desk
+@page row                    # new comic page: row, grid or wide
+@panel newsroom | 11:40 PM.  # a panel with art "newsroom" and a caption
+@cue music desk              # an event the game handles (music, sounds)
+ODA (wry): Two bins. How tidy.
+> Narration has no speaker.
+* Anything false.            # a menu; with no -> the story carries on
+* Said to fool people {asked = 1} -> intent
+[asked] ODA: Closer.         # [condition] guards any line
+~ score += 1                 # set variables; show them in text with {score}
+-> END
+```
+
+The game supplies the cast (a name, a color and a portrait per mood) and
+the panel art as rows of characters with a color per glyph. Liar's Compass
+(`examples/sketches/compass`) is the worked example.
 
 ### app and tools (layer 6)
 
