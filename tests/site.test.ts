@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { bar, dailyChart, duration, itemTable, parseAuthHash } from '../examples/admin/view';
 import { hasBackend, readConfig } from '../examples/site/config';
 import { Likes, likeLabel } from '../examples/site/likes';
+import { authHeaders } from '../examples/site/supabase';
 
 const cfg = { supabaseUrl: 'https://x.supabase.co', supabaseKey: 'anon' };
 
@@ -93,6 +94,16 @@ describe('likes', () => {
     expect(likeLabel(undefined, false)).toBe('[ ♡ like ]');
     expect(likeLabel(0, false)).toBe('[ ♡ like ]');
     expect(likeLabel(12, true)).toBe('[ ♥ 12 ]');
+  });
+});
+
+describe('supabase headers', () => {
+  it('never sends a publishable key as a bearer token', () => {
+    expect(authHeaders('sb_publishable_abc')).toEqual({ apikey: 'sb_publishable_abc', 'content-type': 'application/json' });
+    expect(authHeaders('sb_publishable_abc', 'user-jwt').authorization).toBe('Bearer user-jwt');
+  });
+  it('keeps legacy anon JWT keys working', () => {
+    expect(authHeaders('eyJhbGciOi.x.y').authorization).toBe('Bearer eyJhbGciOi.x.y');
   });
 });
 

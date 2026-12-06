@@ -46,10 +46,13 @@ analytics script loads and the like buttons are hidden.
    `https://arnurb.github.io/ASCIIForge/examples/admin.html` and add the same
    URL under **Redirect URLs** (add `http://localhost:5173/examples/admin.html`
    too if you want to use it locally).
-6. Project Settings > API (or Data API): copy the **Project URL** and the
-   **anon / publishable** key. Add two more repository variables:
-   `SUPABASE_URL` and `SUPABASE_ANON_KEY`.
-   Never use the `service_role` / secret key anywhere in this repo.
+6. Project Settings > API Keys: copy the **Project URL** and the
+   **publishable** key (`sb_publishable_...`; a legacy `anon` JWT key also
+   works). Add two more repository variables: `SUPABASE_URL` and
+   `SUPABASE_ANON_KEY` (the publishable key goes in this one).
+   Never use a secret key (`sb_secret_...`) or `service_role` key anywhere in this repo.
+   Supabase's quickstart for Next.js (`@supabase/ssr`, `.env.local` with
+   `NEXT_PUBLIC_...`) does not apply: this site calls the REST API with fetch.
 7. Re-run the Pages deploy (Actions > Deploy playground > Run workflow) or
    push to main.
 
@@ -59,12 +62,12 @@ by Vite's `*.local` rule):
 ```
 VITE_GOATCOUNTER=asciiforge
 VITE_SUPABASE_URL=https://xxxx.supabase.co
-VITE_SUPABASE_ANON_KEY=...
+VITE_SUPABASE_ANON_KEY=sb_publishable_...
 ```
 
-## Why the anon key is safe to publish
+## Why the publishable key is safe to publish
 
-The anon key can only call three functions: `like_counts`, `set_like` and
+The publishable (anon) key can only call three functions: `like_counts`, `set_like` and
 `log_event`. Row-level security is on with no policies, so the tables cannot
 be read or written directly. `admin_stats` checks the signed-in email against
 the `admins` table inside the database. The worst a script kiddie can do is

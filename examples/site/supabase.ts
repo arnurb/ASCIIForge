@@ -13,6 +13,19 @@ export class BackendError extends Error {
 }
 
 /**
+ * Headers for a Supabase request. The key always goes in `apikey`. New
+ * publishable keys (sb_publishable_...) are not JWTs and must not be sent as
+ * a Bearer token; legacy anon keys are JWTs and may be. A signed-in user's
+ * access token goes in Authorization either way.
+ */
+export function authHeaders(key: string, token?: string): Record<string, string> {
+  const h: Record<string, string> = { apikey: key, 'content-type': 'application/json' };
+  const bearer = token ?? (key.startsWith('sb_') ? undefined : key);
+  if (bearer) h.authorization = `Bearer ${bearer}`;
+  return h;
+}
+
+/**
  * Call one Postgres function through Supabase's REST API. No SDK: the site
  * only needs rpc and the magic-link sign in, so plain fetch keeps it tiny.
  */
@@ -26,11 +39,7 @@ export async function rpc<T>(
   const res = await (opts.fetch ?? fetch)(`${cfg.supabaseUrl}/rest/v1/rpc/${name}`, {
     method: 'POST',
     keepalive: opts.keepalive,
-    headers: {
-      apikey: cfg.supabaseKey,
-      authorization: `Bearer ${opts.token ?? cfg.supabaseKey}`,
-      'content-type': 'application/json',
-    },
+    headers: authHeaders(cfg.supabaseKey, opts.token),
     body: JSON.stringify(args),
   });
   const text = await res.text();

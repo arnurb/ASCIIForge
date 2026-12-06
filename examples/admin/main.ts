@@ -1,5 +1,5 @@
 import { config, hasBackend } from '../site/config';
-import { BackendError, rpc } from '../site/supabase';
+import { BackendError, authHeaders, rpc } from '../site/supabase';
 import { type Session, type Stats, dailyChart, duration, itemName, itemTable, parseAuthHash } from './view';
 
 /**
@@ -62,7 +62,7 @@ function showSignIn(message = '') {
       const redirect = location.href.split('#')[0]!;
       const res = await fetch(`${config.supabaseUrl}/auth/v1/otp?redirect_to=${encodeURIComponent(redirect)}`, {
         method: 'POST',
-        headers: { apikey: config.supabaseKey!, 'content-type': 'application/json' },
+        headers: authHeaders(config.supabaseKey!),
         body: JSON.stringify({ email: email.value.trim(), create_user: false }),
       });
       status.textContent = res.ok
