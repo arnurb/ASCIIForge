@@ -374,7 +374,8 @@ export const physicsTestbed: SketchSetup = (g) => {
     stat('contacts', String(contacts));
     stat('joints', String(world.joints.length));
     stat('iterations', String(iterations));
-    stat('step', `${stepMs.toFixed(2)} ms`);
+    // Wall-clock time differs run to run, so headless runs (tests, golden frames) show a placeholder.
+    stat('step', platform.hasFrames() ? `${stepMs.toFixed(2)} ms` : '- ms');
     stat('sim', running ? 'running' : 'paused');
     y++;
     const keys = [

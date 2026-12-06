@@ -1,4 +1,4 @@
-hash c015e557
+hash a414154c
                                                          │                      
                                                          │ PHYSICS TESTBED      
                                                          │                      
@@ -22,7 +22,7 @@ hash c015e557
                 +---+             |::::::|               │ contacts   0         
                 +---+             +------+               │ joints     0         
                 +---+             +------+               │ iterations 10        
-                +---+             |::::::|               │ step       0.04 ms   
+                +---+             |::::::|               │ step       - ms      
                 |:::|             +------+               │ sim        running   
                 +---+             +------+               │                      
                 +---+             |::::::|               │ 1-9 <- -> scene      
