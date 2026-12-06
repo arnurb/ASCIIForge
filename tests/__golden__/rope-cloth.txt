@@ -1,0 +1,46 @@
+hash 96ca6175
+                                                                                
+                                                                                
+        o                                              =========================
+        |                                                T    T    T    T   T   
+        |ASCIIFORGE ASCIIF OR                            |    |    |    |   |   
+        |FORGE ASCIIFORGE  ASGE ASCIIFORGE A             |    |    |    |   |   
+        |ASCIIFORGE ASCIIF O CIIFORGE ASCIIFSCIIFO       |    |    |    |   |   
+        |FORGE ASCIIFORGE  ARGE ASCIIFORGE AORGE A       |    |    |    |   |   
+        |ASCIIFORGE ASCIIFO SCIIFORGE ASCIIFSCIIFO       |    |    |    |   |   
+        |FORGE ASCIIFORGE A RGE ASCIIFORGE AORGE A       |    |    |    |   |   
+        |ASCIIFORGE ASCIIFO SCIIFORGE ASCIIFSCIIFO       |    |    |    |   |   
+        |FORGE ASCIIFORGE AR GE ASCIIFORGE AORGE A       |    |    |    |   |   
+        |ASCIIFORGE ASCIIFOS CIIFORGE ASCIIFSCIIFO       |    |    |    |   |   
+        |FORGE ASCIIFORGE AR GE ASCIIFORGE AORGE A       |    |    |    |   |   
+        |ASCIIFORGE ASCIIFOS CIIFORGE ASCIIFSCIIFO       |    |    |    |   |   
+        |FORGE ASCIIFORGE AR GE ASCIIFORGE AORGE A       |    |    |    |   |   
+        |                   SCIIFORGE ASCIIFSCIIFO       |    |    |    |   |   
+        |                                   ORGE A       |    |    |    |   |   
+        |                                                |    |    |    |   |   
+        |                                                |    |    |    |   |   
+        |                                                |    |    |    |   |   
+        |                                                @    |    |    @   |   
+        |                                                     |    |        |   
+        |                                                     |    |        |   
+        |                                                     |    |        |   
+        |                                                     @    |        @   
+        |                                                          |            
+        |                                                          |            
+        |                                                          |            
+        |                                                          @            
+        |                                                                       
+        |                                                                       
+        |                                                                       
+        |                                                                       
+        |                                                                       
+        |                                                                       
+        |                                                                       
+        |                                                                       
+        |                                                                       
+        |                                                                       
+        |                                                                       
+     _/|\_                                                                      
+ ROPE & CLOTH  wind >>>>>>......  points 567  sticks 990  torn 0                
+ drag: pull a point  right-drag: cut  left/right: wind  W wind on/off  Space gus
+ Verlet points joined by sticks; overstretched cloth tears.  V sticks  R rehang 

@@ -45,7 +45,7 @@ The same stack as text:
 |                  ObjectPool|Debris    |screens  |fields |tory     |shadows   |
 +----------------------------------------------------------------------------+
 | 3 LOW-LEVEL      render             | input       | audio      | physics     |
-|   SUBSYSTEMS     CellBuffer, text,  | actions,    | Beeper,    | sweep,      |
+|   SUBSYSTEMS     CellBuffer, text,  | actions,    | Beeper,    | rigid,Verlet|
 |                  Canvas2D / Text    | pointer     | Music      | GridMap rays|
 +----------------------------------------------------------------------------+
 | 2 RESOURCES      assets: Library (maps, sprites, saves), glyph ramps         |
@@ -63,7 +63,7 @@ The same stack as text:
 | 0 | Platform | `platform` | The only code that touches the browser. Porting the engine to another host means rewriting this folder and nothing else. |
 | 1 | Core systems | `core` | Plain building blocks with no dependencies: the game loop, math, color and random numbers. |
 | 2 | Resources | `assets` | Data the engine loads and saves: documents (maps, sprites, saves) and glyph ramps. |
-| 3 | Low-level subsystems | `render`, `input`, `audio`, `physics` | One subsystem per kind of hardware or simulation: pixels, keys and mouse, sound, collision. |
+| 3 | Low-level subsystems | `render`, `input`, `audio`, `physics` | One subsystem per kind of hardware or simulation: pixels, keys and mouse, sound, collision and dynamics. |
 | 4 | Gameplay foundations | `scene`, `particles`, `ui`, `nav`, `gameplay`, `light` | Genre-neutral machinery most games need: entities, effects, menus, pathfinding, inventories, lighting. |
 | 5 | Genre kits | `kits/platformer`, `kits/raycast` | Complete ways to make one kind of game, assembled from the layers below. |
 | 6 | Application | `app`, `tools` | The API a game is written against, and building blocks for editors. |
@@ -164,6 +164,13 @@ engine is plain TypeScript that also runs in Node.
 | `overlaps`, `sweep`, `sweepAll` | Box overlap and swept moves: the time of first contact and the normal, so fast objects never tunnel |
 | `GridMap` | Tile maps from text rows: `parse(rows, walls)`, `solid(x, y)`, `find(ch)` |
 | `castRay`, `lineOfSight`, `moveCircle` | DDA ray casts, visibility, and sliding circle movement on a grid |
+| `RigidWorld` | 2D rigid bodies: `add({ x, y, shape, density, friction, restitution })`, `step(dt)`, `pick(x, y)`, `remove`, `contacts`. Boxes and circles rotate, stack, slide and bounce; an impulse solver with warm starting, and still bodies sleep |
+| `RigidBody` | `x`, `y`, `angle`, `vx`, `vy`, `w`, `applyImpulse`, `contains`, `toLocal`/`toWorld`, `asleep`; density 0 makes it static |
+| `collideBodies` | Contact points, normal and depth between two bodies (separating axes with edge clipping) |
+| `VerletWorld` | Points and sticks: `rope`, `cloth`, `addPoint`, `addStick`, `nearest`, `cut`, a `force` field (wind) and circle `colliders`; sticks past their tear limit break |
+
+Rigid bodies and Verlet points work in any units; the demos use square units
+where a column is 1 and a row is 2, so shapes look right on screen.
 
 ### scene (layer 4)
 

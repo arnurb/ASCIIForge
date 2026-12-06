@@ -8,6 +8,8 @@ import { makeOrbkeep, orbkeep } from './orbkeep';
 import { plasma } from './plasma';
 import { pong } from './pong';
 import { rain } from './rain';
+import { rigidSandbox } from './rigid-sandbox';
+import { ropeCloth } from './rope-cloth';
 import { ringward } from './ringward';
 import { makeRunestead, runestead } from './runestead';
 import type { BuildingType } from './runestead/data';
@@ -50,6 +52,8 @@ export const demos: Demo[] = [
   { id: 'pong', section: 'games', title: 'Pong', blurb: 'All-character Pong: lettered paddles, O ball, # banner scores, chiptune beeps. 1P vs CPU or 2P.', setup: pong },
   { id: 'torch-cellar', section: 'tech', title: 'Torch cellar', blurb: 'Colored point lights in a dark cellar: flickering torches, a drifting wisp and your lantern fall off through the glyph ramp, mix where they overlap and are blocked by walls. Click to place more.', setup: torchCellar },
   { id: 'shadow-caster', section: 'tech', title: 'Shadow caster', blurb: 'Drag a lamp around a room and watch hard shadows swing behind every wall. Sentries spot it only by clear line of sight; Tab turns the lamp into an eye with fog of war.', setup: shadowCaster },
+  { id: 'rigid-sandbox', section: 'tech', title: 'Rigid sandbox', blurb: 'Crates, balls and planks that fall, tumble, stack and slide. Drop and fling them with the mouse, and switch between wood, ice, rubber and stone to feel friction and bounce.', setup: rigidSandbox },
+  { id: 'rope-cloth', section: 'tech', title: 'Rope & cloth', blurb: 'Verlet physics in letters: an ASCIIFORGE banner flaps on a pole in gusty wind beside weighted ropes. Pull points with the mouse, tear the banner, cut ropes with a right-drag.', setup: ropeCloth },
   { id: 'cube', section: 'tech', title: 'Lit cube', blurb: 'Per-cell triangle rasterizer, depth test, Lambert shading to a glyph ramp.', setup: cube },
   { id: 'plasma', section: 'tech', title: 'Plasma', blurb: 'Sine fields mapped to a 70-glyph ramp and hue.', setup: plasma },
   { id: 'starfield', section: 'tech', title: 'Starfield', blurb: 'Perspective projection with a depth buffer.', setup: starfield },
