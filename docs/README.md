@@ -280,11 +280,11 @@ dialogue, narration, panels, choices and variables:
 @page row                    # new comic page: row, grid or wide
 @panel newsroom | 11:40 PM.  # a panel with art "newsroom" and a caption
 @cue music desk              # an event the game handles (music, sounds)
-ODA (wry): Two bins. How tidy.
+ERNESTINE (wry): Two bins. How tidy.
 > Narration has no speaker.
 * Anything false.            # a menu; with no -> the story carries on
 * Said to fool people {asked = 1} -> intent
-[asked] ODA: Closer.         # [condition] guards any line
+[asked] ERNESTINE: Closer.   # [condition] guards any line
 ~ score += 1                 # set variables; show them in text with {score}
 -> END
 ```

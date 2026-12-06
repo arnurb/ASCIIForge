@@ -227,6 +227,6 @@ describe("Liar's Compass", () => {
     expect(r.beat.kind).toBe('choice');
     press('Digit2');
     expect(r.vars.asked_intent).toBe(1);
-    expect(g.buffer.toText()).toContain('Oda');
+    expect(g.buffer.toText()).toContain('Ernestine Proof');
   });
 });

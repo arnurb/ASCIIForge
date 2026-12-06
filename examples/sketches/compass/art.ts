@@ -109,14 +109,14 @@ export const ART: Record<string, StoryArt> = {
 `, { '%': INK.grey, '~': INK.grey, o: INK.white, R: INK.red, E: INK.red, D: INK.red, '#': INK.paper }, { ink: INK.skin, bg: bgDesk }),
 
   podium: art(String.raw`
-        \o/      FOUNDERS'
-         |          DAY
-        / \       1826-1926
-     ___________
-    |  *  *  *  |
-    |  MILLBROOK|
-    |___________|
-`, { o: INK.skin, '*': INK.gold, M: INK.blue, I: INK.blue, L: INK.blue, B: INK.blue, R: INK.blue, O: INK.blue, K: INK.blue, F: INK.gold, U: INK.gold, N: INK.gold, D: INK.gold, E: INK.gold, S: INK.gold, A: INK.gold, Y: INK.gold }, { ink: INK.white, bg: bgDay }),
+        \o/       founders'
+         |           day
+        / \        1826-1926
+     _______________
+    |   *   *   *   |
+    | HUMBUG HOLLOW |
+    |_______________|
+`, { o: INK.skin, '*': INK.gold, H: INK.blue, U: INK.blue, M: INK.blue, B: INK.blue, G: INK.blue, O: INK.blue, L: INK.blue, W: INK.blue, f: INK.gold, u: INK.gold, n: INK.gold, d: INK.gold, e: INK.gold, r: INK.gold, s: INK.gold, "'": INK.gold, a: INK.gold, y: INK.gold }, { ink: INK.white, bg: bgDay }),
 
   crowd: art(String.raw`
    o  o   o  o  o   o
@@ -152,7 +152,7 @@ export const ART: Record<string, StoryArt> = {
 
   billboard: art(String.raw`
   .--------------------------------.
-  |   M I L L B R O O K            |
+  |   H U M B U G   H O L L O W    |
   |   America's friendliest        |
   |   town.*                       |
   |               *scientifically  |
@@ -160,7 +160,7 @@ export const ART: Record<string, StoryArt> = {
           ||                ||
           ||                ||
   ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-`, { M: INK.gold, I: INK.gold, L: INK.gold, B: INK.gold, R: INK.gold, O: INK.gold, K: INK.gold, '*': INK.pink, '~': INK.green, '|': INK.steel }, { ink: INK.white, bg: bgDay }),
+`, { H: INK.gold, U: INK.gold, M: INK.gold, B: INK.gold, G: INK.gold, O: INK.gold, L: INK.gold, W: INK.gold, '*': INK.pink, '~': INK.green, '|': INK.steel }, { ink: INK.white, bg: bgDay }),
 
   ward: art(String.raw`
     ___________   o
@@ -303,14 +303,14 @@ export const ART: Record<string, StoryArt> = {
 
   frontpage: art(String.raw`
    _____________________________
-  | THE MILLBROOK LAMP          |
+  | THE HUMBUG HOLLOW LAMP      |
   |=============================|
   | CLAIM CHECK                 |
   |  [ TRUE ] [ LIE ] [ ??? ]   |
   |  ======  ======  ======     |
   |  ======  ====    ========   |
   |_____________________________|
-`, { T: INK.green, R: INK.green, U: INK.green, E: INK.red, L: INK.red, I: INK.red, '?': INK.gold, '=': INK.grey, C: INK.paper, H: INK.paper, A: INK.paper, K: INK.paper, M: INK.paper, B: INK.paper, O: INK.paper, P: INK.paper }, { ink: INK.steel, bg: bgDesk }),
+`, { T: INK.green, R: INK.green, U: INK.green, E: INK.red, L: INK.red, I: INK.red, '?': INK.gold, '=': INK.grey, C: INK.paper, H: INK.paper, A: INK.paper, K: INK.paper, M: INK.paper, B: INK.paper, O: INK.paper, P: INK.paper, G: INK.paper, W: INK.paper }, { ink: INK.steel, bg: bgDesk }),
 
   credits: art(String.raw`
             N
@@ -333,7 +333,7 @@ function face(tpl: string, eyes: Record<string, string>, mouths: Record<string, 
   return out;
 }
 
-const WREN_FACE = String.raw`
+const VERA_FACE = String.raw`
     ,######,
    ##########
   ###/    \###
@@ -345,7 +345,7 @@ const WREN_FACE = String.raw`
     / '--' \
 `;
 
-const ODA_FACE = String.raw`
+const ERNESTINE_FACE = String.raw`
       (%%)
     .%%%%%%.
    %%      %%
@@ -357,7 +357,7 @@ const ODA_FACE = String.raw`
   /  [mug]   \
 `;
 
-const SHEEN_FACE = String.raw`
+const BUSTER_FACE = String.raw`
    ==========
   ============
   |          |
@@ -370,33 +370,33 @@ const SHEEN_FACE = String.raw`
 `;
 
 export const CAST: Record<string, CastMember> = {
-  WREN: {
-    name: 'Wren',
+  VERA: {
+    name: 'Vera City',
     color: rgb(140, 210, 255),
     portraits: face(
-      WREN_FACE,
+      VERA_FACE,
       { neutral: '(o)(o)', happy: '(^)(^)', puzzled: '(o)(-)', aha: '(O)(O)', sad: '(-)(-)' },
       { neutral: ' -- ', happy: '\\__/', puzzled: ' ~~ ', aha: ' () ', sad: ' /\\ ' },
       { '#': rgb(120, 80, 50), '(': INK.white, ')': INK.white, o: rgb(140, 210, 255), O: rgb(140, 210, 255), '^': rgb(140, 210, 255), '-': INK.skin, '|': INK.blue, "'": INK.blue, '/': INK.skin, '\\': INK.skin },
       rgb(14, 26, 38),
     ),
   },
-  ODA: {
-    name: 'Oda',
+  ERNESTINE: {
+    name: 'Ernestine Proof',
     color: rgb(255, 190, 120),
     portraits: face(
-      ODA_FACE,
+      ERNESTINE_FACE,
       { neutral: '-o--o-', smile: '-^--^-', wry: '-o--^-', stern: '\\o--o/' },
       { neutral: '----', smile: '\\__/', wry: ' __/', stern: '====' },
       { '%': rgb(190, 192, 200), o: INK.white, '^': INK.white, '[': INK.red, ']': INK.red, m: INK.red, u: INK.red, g: INK.red, "'": rgb(160, 120, 100) },
       rgb(34, 24, 16),
     ),
   },
-  SHEEN: {
-    name: 'Dex Sheen',
+  BUSTER: {
+    name: 'Buster Blather',
     color: rgb(255, 120, 200),
     portraits: face(
-      SHEEN_FACE,
+      BUSTER_FACE,
       { grin: '(*)(*)', smooth: '(-)(*)' },
       { grin: '[##]', smooth: '[==]' },
       { '=': rgb(60, 60, 80), '*': INK.gold, '#': INK.white, '>': INK.pink, '<': INK.pink, o: INK.pink, '[': INK.white, ']': INK.white },

@@ -4,8 +4,8 @@ import { SCRIPT } from './script';
 
 /**
  * Liar's Compass: a short visual novel built on the story kit, about the
- * ideas in Harry G. Frankfurt's "On Bullshit". A night-shift fact-checker
- * learns, with her copy chief, why a liar has to track the truth and a
+ * ideas in Harry G. Frankfurt's "On Bullshit". A night-shift fact-checker,
+ * Vera City, learns with her copy chief, Ernestine Proof, why a liar has to track the truth and a
  * bullshitter doesn't care about it, and sorts the town's claims into
  * TRUE, LIE and the third bin.
  */
@@ -34,7 +34,7 @@ const MOODS: Record<string, Record<string, number>> = {
   intro: { bass: 0.5, keys: 0, tick: 0, sax: 0, bell: 0.6 },
   desk: { bass: 0.6, keys: 0.6, tick: 0.5, sax: 0, bell: 0 },
   compass: { bass: 0.6, keys: 0.6, tick: 0.3, sax: 0, bell: 0.6 },
-  sheen: { bass: 0.8, keys: 0.3, tick: 0.6, sax: 0.8, bell: 0 },
+  blather: { bass: 0.8, keys: 0.3, tick: 0.6, sax: 0.8, bell: 0 },
   end: { bass: 0.5, keys: 0.6, tick: 0, sax: 0, bell: 0.7 },
 };
 
