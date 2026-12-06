@@ -12,6 +12,7 @@ export const LAYERS: Record<string, number> = {
   ui: 4,
   nav: 4,
   gameplay: 4,
+  light: 4,
   kits: 5,
   app: 6,
   tools: 6,

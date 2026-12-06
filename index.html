@@ -14,12 +14,21 @@
       <p class="tagline">a 3D ASCII game engine for the browser</p>
     </header>
     <main>
-      <nav class="tool-links" aria-label="Tools">
+      <nav class="tool-links" aria-label="Sections and tools">
+        <a class="tool-button" href="#games" title="Playable games made with the engine">[ games ]</a>
+        <a class="tool-button" href="#tech" title="Demos of engine features: lighting, shadows, 3D, particles">[ tech showcase ]</a>
         <a class="tool-button" href="./examples/editor.html" title="Paint maps and levels, draw glyph sprites, play test them">[ editor ]</a>
         <a class="tool-button" href="./examples/docs.html" title="How the engine is built: layers, modules and APIs">[ engine docs ]</a>
       </nav>
-      <h2 class="section">-- games &amp; demos --</h2>
-      <ul id="demos" class="demos"></ul>
+      <section id="games" class="tile-section" aria-labelledby="games-title">
+        <h2 id="games-title" class="section">-- games --</h2>
+        <ul id="games-list" class="demos"></ul>
+      </section>
+      <section id="tech" class="tile-section" aria-labelledby="tech-title">
+        <h2 id="tech-title" class="section">-- tech showcase --</h2>
+        <p class="section-note">engine features on their own: lighting, shadows, 3D shading, particles</p>
+        <ul id="tech-list" class="demos"></ul>
+      </section>
     </main>
     <footer class="site-footer">
       <p>
