@@ -1,0 +1,141 @@
+import { config, hasBackend } from '../site/config';
+import { BackendError, authHeaders, rpc } from '../site/supabase';
+import { type Session, type Stats, dailyChart, duration, itemName, itemTable, parseAuthHash } from './view';
+
+/**
+ * Admin dashboard: likes and plays per game from Supabase, behind a magic-link
+ * sign in. Only emails listed in the admins table get data back (checked in
+ * the database by admin_stats), so this page being public is fine.
+ */
+
+const root = document.getElementById('admin')!;
+const KEY = 'asciiforge.admin.session';
+let days = 30;
+
+function el<K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, unknown> = {}, ...kids: (Node | string)[]): HTMLElementTagNameMap[K] {
+  const e = Object.assign(document.createElement(tag), props) as HTMLElementTagNameMap[K];
+  e.append(...kids);
+  return e;
+}
+const button = (label: string, onclick: () => void) => el('button', { type: 'button', className: 'tool-button', onclick }, `[ ${label} ]`);
+const note = (text: string) => el('p', { className: 'admin-note' }, text);
+const pre = (lines: string[]) => el('pre', { className: 'admin-pre' }, lines.join('\n'));
+const heading = (text: string) => el('h2', { className: 'section' }, `-- ${text} --`);
+
+function goatcounterLink(): HTMLElement | string {
+  return config.goatcounter
+    ? el('a', { className: 'tool-button', href: `https://${config.goatcounter}.goatcounter.com`, target: '_blank', rel: 'noopener' }, '[ visits on goatcounter ]')
+    : '';
+}
+
+function session(): Session | null {
+  try {
+    const s = JSON.parse(sessionStorage.getItem(KEY) ?? 'null') as Session | null;
+    return s && s.expiresAt > Date.now() + 30_000 ? s : null;
+  } catch {
+    return null;
+  }
+}
+
+function signOut() {
+  sessionStorage.removeItem(KEY);
+  void render();
+}
+
+function showNotConfigured() {
+  root.replaceChildren(
+    heading('not set up yet'),
+    note('No backend is configured for this build, so there are no likes or play events to show.'),
+    note('Follow docs/ANALYTICS.md in the repository: create the Supabase project, run supabase/schema.sql, and set the repository variables.'),
+    el('p', { className: 'admin-actions' }, goatcounterLink()),
+  );
+}
+
+function showSignIn(message = '') {
+  const email = el('input', { type: 'email', required: true, placeholder: 'you@example.com', className: 'admin-input', autocomplete: 'email' });
+  const status = note(message);
+  const form = el('form', { className: 'admin-form' }, email, el('button', { type: 'submit', className: 'tool-button' }, '[ send sign-in link ]'));
+  form.onsubmit = async (e) => {
+    e.preventDefault();
+    status.textContent = 'sending...';
+    try {
+      const redirect = location.href.split('#')[0]!;
+      const res = await fetch(`${config.supabaseUrl}/auth/v1/otp?redirect_to=${encodeURIComponent(redirect)}`, {
+        method: 'POST',
+        headers: authHeaders(config.supabaseKey!),
+        body: JSON.stringify({ email: email.value.trim(), create_user: false }),
+      });
+      status.textContent = res.ok
+        ? 'Check your inbox for the sign-in link. It opens this page signed in.'
+        : `Could not send the link (${res.status}). The email must be a user in Supabase Authentication.`;
+    } catch {
+      status.textContent = 'Could not reach Supabase.';
+    }
+  };
+  root.replaceChildren(heading('sign in'), note('Admins only. A one-time link goes to your email.'), form, status, el('p', { className: 'admin-actions' }, goatcounterLink()));
+}
+
+async function showStats(s: Session) {
+  const ranges = el(
+    'p',
+    { className: 'admin-actions' },
+    ...[7, 30, 90].map((d) => {
+      const b = button(`${d}d`, () => {
+        days = d;
+        void render();
+      });
+      if (d === days) b.classList.add('active');
+      return b;
+    }),
+    goatcounterLink(),
+    button('sign out', signOut),
+  );
+  root.replaceChildren(ranges, note('loading...'));
+  let stats: Stats;
+  try {
+    stats = await rpc<Stats>(config, 'admin_stats', { p_days: days }, { token: s.token });
+  } catch (e) {
+    if (e instanceof BackendError && (e.status === 401 || e.status === 403 || /not an admin|JWT/i.test(e.message))) {
+      if (/not an admin/i.test(e.message)) {
+        root.replaceChildren(ranges, note('Signed in, but this email is not in the admins table. Add it in the Supabase SQL editor (see docs/ANALYTICS.md).'));
+        return;
+      }
+      sessionStorage.removeItem(KEY);
+      showSignIn('Your session ended. Sign in again.');
+      return;
+    }
+    root.replaceChildren(ranges, note(`Could not load stats: ${(e as Error).message}`));
+    return;
+  }
+  const plays = stats.items.reduce((n, i) => n + Number(i.plays), 0);
+  const likes = stats.items.reduce((n, i) => n + Number(i.likes), 0);
+  const newLikes = stats.items.reduce((n, i) => n + Number(i.new_likes), 0);
+  const recent = stats.recent.map(
+    (r) =>
+      `${new Date(r.created_at).toLocaleString(undefined, { month: 'short', day: '2-digit', hour: '2-digit', minute: '2-digit' }).padEnd(16)} ${r.kind.padEnd(8)} ${itemName(r.item).padEnd(20)} ${r.kind === 'session' ? duration(r.seconds) : ''}`,
+  );
+  root.replaceChildren(
+    ranges,
+    pre([`plays ${plays}   likes ${likes} (+${newLikes} in ${days}d)   games and demos ${stats.items.length}`]),
+    heading(`plays per day, last ${days} days`),
+    pre(dailyChart(stats.daily, days, new Date())),
+    heading('games and demos'),
+    pre(stats.items.length ? itemTable(stats.items) : ['no plays or likes yet']),
+    heading('latest events'),
+    pre(recent.length ? recent : ['nothing yet']),
+  );
+}
+
+async function render() {
+  if (!hasBackend(config)) return showNotConfigured();
+  const s = session();
+  if (!s) return showSignIn();
+  return showStats(s);
+}
+
+// Coming back from the magic link: keep the session, clean the URL.
+const back = parseAuthHash(location.hash);
+if (back) history.replaceState(null, '', location.pathname + location.search);
+if (back && 'token' in back) sessionStorage.setItem(KEY, JSON.stringify(back));
+if (back && 'error' in back && hasBackend(config)) showSignIn(`Sign-in failed: ${back.error}`);
+else void render();

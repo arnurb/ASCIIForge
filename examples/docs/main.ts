@@ -1,6 +1,9 @@
 import architectureSvg from '../../docs/architecture.svg?url';
 import readme from '../../docs/README.md?raw';
 import { renderMarkdown } from './markdown';
+import { startAnalytics } from '../site/analytics';
+
+startAnalytics('/docs', 'Engine docs');
 
 /**
  * The engine docs page: docs/README.md rendered in the site's style, with the
