@@ -4,7 +4,7 @@
 -- It is safe to run again after changes. Then add your own email as admin
 -- (see docs/ANALYTICS.md), in the SQL editor, never in this file.
 --
--- Visitors only ever call the three functions below with the public anon key.
+-- Visitors only ever call the three public functions below with the public anon key.
 -- They cannot read or write the tables directly: row-level security is on and
 -- there are no policies, so all access goes through checked functions.
 
@@ -33,6 +33,55 @@ alter table public.events enable row level security;
 alter table public.admins enable row level security;
 revoke all on public.likes, public.events, public.admins from anon, authenticated;
 
+-- Rate limits. Each public function counts calls per caller per time window
+-- and refuses past a limit, so a bot cannot inflate likes or fill the free
+-- tier. The caller is a hash of their IP (from Cloudflare's cf-connecting-ip,
+-- or the last x-forwarded-for entry, which the proxy adds and a client cannot
+-- forge); raw IPs are never stored, and rows are deleted after a day.
+create table if not exists public.throttle (
+  key    text        not null,
+  bucket timestamptz not null,
+  hits   integer     not null default 1,
+  primary key (key, bucket)
+);
+alter table public.throttle enable row level security;
+revoke all on public.throttle from anon, authenticated;
+
+create or replace function public.caller_key()
+returns text
+language plpgsql stable set search_path = public as $$
+declare
+  h   json := coalesce(nullif(current_setting('request.headers', true), ''), '{}')::json;
+  xff text[] := string_to_array(coalesce(h ->> 'x-forwarded-for', ''), ',');
+  ip  text := coalesce(nullif(trim(h ->> 'cf-connecting-ip'), ''), nullif(trim(xff[array_length(xff, 1)]), ''), 'unknown');
+begin
+  return md5('asciiforge:' || ip);
+end;
+$$;
+
+-- Count one call for `p_scope` and raise once more than `p_limit` calls land in
+-- the current `p_window`. With p_global, every caller shares one counter (a cap
+-- on total writes). Not callable by visitors directly.
+create or replace function public.throttle_hit(p_scope text, p_limit integer, p_window interval, p_global boolean default false)
+returns void
+language plpgsql security definer set search_path = public as $$
+declare
+  k text := p_scope || ':' || case when p_global then 'all' else caller_key() end;
+  b timestamptz := date_bin(p_window, now(), timestamptz '2000-01-01');
+  n integer;
+begin
+  insert into throttle (key, bucket) values (k, b)
+    on conflict (key, bucket) do update set hits = throttle.hits + 1
+    returning hits into n;
+  if n > p_limit then
+    raise exception 'rate limited, try again later' using errcode = 'PT429';
+  end if;
+  if random() < 0.01 then
+    delete from throttle where bucket < now() - interval '1 day';
+  end if;
+end;
+$$;
+
 -- Like counts for every game and demo. Public.
 create or replace function public.like_counts()
 returns table (item text, likes bigint)
@@ -46,6 +95,8 @@ create or replace function public.set_like(p_item text, p_visitor uuid, p_liked 
 returns bigint
 language plpgsql security definer set search_path = public as $$
 begin
+  perform throttle_hit('like', 30, interval '10 minutes');
+  perform throttle_hit('like-all', 2000, interval '1 hour', true);
   if p_liked then
     insert into likes (item, visitor) values (p_item, p_visitor) on conflict do nothing;
     if found then insert into events (kind, item) values ('like', p_item); end if;
@@ -66,6 +117,8 @@ begin
   if p_kind not in ('play', 'session') then
     raise exception 'unknown event kind %', p_kind;
   end if;
+  perform throttle_hit('event', 120, interval '10 minutes');
+  perform throttle_hit('event-all', 20000, interval '1 hour', true);
   insert into events (kind, item, seconds) values (p_kind, p_item, case when p_seconds is null then null else least(greatest(p_seconds, 0), 86400) end);
 end;
 $$;
@@ -108,6 +161,8 @@ end;
 $$;
 
 revoke all on function public.admin_stats(integer) from public, anon;
+revoke all on function public.throttle_hit(text, integer, interval, boolean) from public, anon, authenticated;
+revoke all on function public.caller_key() from public, anon, authenticated;
 grant execute on function public.like_counts() to anon, authenticated;
 grant execute on function public.set_like(text, uuid, boolean) to anon, authenticated;
 grant execute on function public.log_event(text, text, integer) to anon, authenticated;
