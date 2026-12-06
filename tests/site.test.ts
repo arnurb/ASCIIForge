@@ -142,4 +142,40 @@ describe('supabase schema', () => {
     expect(sql).not.toMatch(/create policy/i);
     expect(sql).not.toMatch(/@[a-z0-9-]+\.[a-z]{2,}'\)/i);
   });
+
+  it('rate-limits every public write and hides the throttle from visitors', () => {
+    const body = (fn: string) => sql.slice(sql.indexOf(`function public.${fn}(`), sql.indexOf('$$;', sql.indexOf(`function public.${fn}(`)));
+    for (const fn of ['set_like', 'log_event']) {
+      expect(body(fn)).toMatch(/perform throttle_hit\('[a-z]+', \d+,/);
+      expect(body(fn)).toMatch(/perform throttle_hit\('[a-z]+-all', \d+, interval '[^']+', true\)/);
+    }
+    expect(sql).toMatch(/alter table public\.throttle\s+enable row level security/);
+    expect(sql).toMatch(/revoke all on function public\.throttle_hit\(text, integer, interval, boolean\) from public, anon, authenticated/);
+    expect(sql).toMatch(/revoke all on function public\.caller_key\(\) from public, anon, authenticated/);
+    // The first x-forwarded-for entry is client-controlled, so never key on it.
+    expect(body('caller_key')).toContain('cf-connecting-ip');
+    expect(body('caller_key')).toContain('array_length(xff, 1)');
+  });
+});
+
+describe('repo guardrails', () => {
+  const read = (f: string) => readFileSync(resolve(__dirname, '..', f), 'utf8');
+  const workflows = ['.github/workflows/ci.yml', '.github/workflows/pages.yml'];
+  it('never runs fork code with secrets or write tokens', () => {
+    for (const f of workflows) {
+      const y = read(f);
+      expect(y, f).not.toMatch(/pull_request_target|workflow_run/);
+      expect(y, f).toMatch(/^permissions:\n {2}contents: read$/m);
+      expect(y, f).toContain('persist-credentials: false');
+    }
+  });
+  it('deploys Pages only from main', () => {
+    const y = read('.github/workflows/pages.yml');
+    expect(y).toMatch(/on:\n {2}push:\n {4}branches: \[main\]\n {2}workflow_dispatch:\n\n/);
+    expect(y).toContain("if: github.ref == 'refs/heads/main'");
+  });
+  it('tells outside contributors how PRs and security reports work', () => {
+    expect(read('CONTRIBUTING.md')).toMatch(/Unsolicited pull requests are closed/);
+    expect(read('SECURITY.md')).toMatch(/Report a vulnerability/);
+  });
 });

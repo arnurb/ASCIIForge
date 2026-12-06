@@ -20,6 +20,9 @@ analytics script loads and the like buttons are hidden.
   stored for visitors who never press like. This is storage the visitor asked
   for by clicking, so it does not need a banner under the usual EU reading,
   but a one-line privacy note on the site is a good idea.
+- Rate limiting: each like or play call is counted against a hash of the
+  caller's IP for ten minutes (see below). Raw IPs are never stored, and the
+  hashes are deleted after a day.
 - Nothing is sent from `localhost`, so local development does not skew counts
   (likes still work locally if you set the env vars).
 
@@ -35,7 +38,8 @@ analytics script loads and the like buttons are hidden.
 ### 2. Supabase (likes, plays, admin)
 
 1. Sign up at <https://supabase.com> and create a project (free plan is fine).
-2. SQL Editor > New query > paste all of `supabase/schema.sql` > Run.
+2. SQL Editor > New query > paste all of `supabase/schema.sql` > Run. The
+   file is safe to run again; do that after any change to it.
 3. Still in the SQL editor, make yourself admin (your email stays out of the repo):
    ```sql
    insert into admins (email) values ('you@example.com');
@@ -70,8 +74,25 @@ VITE_SUPABASE_ANON_KEY=sb_publishable_...
 The publishable (anon) key can only call three functions: `like_counts`, `set_like` and
 `log_event`. Row-level security is on with no policies, so the tables cannot
 be read or written directly. `admin_stats` checks the signed-in email against
-the `admins` table inside the database. The worst a script kiddie can do is
-add fake likes or plays; if that happens, add rate limiting or a captcha.
+the `admins` table inside the database.
+
+Bots are slowed by rate limits inside the functions (`throttle_hit` in
+`supabase/schema.sql`), which return HTTP 429 past the limit:
+
+| Call | Per IP | Whole site |
+| --- | --- | --- |
+| `set_like` | 30 per 10 minutes | 2,000 per hour |
+| `log_event` | 120 per 10 minutes | 20,000 per hour |
+
+The IP comes from Cloudflare's `cf-connecting-ip` header (or the last
+`x-forwarded-for` entry, which Supabase's proxy adds), so a client cannot dodge
+the limit by sending its own header. Change the numbers in the schema and run
+it again to retune. A determined attacker with many IPs could still add fake
+likes; if that ever happens, add a captcha.
+
+Also, in the Supabase dashboard: Authentication > Sign In / Providers > turn
+off **Allow new users to sign up**. The admin page never creates users, but
+without this anyone with the publishable key could create an account.
 
 Free Supabase projects pause after a week with no requests. Normal traffic
 keeps it awake; if it pauses, press Restore in the dashboard.
