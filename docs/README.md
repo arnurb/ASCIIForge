@@ -40,9 +40,9 @@ The same stack as text:
 +----------------------------------------------------------------------------+
 | 5 GENRE KITS     kits/platformer                |  kits/raycast              |
 +----------------------------------------------------------------------------+
-| 4 GAMEPLAY       scene     | particles   | ui         | nav        | gameplay|
-|   FOUNDATIONS    World,    | pool, fields| widgets,   | flow fields| Inven-  |
-|                  ObjectPool| Debris      | screens    | paths      | tory    |
+| 4 GAMEPLAY       scene     |particles |ui       |nav    |gameplay |light     |
+|   FOUNDATIONS    World,    |pool,     |widgets, |flow   |Inven-   |LightMap, |
+|                  ObjectPool|Debris    |screens  |fields |tory     |shadows   |
 +----------------------------------------------------------------------------+
 | 3 LOW-LEVEL      render             | input       | audio      | physics     |
 |   SUBSYSTEMS     CellBuffer, text,  | actions,    | Beeper,    | sweep,      |
@@ -64,7 +64,7 @@ The same stack as text:
 | 1 | Core systems | `core` | Plain building blocks with no dependencies: the game loop, math, color and random numbers. |
 | 2 | Resources | `assets` | Data the engine loads and saves: documents (maps, sprites, saves) and glyph ramps. |
 | 3 | Low-level subsystems | `render`, `input`, `audio`, `physics` | One subsystem per kind of hardware or simulation: pixels, keys and mouse, sound, collision. |
-| 4 | Gameplay foundations | `scene`, `particles`, `ui`, `nav`, `gameplay` | Genre-neutral machinery most games need: entities, effects, menus, pathfinding, inventories. |
+| 4 | Gameplay foundations | `scene`, `particles`, `ui`, `nav`, `gameplay`, `light` | Genre-neutral machinery most games need: entities, effects, menus, pathfinding, inventories, lighting. |
 | 5 | Genre kits | `kits/platformer`, `kits/raycast` | Complete ways to make one kind of game, assembled from the layers below. |
 | 6 | Application | `app`, `tools` | The API a game is written against, and building blocks for editors. |
 | | Games and tools | `examples/` | Games, demos, the editor and the landing page. They use only the public API in `src/index.ts`. |
@@ -203,6 +203,29 @@ engine is plain TypeScript that also runs in Node.
 | API | What |
 | --- | --- |
 | `Inventory` | Counted items with caps: `canAfford(cost)`, `spend`, `missing`, `refund`, change listeners |
+
+### light (layer 4)
+
+Colored 2D lighting on the cell grid. Lights add into a `LightMap` (an RGB
+float per cell); a game reads brightness to pick glyphs from a ramp and tints
+colors by the light that reaches each cell. Distances count a row as two
+columns, so light pools look round on screen.
+
+| API | What |
+| --- | --- |
+| `Light` | `{ x, y, color, radius, intensity, flicker, seed, on }`: a point light in cells |
+| `LightMap` | `clear(ambient)`, `add(light, opaque, time)`, `addAll`; read with `level`, `luminance`, `tint(color, x, y)`, `hue`; `shade(buffer)` tints a whole drawn frame |
+| `Occluder` | `(cx, cy) => boolean`: walls that block light. Lit wall faces are lit, cells behind them stay dark |
+| `reaches`, `fieldOfView` | Grid line of sight from a point to a cell, and the set of cells a point can see within a radius |
+| `flicker`, `falloff` | Flame noise around 1, and the smooth distance falloff lights use |
+
+```ts
+const lights = new LightMap(g.cols, g.rows);
+const wall = (x: number, y: number) => map.solidCell(x, y);
+lights.clear(rgb(10, 10, 20));
+lights.add({ x: 20, y: 10, color: rgb(255, 150, 60), radius: 18, flicker: 0.3 }, wall, g.time);
+g.char(x, y, ramps.standard.at(lights.level(x, y)), lights.tint(stone, x, y));
+```
 
 ### kits (layer 5)
 

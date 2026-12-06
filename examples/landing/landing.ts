@@ -26,10 +26,11 @@ function mount(
 // Header: the ASCIIFORGE banner, live.
 const header = mount(document.getElementById('banner')!, BANNER_COLS, BANNER_ROWS, 16, forgeBanner, 150, hex('#0b0d10'));
 
-// Tiles: each game runs its own attract mode as a live thumbnail.
-const list = document.getElementById('demos')!;
+// Tiles: each game runs its own attract mode as a live thumbnail, in its section.
+const lists = { games: document.getElementById('games-list')!, tech: document.getElementById('tech-list')! };
 const previews = new Map<Element, SketchHandle>();
 for (const d of demos) {
+  const list = lists[d.section];
   const li = document.createElement('li');
   const a = document.createElement('a');
   a.href = `./examples/play.html?demo=${d.id}`;

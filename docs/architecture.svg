@@ -34,21 +34,24 @@
 <rect x="20" y="286" width="180" height="62" rx="4" fill="#78a8f0" fill-opacity="0.18" stroke="#78a8f0" stroke-opacity="0.6"/>
 <text x="110.0" y="317.0" fill="#78a8f0" font-size="12" font-weight="bold" text-anchor="middle">GAMEPLAY FOUNDATIONS</text>
 <text x="110.0" y="333.0" fill="#78a8f0" fill-opacity="0.8" font-size="11" text-anchor="middle">layer 4</text>
-<rect x="210.0" y="286" width="155.6" height="62" rx="4" fill="#78a8f0" fill-opacity="0.10" stroke="#78a8f0" stroke-opacity="0.85"/>
-<text x="287.8" y="312" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Scene &amp; entities</text>
-<text x="287.8" y="331" fill="#aab1bc" font-size="8.8" text-anchor="middle">scene · World · ObjectPool</text>
-<rect x="375.6" y="286" width="155.6" height="62" rx="4" fill="#78a8f0" fill-opacity="0.10" stroke="#78a8f0" stroke-opacity="0.85"/>
-<text x="453.4" y="312" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Particles &amp; FX</text>
-<text x="453.4" y="331" fill="#aab1bc" font-size="8.5" text-anchor="middle">particles · fields · Debris</text>
-<rect x="541.1" y="286" width="155.6" height="62" rx="4" fill="#78a8f0" fill-opacity="0.10" stroke="#78a8f0" stroke-opacity="0.85"/>
-<text x="618.9" y="312" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">UI</text>
-<text x="618.9" y="331" fill="#aab1bc" font-size="7.6" text-anchor="middle">ui · widgets · screens · pause</text>
-<rect x="706.7" y="286" width="143.6" height="62" rx="4" fill="#78a8f0" fill-opacity="0.10" stroke="#78a8f0" stroke-opacity="0.85"/>
-<text x="778.5" y="312" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Navigation</text>
-<text x="778.5" y="331" fill="#aab1bc" font-size="8.4" text-anchor="middle">nav · flow fields · paths</text>
-<rect x="860.3" y="286" width="119.7" height="62" rx="4" fill="#78a8f0" fill-opacity="0.10" stroke="#78a8f0" stroke-opacity="0.85"/>
-<text x="920.2" y="312" fill="#f0f0f0" font-size="13.0" font-weight="bold" text-anchor="middle">Gameplay</text>
-<text x="920.2" y="331" fill="#aab1bc" font-size="8.5" text-anchor="middle">gameplay · Inventory</text>
+<rect x="210.0" y="286" width="120.0" height="62" rx="4" fill="#78a8f0" fill-opacity="0.10" stroke="#78a8f0" stroke-opacity="0.85"/>
+<text x="270.0" y="312" fill="#f0f0f0" font-size="12.0" font-weight="bold" text-anchor="middle">Scene &amp; entities</text>
+<text x="270.0" y="331" fill="#aab1bc" font-size="7.6" text-anchor="middle">scene · World · pools</text>
+<rect x="340.0" y="286" width="120.0" height="62" rx="4" fill="#78a8f0" fill-opacity="0.10" stroke="#78a8f0" stroke-opacity="0.85"/>
+<text x="400.0" y="312" fill="#f0f0f0" font-size="12.0" font-weight="bold" text-anchor="middle">Particles &amp; FX</text>
+<text x="400.0" y="331" fill="#aab1bc" font-size="7.6" text-anchor="middle">particles · fields</text>
+<rect x="470.0" y="286" width="120.0" height="62" rx="4" fill="#78a8f0" fill-opacity="0.10" stroke="#78a8f0" stroke-opacity="0.85"/>
+<text x="530.0" y="312" fill="#f0f0f0" font-size="12.0" font-weight="bold" text-anchor="middle">UI</text>
+<text x="530.0" y="331" fill="#aab1bc" font-size="7.6" text-anchor="middle">ui · widgets · pause</text>
+<rect x="600.0" y="286" width="120.0" height="62" rx="4" fill="#78a8f0" fill-opacity="0.10" stroke="#78a8f0" stroke-opacity="0.85"/>
+<text x="660.0" y="312" fill="#f0f0f0" font-size="12.0" font-weight="bold" text-anchor="middle">Navigation</text>
+<text x="660.0" y="331" fill="#aab1bc" font-size="7.6" text-anchor="middle">nav · flow fields</text>
+<rect x="730.0" y="286" width="120.0" height="62" rx="4" fill="#78a8f0" fill-opacity="0.10" stroke="#78a8f0" stroke-opacity="0.85"/>
+<text x="790.0" y="312" fill="#f0f0f0" font-size="12.0" font-weight="bold" text-anchor="middle">Gameplay</text>
+<text x="790.0" y="331" fill="#aab1bc" font-size="7.6" text-anchor="middle">gameplay · Inventory</text>
+<rect x="860.0" y="286" width="120.0" height="62" rx="4" fill="#78a8f0" fill-opacity="0.10" stroke="#78a8f0" stroke-opacity="0.85"/>
+<text x="920.0" y="312" fill="#f0f0f0" font-size="12.0" font-weight="bold" text-anchor="middle">Lighting</text>
+<text x="920.0" y="331" fill="#aab1bc" font-size="7.6" text-anchor="middle">light · LightMap</text>
 <rect x="20" y="358" width="180" height="62" rx="4" fill="#a98cf0" fill-opacity="0.18" stroke="#a98cf0" stroke-opacity="0.6"/>
 <text x="110.0" y="389.0" fill="#a98cf0" font-size="12" font-weight="bold" text-anchor="middle">LOW-LEVEL SUBSYSTEMS</text>
 <text x="110.0" y="405.0" fill="#a98cf0" fill-opacity="0.8" font-size="11" text-anchor="middle">layer 3</text>
