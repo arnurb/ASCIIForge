@@ -1,33 +1,16 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { LAYERS } from './layers';
 
 /**
  * Architecture rules for src/, checked on every test run so the layering in
- * docs/ARCHITECTURE.md stays true:
+ * docs/README.md stays true:
  * - a module only imports from its own or a lower layer, never upward;
  * - modules in the same layer do not import each other;
  * - only the platform layer touches browser globals;
  * - games and demos use the public API (src/index.ts), not module internals.
  */
-
-export const LAYERS: Record<string, number> = {
-  platform: 0,
-  core: 1,
-  assets: 2,
-  render: 3,
-  input: 3,
-  audio: 3,
-  physics: 3,
-  scene: 4,
-  particles: 4,
-  ui: 4,
-  nav: 4,
-  gameplay: 4,
-  kits: 5,
-  app: 6,
-  tools: 6,
-};
 
 const root = resolve(__dirname, '..');
 const src = join(root, 'src');
@@ -65,7 +48,7 @@ function edges(): { from: string; to: string; file: string }[] {
 describe('engine architecture', () => {
   it('every module in src/ has a layer', () => {
     const modules = new Set(srcFiles.map(moduleOf));
-    for (const m of modules) expect(LAYERS, `add ${m} to LAYERS and docs/ARCHITECTURE.md`).toHaveProperty(m);
+    for (const m of modules) expect(LAYERS, `add ${m} to LAYERS in tests/layers.ts and to docs/README.md`).toHaveProperty(m);
   });
 
   it('modules only import from lower layers', () => {
