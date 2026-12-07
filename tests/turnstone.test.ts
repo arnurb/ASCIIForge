@@ -119,6 +119,51 @@ describe('turnstone', () => {
     expect(s.won).toBe(false);
   });
 
+  it('every level has a vague motto and three hints that get more specific', () => {
+    for (const l of LEVELS) {
+      expect(l.motto.length).toBeGreaterThan(5);
+      expect(l.hints).toHaveLength(3);
+      for (const h of l.hints) expect(h.length).toBeLessThan(120);
+    }
+  });
+
+  it('Nudge: pushing the frozen-from-the-front iron ball off its shelf builds the bridge', () => {
+    const l = level('Nudge');
+    const s = newGame(l);
+    expect(s.props[0]!.frozen).toBe(true);
+    const done = playSolution(l, 'R40 W20 > R60 W150', 0);
+    expect(done.plates[0]!.pressed).toBe(true);
+    expect(done.opened.has('bridge')).toBe(true);
+  });
+
+  it('Relay: the dominoes open the trapdoor, but the weight only drops once you face its plane', () => {
+    const l = level('Relay');
+    const s = playSolution(l, 'R60 W150', 0);
+    expect(s.opened.has('trap')).toBe(true);
+    const weight = s.props.find((p) => p.def.kind === 'weight')!;
+    expect(weight.frozen).toBe(true);
+    expect(s.grid.h - weight.py).toBeCloseTo(11.45, 1);
+    expect(s.opened.has('bridge')).toBe(false);
+    const done = playSolution(l, 'R60 W150 < W60', 0);
+    expect(done.opened.has('bridge')).toBe(true);
+  });
+
+  it('shows a hint on H, one more each press, and offers one when stuck', () => {
+    const { g, loop } = headless({ cols: 80, rows: 45 }, makeTurnstone({ level: 0 }));
+    loop.step(5);
+    expect(g.buffer.toText()).toContain(LEVELS[0]!.motto);
+    g.input.keyDown('KeyH');
+    loop.step(1);
+    g.input.keyUp('KeyH');
+    loop.step(1);
+    expect(g.buffer.toText()).toContain('hint 1/3');
+    g.input.keyDown('KeyH');
+    loop.step(1);
+    g.input.keyUp('KeyH');
+    loop.step(1);
+    expect(g.buffer.toText()).toContain('hint 2/3');
+  });
+
   it('plays from the title screen without input and draws a frame', () => {
     const { g, loop } = headless({ cols: 80, rows: 45 }, makeTurnstone());
     loop.step(600);

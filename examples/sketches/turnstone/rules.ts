@@ -85,7 +85,10 @@ export interface GroupDef {
 
 export interface LevelDef {
   name: string;
-  hint: string;
+  /** One vague line shown while playing: a nudge, never the answer. */
+  motto: string;
+  /** Progressive hints, revealed one at a time on request; the last nearly gives the answer. */
+  hints: string[];
   size: [number, number, number];
   build: (g: VoxelGrid) => void;
   ramps?: Ramp[];
