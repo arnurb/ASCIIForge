@@ -52,7 +52,7 @@ describe('Typecast souvenir', () => {
     for (const l of lines) expect((typeof l === 'string' ? l : l.text).length).toBeLessThanOrEqual(80);
     const pages = paginate(lines);
     const text = toPlainText(pages);
-    expect(text).toContain('MATCH RECAP'.toLowerCase().replace('match recap', 'match recap'));
+    expect(text).toContain("captain's log");
     expect(text).toContain('K7Q-X2M');
     const bytes = toEscP(pages);
     expect([...bytes.slice(0, 2)]).toEqual([0x1b, 0x40]);

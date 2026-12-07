@@ -1,13 +1,15 @@
 import { Random } from '../../../src';
 
 /**
- * Typecast rules: a two-player card duel with a typography theme. Pure and
+ * Typecast rules: a two-player starship card duel. Two captains face off
+ * across three sectors (port, fore, starboard) with crew, ships and ship's
+ * systems. Pure and
  * deterministic: the same seed and the same actions give the same match on
  * both players' machines, so only actions travel over the network.
  *
- * - Each player has 20 HP, a 20-card deck (the same list, shuffled from the
- *   seed), three lanes, and ink to spend: 1 on their first turn, one more
- *   each turn, up to 7.
+ * - Each player has 20 hull (HP), a 20-card deck (the same list, shuffled
+ *   from the seed), three lanes, and power (ink) to spend: 1 on their first
+ *   turn, one more each turn, up to 7.
  * - On your turn, draw a card, then play cards: units go into one of your
  *   empty lanes; spells take effect at once.
  * - End your turn and your units strike, lane by lane: each hits the unit
@@ -39,21 +41,24 @@ export interface CardDef {
 }
 
 export const CARDS: Record<CardId, CardDef> = {
-  imp: { id: 'imp', name: 'Quill Imp', cost: 1, kind: 'unit', atk: 1, hp: 2, text: '', art: ['  ,/   ', ' (oo)  ', ' /||\\ '] },
-  rat: { id: 'rat', name: 'Gutter Rat', cost: 1, kind: 'unit', atk: 2, hp: 1, keywords: ['swift'], text: 'Swift', art: ['        ', " ()_()~ ", "  '-'  "] },
-  knight: { id: 'knight', name: 'Serif Knight', cost: 2, kind: 'unit', atk: 2, hp: 3, text: '', art: ['  _T_   ', ' [o_o]+ ', ' _/ \\_ '] },
-  wall: { id: 'wall', name: 'Margin Wall', cost: 2, kind: 'unit', atk: 0, hp: 6, keywords: ['wall'], text: 'Wall', art: [' |=|=|= ', ' |=|=|= ', ' |=|=|= '] },
-  thief: { id: 'thief', name: 'Kern Thief', cost: 2, kind: 'unit', atk: 1, hp: 2, text: 'Drain 2', art: ['  .-.   ', ' (-.-)> ', '  /^\\  '] },
-  archer: { id: 'archer', name: 'Italic Archer', cost: 3, kind: 'unit', atk: 2, hp: 2, keywords: ['volley'], text: 'Volley', art: ['  o  ) ', ' /|--}->', ' / \\ ) '] },
-  twins: { id: 'twins', name: 'Ligature Twins', cost: 3, kind: 'unit', atk: 2, hp: 2, text: 'Add 1/1 twins', art: ['        ', ' (o)(o) ', ' /||||\\ '] },
-  twin: { id: 'twin', name: 'Twin', cost: 0, kind: 'unit', atk: 1, hp: 1, text: '', art: ['        ', '  (o)   ', '  /|\\  '] },
-  brute: { id: 'brute', name: 'Bold Brute', cost: 5, kind: 'unit', atk: 5, hp: 6, text: '', art: [' _[##]_ ', '[##][##]', ' /#  #\\ '] },
-  dropcap: { id: 'dropcap', name: 'Drop Cap', cost: 6, kind: 'unit', atk: 5, hp: 5, keywords: ['swift'], text: 'Swift', art: ['  /\\_/\\', ' <[ A ]>', '  \\/ \\/'] },
-  smudge: { id: 'smudge', name: 'Smudge', cost: 2, kind: 'spell', text: '3 dmg to a unit', art: ['  .:%@  ', ' :%@@@: ', '  .:%:  '], target: 'unit' },
-  redraft: { id: 'redraft', name: 'Redraft', cost: 1, kind: 'spell', text: 'Draw 2', art: ['  ____  ', ' |~~~~| ', ' |____|>'] },
-  blot: { id: 'blot', name: 'Ink Blot', cost: 4, kind: 'spell', text: '2 dmg to all foes', art: [' .@@%.  ', '@@@@@@%.', " '%@@%' "] },
-  bookmark: { id: 'bookmark', name: 'Bookmark', cost: 2, kind: 'spell', text: 'Heal 5', art: ['  |\\  ', '  | |   ', '  |/   '] },
+  imp: { id: 'imp', name: 'Cadet Pilot', cost: 1, kind: 'unit', atk: 1, hp: 2, text: '', art: ['  [o]   ', ' /|=|\\  ', '  / \\   '] },
+  rat: { id: 'rat', name: 'Scout Skiff', cost: 1, kind: 'unit', atk: 2, hp: 1, keywords: ['swift'], text: 'Warp', art: ['   __   ', ' =<__>- ', '        '] },
+  knight: { id: 'knight', name: 'Deck Marshal', cost: 2, kind: 'unit', atk: 2, hp: 3, text: '', art: ['  [=]   ', ' -|#|-o ', '  / \\   '] },
+  wall: { id: 'wall', name: 'Barrier Node', cost: 2, kind: 'unit', atk: 0, hp: 6, keywords: ['wall'], text: 'Shield', art: [' ((o))  ', '(( O )) ', ' ((o))  '] },
+  thief: { id: 'thief', name: 'Flux Engineer', cost: 2, kind: 'unit', atk: 1, hp: 2, text: 'Siphon 2', art: [' [^_^]  ', ' /|%|\\~ ', '  / \\   '] },
+  archer: { id: 'archer', name: 'Lancer Battery', cost: 3, kind: 'unit', atk: 2, hp: 2, keywords: ['volley'], text: 'Torpedo', art: [' _____  ', '|=o=o|>>', '|_____| '] },
+  twins: { id: 'twins', name: 'Landing Party', cost: 3, kind: 'unit', atk: 2, hp: 2, text: 'Adds 1/1 crew', art: [' o   o  ', '/|\\ /|\\ ', '/ \\ / \\ '] },
+  twin: { id: 'twin', name: 'Crewhand', cost: 0, kind: 'unit', atk: 1, hp: 1, text: '', art: ['   o    ', '  /|\\   ', '  / \\   '] },
+  brute: { id: 'brute', name: 'Ironclad', cost: 5, kind: 'unit', atk: 5, hp: 6, text: '', art: ['  _/^\\_ ', '<=[###]>', '  \\_v_/ '] },
+  dropcap: { id: 'dropcap', name: 'Comet Raider', cost: 6, kind: 'unit', atk: 5, hp: 5, keywords: ['swift'], text: 'Warp', art: ['   /\\   ', '=<{##}>=', '   \\/   '] },
+  smudge: { id: 'smudge', name: 'Ion Lance', cost: 2, kind: 'spell', text: '3 dmg to a unit', art: ['   .    ', '-=====>*', '   .    '], target: 'unit' },
+  redraft: { id: 'redraft', name: 'Deep Scan', cost: 1, kind: 'spell', text: 'Draw 2', art: ['  .-.   ', ' ((O))~ ', "  '-'   "] },
+  blot: { id: 'blot', name: 'Nova Burst', cost: 4, kind: 'spell', text: '2 dmg to all foes', art: [' \\ | /  ', ' -(*)-  ', ' / | \\  '] },
+  bookmark: { id: 'bookmark', name: 'Hull Patch', cost: 2, kind: 'spell', text: 'Repair 5', art: ['  _[]_  ', ' |+  +| ', ' |_||_| '] },
 };
+
+/** What each keyword is called on cards and in help: a starship's terms. */
+export const KEYWORD_NAMES: Record<Keyword, string> = { swift: 'warp', wall: 'shield', volley: 'torpedo' };
 
 /** Every player's 20 cards, before the shuffle. */
 export const DECK_LIST: CardId[] = [
@@ -65,7 +70,7 @@ export const START_HP = 20;
 export const MAX_INK = 7;
 export const MAX_HAND = 7;
 export const LANES = 3;
-export const LANE_NAMES = ['left', 'middle', 'right'] as const;
+export const LANE_NAMES = ['port', 'fore', 'starboard'] as const;
 
 export interface Unit {
   uid: number;
@@ -243,10 +248,10 @@ export function whyNot(d: Duel, a: DuelAction): string | undefined {
   const id = s.hand[a.hand];
   if (!id) return 'no such card';
   const c = CARDS[id];
-  if (c.cost > s.ink) return `needs ${c.cost} ink`;
+  if (c.cost > s.ink) return `needs ${c.cost} power`;
   if (c.kind === 'unit') {
-    if (a.lane === undefined || a.lane < 0 || a.lane >= LANES) return 'pick a lane';
-    if (s.lanes[a.lane]) return 'that lane is taken';
+    if (a.lane === undefined || a.lane < 0 || a.lane >= LANES) return 'pick a sector';
+    if (s.lanes[a.lane]) return 'that sector is taken';
   }
   if (c.target === 'unit') {
     const t = a.target;

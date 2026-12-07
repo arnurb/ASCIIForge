@@ -14,6 +14,7 @@ import {
   parseJoinCode,
   PauseMenu,
   pointerIn,
+  Random,
   rgb,
   SharedLog,
   type Sketch,
@@ -23,15 +24,15 @@ import {
 } from '../../../src';
 import { botAction } from './bot';
 import { cleanName, forgetMatch, inviteLink, joinFromUrl, loadMatch, loadName, pickHub, type SavedMatch, saveMatch, saveName } from './online';
-import { buildRecap, type RecapInfo, shareText } from './recap';
-import { applyAction, CARDS, type CardId, type Duel, type DuelAction, type DuelEvent, LANES, MAX_HAND, newDuel, type Player, replay, START_HP, type Unit, whyNot } from './rules';
+import { buildRecap, type RecapInfo, SHIP, shareText } from './recap';
+import { applyAction, CARDS, KEYWORD_NAMES, type CardId, type Duel, type DuelAction, type DuelEvent, LANES, MAX_HAND, newDuel, type Player, replay, START_HP, type Unit, whyNot } from './rules';
 
 export * from './bot';
 export * from './recap';
 export * from './rules';
 
 /**
- * Typecast, a two-player card duel with a typography theme, played online
+ * Typecast, a two-player starship card duel, played online
  * (host gets a join code, a friend joins with it) or against a practice bot.
  * At the end, the match prints as a souvenir: a recap in dots on fanfold
  * paper, for a regular printer, an image to share, or a real dot-matrix
@@ -110,7 +111,7 @@ function setup(g: Sketch, opts: TypecastOptions): void {
 
   let screen: Screen = 'title';
   let mode: Mode = 'attract';
-  let duel = newDuel(7, ['Serif', 'Sans']);
+  let duel = newDuel(7, ['Vega', 'Rigel']);
   let me: Player = 0;
   let selected = -1;
   let seen = 0;
@@ -132,6 +133,16 @@ function setup(g: Sketch, opts: TypecastOptions): void {
   const codeField = new TextField({ x: 30, y: 24, w: 20, maxLength: 9, placeholder: 'K7Q-X2M', theme });
   const endButton = new Button({ x: 58, y: 43, label: 'End turn  T', w: 17, theme });
 
+  // A field of stars behind everything: fixed positions, slow twinkle.
+  const starRand = new Random(41);
+  const stars = Array.from({ length: 90 }, () => ({ x: starRand.int(0, g.cols - 1), y: starRand.int(0, g.rows - 1), ch: starRand.pick(['.', '.', '.', '*', '+']), phase: starRand.next() * 6.28 }));
+  function drawStars(): void {
+    for (const st of stars) {
+      const k = 0.5 + 0.5 * Math.sin(g.time * 0.9 + st.phase);
+      g.char(st.x, st.y, st.ch, rgb(60 + 70 * k, 66 + 70 * k, 92 + 80 * k));
+    }
+  }
+
   const say = (text: string, bad = false): void => {
     message = { text, t: g.time, bad };
   };
@@ -143,18 +154,18 @@ function setup(g: Sketch, opts: TypecastOptions): void {
     const items: MenuItem<string>[] = [];
     if (saved) items.push({ label: `Resume match ${formatJoinCode(saved.code)}`, action: 'resume' });
     items.push(
-      { label: 'Host an online duel', action: 'host', hint: 'H', hotkey: 'KeyH' },
-      { label: 'Join with a code', action: 'join', hint: 'J', hotkey: 'KeyJ' },
-      { label: 'Practice vs bot', action: 'practice', hint: 'P', hotkey: 'KeyP' },
+      { label: 'Host a duel online', action: 'host', hint: 'H', hotkey: 'KeyH' },
+      { label: 'Answer a hail code', action: 'join', hint: 'J', hotkey: 'KeyJ' },
+      { label: 'Practice vs drone', action: 'practice', hint: 'P', hotkey: 'KeyP' },
       { label: 'How to play', action: 'help', hint: '?', hotkey: 'Slash' },
-      { label: 'Change name', action: 'name', hint: 'N', hotkey: 'KeyN' },
+      { label: 'Captain name', action: 'name', hint: 'N', hotkey: 'KeyN' },
     );
     return new Menu({ x: 0, y: 0, w: 34, items, theme, title: 'Typecast' }).centerOn(40, 27);
   }
   let overMenu = makeOverMenu();
   function makeOverMenu(): Menu<string> {
     const items: MenuItem<string>[] = [
-      { label: 'Print souvenir', action: 'souvenir', hint: 'P', hotkey: 'KeyP' },
+      { label: "Print captain's log", action: 'souvenir', hint: 'P', hotkey: 'KeyP' },
       { label: 'Copy result to share', action: 'copy', hint: 'C', hotkey: 'KeyC' },
       ...(mode === 'practice' ? [{ label: 'Play again', action: 'again', hint: 'R', hotkey: 'KeyR' }] : []),
       { label: 'Main menu', action: 'title', hint: 'M', hotkey: 'KeyM' },
@@ -173,7 +184,7 @@ function setup(g: Sketch, opts: TypecastOptions): void {
 
   function startAttract(): void {
     mode = 'attract';
-    duel = newDuel(7 + Math.floor(g.time), ['Serif', 'Sans']);
+    duel = newDuel(7 + Math.floor(g.time), ['Vega', 'Rigel']);
     resetFx();
   }
 
@@ -181,11 +192,11 @@ function setup(g: Sketch, opts: TypecastOptions): void {
     leaveNet();
     mode = 'practice';
     me = 0;
-    duel = newDuel(seed, [name || 'You', 'Bot']);
+    duel = newDuel(seed, [name || 'You', 'Drone']);
     resetFx();
     screen = 'duel';
     overMenu = makeOverMenu();
-    say(duel.active === me ? 'You go first. Pick a card (1-7), then a lane (A S D).' : 'The bot goes first.');
+    say(duel.active === me ? 'You have the first move. Pick a card (1-7), then a sector (A S D).' : 'The enemy ship moves first.');
   }
 
   function leaveNet(): void {
@@ -242,12 +253,12 @@ function setup(g: Sketch, opts: TypecastOptions): void {
         if (typeof seed === 'number') saved.seed = seed;
       }
       if (!ready && saved.seed !== undefined) begin(peer.name);
-      say(fresh ? `${peer.name} is here.` : `${peer.name} is back.`);
+      say(fresh ? `Captain ${peer.name} answered the hail.` : `Contact with ${peer.name} restored.`);
       g.jingle([523, 784], { step: 0.08, duration: 0.07 });
     };
     session.onStatus = (s) => {
-      if (s === 'peer-away') say('Your opponent dropped out. Their seat is kept: play resumes when they return.', true);
-      if (s === 'full') say('That match already has two players.', true);
+      if (s === 'peer-away') say('Lost contact with the other ship. Their seat is kept: play resumes when they return.', true);
+      if (s === 'full') say('That duel already has two captains.', true);
     };
     const log = new SharedLog<DuelAction>(session, {
       entries: saved.entries,
@@ -307,12 +318,12 @@ function setup(g: Sketch, opts: TypecastOptions): void {
       }
       case 'face': {
         const f = faceAt(e.p);
-        fx(() => pop(f.x + 16, f.y, `-${e.amount} HP`, C.hurt));
+        fx(() => pop(f.x + 16, f.y, `-${e.amount} hull`, C.hurt));
         break;
       }
       case 'heal': {
         const f = faceAt(e.p);
-        if (e.amount > 0) fx(() => pop(f.x + 16, f.y, `+${e.amount} HP`, C.hp));
+        if (e.amount > 0) fx(() => pop(f.x + 16, f.y, `+${e.amount} hull`, C.hp));
         break;
       }
       case 'die': {
@@ -421,7 +432,7 @@ function setup(g: Sketch, opts: TypecastOptions): void {
     if (r === 'cancel') screen = 'title';
     if (r === 'submit') {
       const n = cleanName(nameField.value);
-      if (!n) return say('Type a name first.', true);
+      if (!n) return say('Type a captain name first.', true);
       name = n;
       saveName(n);
       screen = 'title';
@@ -602,7 +613,7 @@ function setup(g: Sketch, opts: TypecastOptions): void {
     drawFrame(g.buffer, x, y, UNIT_W, UNIT_H, { style: 'ascii', fg: hl ?? (mine ? C.you : C.foe), fill: C.bg });
     g.text(x + 1, y + 1, c.name.slice(0, UNIT_W - 2), C.ink);
     c.art.forEach((row, i) => g.text(x + 4, y + 3 + i, row, C.paper));
-    const tag = u.fresh && !c.keywords?.includes('swift') && !c.keywords?.includes('wall') ? 'zz' : (c.keywords ?? []).join(' ');
+    const tag = u.fresh && !c.keywords?.includes('swift') && !c.keywords?.includes('wall') ? 'docking' : (c.keywords ?? []).map((k) => KEYWORD_NAMES[k]).join(' ');
     if (tag) g.text(x + 2, y + 6, tag, C.dim);
     g.text(x + 2, y + 7, `ATK ${u.atk}`, C.atk);
     g.text(x + 9, y + 7, `HP ${Math.max(0, u.hp)}`, u.hp < u.maxHp ? C.hurt : C.hp);
@@ -627,8 +638,8 @@ function setup(g: Sketch, opts: TypecastOptions): void {
     const who = p === me && mode !== 'attract' && s.name !== 'You' ? `${s.name} (you)` : s.name;
     g.text(2, y, `${active ? '>' : ' '} ${who}`, active ? C.gold : p === me ? C.you : C.foe);
     const filled = Math.round((Math.max(0, s.hp) / START_HP) * 20);
-    g.text(22, y, `HP [${'#'.repeat(filled)}${'.'.repeat(20 - filled)}] ${String(s.hp).padStart(2)}`, s.hp <= 6 ? C.hurt : C.hp);
-    g.text(54, y, `ink ${'*'.repeat(s.ink)}${'.'.repeat(s.maxInk - s.ink)}`, C.cost);
+    g.text(20, y, `HULL [${'#'.repeat(filled)}${'.'.repeat(20 - filled)}] ${String(s.hp).padStart(2)}`, s.hp <= 6 ? C.hurt : C.hp);
+    g.text(54, y, `pwr ${'*'.repeat(s.ink)}${'.'.repeat(s.maxInk - s.ink)}`, C.cost);
     g.text(67, y, `deck ${String(s.deck.length).padStart(2)}`, C.dim);
     if (!showHand) g.text(4, y + 1, s.hand.map(() => '[#]').join(''), C.dim);
   }
@@ -649,7 +660,7 @@ function setup(g: Sketch, opts: TypecastOptions): void {
       if (fu) drawUnit(laneX(l), FOE_LANE_Y, fu, aimFoe, false);
       else drawEmpty(laneX(l), FOE_LANE_Y, '', undefined);
       if (mu) drawUnit(laneX(l), MY_LANE_Y, mu, aimMine, true);
-      else drawEmpty(laneX(l), MY_LANE_Y, aimMine ? `play: ${'ASD'[l]}` : '', aimMine);
+      else drawEmpty(laneX(l), MY_LANE_Y, aimMine ? `deploy: ${'ASD'[l]}` : '', aimMine);
       if (myTurn && sel?.target && fu) g.text(laneX(l) + UNIT_W - 3, FOE_LANE_Y, `[${'QWE'[l]}]`, C.sel);
       if (myTurn && sel?.target && mu) g.text(laneX(l) + UNIT_W - 3, MY_LANE_Y, `[${'ASD'[l]}]`, C.sel);
     }
@@ -679,18 +690,18 @@ function setup(g: Sketch, opts: TypecastOptions): void {
       const c = CARDS[show];
       hint = `${c.name}: ${c.kind === 'unit' ? `${c.atk} ATK ${c.hp} HP. ` : ''}${KEYWORD_HELP[show] ?? c.text}`;
     } else if (myTurn) {
-      hint = 'Pick a card (click or 1-7), then a lane (click or A S D). T ends the turn.';
+      hint = 'Pick a card (click or 1-7), then a sector (click or A S D). T ends the turn.';
     }
     g.text(2, 41, hint.slice(0, 76), C.dim);
     if (sel && myTurn) {
-      const how = sel.kind === 'unit' ? 'put it in one of your empty lanes' : sel.target ? 'pick a unit to hit' : 'click the card again or press Enter to cast';
+      const how = sel.kind === 'unit' ? 'deploy it to one of your empty sectors' : sel.target ? 'pick a target' : 'click the card again or press Enter to cast';
       g.text(2, 42, `> ${how}   (Esc / right-click: put back)`, C.sel);
     }
     endButton.enabled = myTurn;
     endButton.draw(g.buffer);
     if (mode === 'online' && net) {
       const s = net.session;
-      const status = s.status === 'connected' ? (pendingSince >= 0 ? 'sending...' : 'connected') : s.status === 'peer-away' ? 'opponent away' : s.status;
+      const status = s.status === 'connected' ? (pendingSince >= 0 ? 'sending...' : 'connected') : s.status === 'peer-away' ? 'contact lost' : s.status;
       g.text(2, 44, `online ${formatJoinCode(net.saved.code)}  ${status}  via ${s.transport === 'p2p' ? 'direct link' : net.hubKind}`, s.status === 'connected' ? C.dim : C.hurt);
     } else {
       g.text(2, 44, 'Esc: menu   T: end turn', C.faint);
@@ -699,7 +710,7 @@ function setup(g: Sketch, opts: TypecastOptions): void {
 
   function drawHeader(): void {
     g.text(1, 0, 'TYPECAST', C.gold);
-    g.text(10, 0, '- a typographic card duel', C.dim);
+    g.text(10, 0, '- a starship card duel', C.dim);
   }
 
   function drawPops(): void {
@@ -718,9 +729,9 @@ function setup(g: Sketch, opts: TypecastOptions): void {
     drawFrame(g.buffer, x, 11, w, 22, { style: 'ascii', fg: won ? C.gold : C.foe, fill: rgb(12, 13, 18) });
     g.banner(40 - Math.floor((word.length * 4 - 1)), 13, word, won ? C.gold : C.foe, { scaleX: 2 });
     const turns = duel.hpHistory.length - 1;
-    drawCentered(g.buffer, 40, 19, `${duel.sides[0].name} ${duel.sides[0].hp} HP  -  ${duel.sides[1].name} ${duel.sides[1].hp} HP  -  ${turns} turns`, C.ink);
+    drawCentered(g.buffer, 40, 19, `${duel.sides[0].name} hull ${duel.sides[0].hp}  -  ${duel.sides[1].name} hull ${duel.sides[1].hp}  -  ${turns} turns`, C.ink);
     overMenu.draw(g.buffer);
-    drawCentered(g.buffer, 40, 31, copied > 0 ? 'copied!' : 'the souvenir prints your match as a dot-matrix recap', copied > 0 ? C.green : C.dim);
+    drawCentered(g.buffer, 40, 31, copied > 0 ? 'copied!' : 'print the captain\'s log of this battle on dot-matrix paper', copied > 0 ? C.green : C.dim);
   }
 
   function drawTitle(): void {
@@ -729,10 +740,12 @@ function setup(g: Sketch, opts: TypecastOptions): void {
     dimBuffer(g.buffer, 0.22);
     g.rect(4, 2, 72, 11, ' ', C.ink, C.bg);
     g.banner(40 - 31, 3, 'TYPECAST', C.gold, { scaleX: 2 });
-    drawCentered(g.buffer, 40, 10, 'a typographic card duel for two', C.ink);
-    drawCentered(g.buffer, 40, 11, 'host a match, send the code, and print the souvenir', C.dim);
+    drawCentered(g.buffer, 40, 10, 'a starship card duel for two captains', C.ink);
+    drawCentered(g.buffer, 40, 11, 'host a duel, send the hail code, print the captain\'s log', C.dim);
     titleMenu.draw(g.buffer);
-    drawCentered(g.buffer, 40, 40, name ? `playing as ${name}` : 'tip: set your name, it gets printed on the souvenir', C.dim);
+    const drift = Math.round(Math.sin(g.time * 0.4) * 3);
+    SHIP.forEach((l, i) => g.text(12 + drift, 35 + i, l, i === 1 ? C.cost : C.dim));
+    drawCentered(g.buffer, 40, 40, name ? `Captain ${name}` : 'tip: set your captain name, it is signed on the log', C.dim);
   }
 
   function drawPanel(title: string, lines: string[]): void {
@@ -742,18 +755,23 @@ function setup(g: Sketch, opts: TypecastOptions): void {
 
   g.draw = () => {
     g.clear(' ', C.ink, C.bg);
+    drawStars();
+    drawScreen();
+  };
+
+  function drawScreen(): void {
     if (screen === 'title') {
       drawTitle();
       return;
     }
     if (screen === 'name') {
-      drawPanel(' Your name ', ['Printed on the souvenir and shown to', 'your opponent. Up to 10 letters.', '', '', '', '', '', '', '', '', '', 'Enter: OK   Esc: back']);
+      drawPanel(' Captain ', ["Signed on the captain's log and shown", 'to the other captain. Up to 10 letters.', '', '', '', '', '', '', '', '', '', 'Enter: OK   Esc: back']);
       nameField.draw(g.buffer);
       drawMessage(31);
       return;
     }
     if (screen === 'join') {
-      drawPanel(' Join a duel ', ['Type the code your friend sees on', 'their screen, then press Enter.', '', '', '', '', '', '', '', '', '', 'Enter: join   Esc: back']);
+      drawPanel(' Answer a hail ', ['Type the hail code the other captain', 'sees on their screen, then press Enter.', '', '', '', '', '', '', '', '', '', 'Enter: join   Esc: back']);
       codeField.draw(g.buffer);
       drawMessage(31);
       return;
@@ -765,7 +783,7 @@ function setup(g: Sketch, opts: TypecastOptions): void {
     drawPops();
     drawOver();
     pause.draw(g.buffer);
-  };
+  }
 
   function drawMessage(y: number): void {
     if (message.text && g.time - message.t < 5) drawCentered(g.buffer, 40, y, message.text, message.bad ? C.hurt : C.ink);
@@ -776,7 +794,7 @@ function setup(g: Sketch, opts: TypecastOptions): void {
     const code = net?.saved.code ?? '';
     const role = net?.saved.role;
     drawFrame(g.buffer, 6, 6, 68, 30, { style: 'ascii', fg: theme.border, fill: theme.bg, title: role === 'host' ? ' Hosting ' : ' Joining ' });
-    drawCentered(g.buffer, 40, 9, role === 'host' ? 'Send this code to your opponent:' : 'Knocking on duel', C.ink);
+    drawCentered(g.buffer, 40, 9, role === 'host' ? 'Send this hail code to the other captain:' : 'Hailing duel', C.ink);
     // The code in big letters, in two halves like K7Q-X2M.
     g.banner(15, 12, code.slice(0, 3), C.gold, { scaleX: 2 });
     g.text(39, 14, '--', C.gold);
@@ -803,54 +821,54 @@ function setup(g: Sketch, opts: TypecastOptions): void {
 }
 
 const KEYWORD_HELP: Partial<Record<CardId, string>> = {
-  rat: 'Swift: strikes the turn it is played.',
-  dropcap: 'Swift: strikes the turn it is played.',
-  wall: 'Wall: never strikes, but blocks its lane.',
-  archer: 'Volley: always strikes the player, over the unit in front.',
-  thief: 'When played: the opponent loses 2 HP and you gain 2.',
-  twins: 'When played: a 1/1 Twin joins each empty lane beside it.',
-  smudge: 'Deals 3 damage to any unit, yours or theirs.',
+  rat: 'Warp: strikes the turn it arrives.',
+  dropcap: 'Warp: strikes the turn it arrives.',
+  wall: 'Shield: never fires, but holds its sector.',
+  archer: 'Torpedo: always strikes the enemy hull, over whatever is in front.',
+  thief: 'On arrival: siphons 2 hull from the enemy ship into yours.',
+  twins: 'On arrival: a 1/1 Crewhand beams into each empty sector beside it.',
+  smudge: 'Fires for 3 damage at any crew or ship, yours or theirs.',
   redraft: 'Draw two cards.',
-  blot: "Deals 2 damage to every unit on your opponent's side.",
-  bookmark: 'Restore 5 HP (up to 20).',
+  blot: 'Deals 2 damage to everything in the enemy sectors.',
+  bookmark: 'Repair 5 hull (up to 20).',
 };
 
 const HELP = [
-  'Bring your opponent from 20 HP to 0.',
+  "Two captains, one contested sector of space. Bring the",
+  "enemy ship's hull from 20 to 0.",
   '',
-  'Each turn you draw a card and refill your ink. Ink grows by',
-  'one every turn, up to 7. Spend it on cards:',
-  '  units go into one of your three empty lanes,',
-  '  spells work at once.',
+  'Each turn you draw a card and your reactor refills. Power',
+  'grows by one every turn, up to 7. Spend it on cards:',
+  '  crew and ships deploy to one of your three sectors',
+  '  (port, fore, starboard); ship systems fire at once.',
   '',
-  'End your turn (T) and your units strike, left to right:',
-  '  a unit hits the unit facing it, which strikes back,',
-  '  or the opponent if the lane in front is empty.',
-  '  New units sleep (zz) for a turn unless they are Swift.',
+  'End your turn (T) and everything you deployed strikes,',
+  'port to starboard: it hits whatever faces it, which hits',
+  '  back, or the enemy hull if that sector is clear.',
+  '  New arrivals spend a turn docking unless they Warp.',
   '',
   'Keywords',
-  '  Swift   strikes the turn it is played',
-  '  Wall    never strikes, blocks a lane',
-  '  Volley  always strikes the player directly',
+  '  Warp     strikes the turn it arrives',
+  '  Shield   never fires, holds its sector',
+  '  Torpedo  always strikes the enemy hull',
   '',
   'Controls',
   '  1-7 or click       pick a card',
-  '  A S D or click     your lanes, left to right',
-  '  Q W E or click     aim a spell at a foe',
-  '  Enter              cast a spell with no target',
+  '  A S D or click     your sectors: port, fore, starboard',
+  '  Q W E or click     aim at enemy sectors',
+  '  Enter              fire a system with no target',
   '  T                  end turn       Esc  menu',
   '',
   'Online',
-  '  Host a duel to get a 6-letter code. Your friend picks',
-  '  Join and types it, or opens your invite link. If either',
-  '  of you drops out, the match waits and picks up again.',
+  '  Host a duel to get a 6-letter hail code. The other',
+  '  captain answers it, or opens your invite link. If',
+  '  contact drops, the duel waits and picks up again.',
   '',
-  'The souvenir',
-  '  When the match ends, print a recap of it: turn by turn,',
-  '  an HP chart and the final board, struck in dots on',
-  '  green-bar fanfold paper. Print it on any printer, save',
-  '  it as an image to share, or as a .prn file for a real',
-  '  dot-matrix printer.',
+  "The captain's log",
+  '  When the battle ends, print its log: turn by turn, a',
+  '  hull chart and the final positions, struck in dots on',
+  '  green-bar fanfold paper. Print it, save it as an image',
+  '  to share, or as a .prn for a real dot-matrix printer.',
   '',
   'Press any key to go back.',
 ];

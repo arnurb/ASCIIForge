@@ -1,46 +1,46 @@
-hash 89bbf291
-                                                                                
-                                                                                
+hash 389f3897
+                  .                                                             
+                      *                                                         
                                                                                 
          ######  ##  ##  ######  ######    ####    ##      ####  ######         
-           ##    ##  ##  ##  ##  ##      ##      ##  ##  ##        ##           
+           ##    ##  ##  ##  ##  ##      ##      ##  ##  ##        ##        .  
            ##      ##    ######  ####    ##      ######    ##      ##           
-           ##      ##    ##      ##      ##      ##  ##      ##    ##           
+           ##      ##    ##      ##      ##      ##  ##      ##    ##       *   
            ##      ##    ##      ######    ####  ##  ##  ####      ##           
                                                                                 
                                                                                 
-                        a typographic card duel for two                         
-              host a match, send the code, and print the souvenir               
+                     a starship card duel for two captains                      
+            host a duel, send the hail code, print the captain's log            
                                                                                 
        +--------------+         - - - - - - - -          - - - - - - - -        
+                        .                                                       
+  - - - - - - - - - - - - - - - - Vega's turn - - - - -+- - - - - - - - - - -*  
                                                                                 
-  - - - - - - - - - - - - - - - - Serif's turn  - - - - - - - - - - - - - - -   
-                                                                                
-                                                                                
+                                                             +             .    
        +--------------+         - - - - - - - -          - - - - - - - -        
-       |Serif Knight  |         :              :         :              :       
-       |              |                                                         
-       |     _T_      |         :              :         :              :       
-       |    [o_o]+    |                                                         
-       |    _/ \_     +- Typecast -----------------------+              :       
-       | zz           | > Host an online duel          H |                      
-       | ATK 2  HP 3  |   Join with a code             J |              :       
-       +--------------|   Practice vs bot              P | - - - - - - -        
-                      |   How to play                  ? |                      
-  > Serif             |   Change name                  N |..       deck 16      
-    [#][#][#]         +----------------------------------+                      
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-                                                                                
-              tip: set your name, it gets printed on the souvenir               
-                                                                                
-                                                                                
-                                                                                
-                                                                                
+ +     |Deck Marshal  |         :              : +       :              :       
+       |              |                                  .                      
+       |     [=]      |         :              :         :              :     + 
+       |    -|#|-o    |               *   .                      .  +         + 
+       |     / \      +- Typecast -----------------------+              :       
+       | docking      | > Host a duel online           H |                      
+       | ATK 2  HP 3  |   Answer a hail code           J |              :       
+     . +--------------|   Practice vs drone            P | - - - - - - -        
+                      |   How to play                  ? |               .      
+  > Vega            HU|   Captain name                 N |..       deck 16      
+.   [#][#][#]+      . +----------------------------------+                  .   
+                                                    *                   .       
+    +                                                        .                  
+               .     +                .                               .         
+                                       *                                        
+                                                                             .  
+                          .            __/^\__            .                     
+                 *   ======<=========[  [###]  ]=========>======        .       
+        +                         .    '--\v/--'     *                          
+                     .                  .                                  .    
+                                               .    *                           
+              tip: set your captain name, it is signed on the log               
+. .                .                                                            
+                                                              +                 
+                     +     .               *   .                                
+            .                                                                   
