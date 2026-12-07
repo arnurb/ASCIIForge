@@ -3,3 +3,4 @@ export * from './draw';
 export * from './pause';
 export * from './screens';
 export * from './widgets';
+export * from './credits';

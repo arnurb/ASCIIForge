@@ -15,6 +15,8 @@ const examples = Object.fromEntries(
 export default defineConfig({
   // GitHub Pages serves the site from /<repo>/; CI sets BASE_PATH.
   base: process.env.BASE_PATH ?? '/',
+  // Community games import the engine as 'asciiforge', like a package.
+  resolve: { alias: { asciiforge: resolve(root, 'src/index.ts') } },
   build: {
     target: 'es2022',
     rollupOptions: {

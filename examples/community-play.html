@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Community game · ASCIIForge</title>
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body class="community-play">
+    <header>
+      <a href="../">ASCIIForge</a> <span><a href="./community.html">/ community</a></span> <span id="title"></span><span id="like-slot" class="like-slot"></span>
+    </header>
+    <main>
+      <div class="frame-box"><iframe id="game" title="Community game"></iframe></div>
+      <section class="game-info" aria-label="About this game">
+        <p id="byline" class="byline"></p>
+        <p id="controls" class="controls"></p>
+        <pre id="credits" class="credits"></pre>
+        <p class="community-note">
+          A community game: reviewed and approved by the ASCIIForge maintainer before it was published. It runs in a
+          sandbox with no access to your data on this site or to the network.
+          <a id="source" rel="noopener">source</a> &middot;
+          <a href="https://github.com/arnurb/ASCIIForge/issues/new?title=Community%20game%20report" rel="noopener">report a problem</a>
+        </p>
+      </section>
+    </main>
+    <script type="module" src="./community/play.ts"></script>
+  </body>
+</html>

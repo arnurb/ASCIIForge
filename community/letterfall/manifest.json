@@ -1,0 +1,16 @@
+{
+  "id": "letterfall",
+  "title": "Letterfall",
+  "blurb": "The starter kit game: letters rain down and you catch the ones that spell the word on top. A wrong letter cracks your basket. Copy this folder to start your own community game.",
+  "author": "ASCIIForge starter kit",
+  "authorUrl": "https://github.com/arnurb/ASCIIForge/tree/main/community/letterfall",
+  "credits": [
+    { "role": "Design", "names": ["Claude"] },
+    { "role": "Code", "names": ["Claude"] },
+    { "role": "Review", "names": ["Arnav Jhala"] }
+  ],
+  "controls": "left/right or A/D move the basket, Esc pauses",
+  "cols": 80,
+  "rows": 45,
+  "license": "MIT"
+}
