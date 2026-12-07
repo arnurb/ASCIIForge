@@ -30,3 +30,4 @@ export * from './render';
 export * from './scene';
 export * from './tools';
 export * from './ui';
+export * from './voxel';

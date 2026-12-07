@@ -32,7 +32,7 @@ The same stack as text:
 
 ```
 +----------------------------------------------------------------------------+
-|  GAMES & TOOLS   Ringward  Afterglyph  Unspell  Wickrun  Runestead  ...     |
+|  GAMES & TOOLS   Turnstone  Ringward  Afterglyph  Unspell  Wickrun  ...     |
 |                  Editor (examples/editor)   Landing page (examples/landing) |
 +============================================================================+
 | 6 APPLICATION    app: Sketch API, sketch(), headless()  |  tools: GlyphGrid, |
@@ -40,9 +40,9 @@ The same stack as text:
 +----------------------------------------------------------------------------+
 | 5 GENRE KITS     kits/platformer                |  kits/raycast              |
 +----------------------------------------------------------------------------+
-| 4 GAMEPLAY       scene  |particles|ui      |nav  |gameplay|light    |physdraw|
-|   FOUNDATIONS    World, |fields,  |widgets |flow |Inven-  |LightMap |view,   |
-|                  pools  |Debris   |pause   |paths|tory    |shadows  |bodies  |
+| 4 GAMEPLAY    scene |particles|ui     |nav  |gameplay|light   |physdraw|voxel|
+|   FOUNDATIONS World,|fields,  |widgets|flow |Inven-  |LightMap|view,   |3D,  |
+|               pools |Debris   |pause  |paths|tory    |shadows |bodies  |views|
 +----------------------------------------------------------------------------+
 | 3 LOW-LEVEL      render             | input       | audio      | physics     |
 |   SUBSYSTEMS     CellBuffer, text,  | actions,    | Beeper,    | joints,     |
@@ -64,7 +64,7 @@ The same stack as text:
 | 1 | Core systems | `core` | Plain building blocks with no dependencies: the game loop, math, color and random numbers. |
 | 2 | Resources | `assets` | Data the engine loads and saves: documents (maps, sprites, saves) and glyph ramps. |
 | 3 | Low-level subsystems | `render`, `input`, `audio`, `physics`, `net`, `print` | One subsystem per kind of hardware or simulation: pixels, keys and mouse, sound, collision and dynamics, the network, and paper. |
-| 4 | Gameplay foundations | `scene`, `particles`, `ui`, `nav`, `gameplay`, `light`, `physdraw` | Genre-neutral machinery most games need: entities, effects, menus, pathfinding, inventories, lighting, and drawing physics. |
+| 4 | Gameplay foundations | `scene`, `particles`, `ui`, `nav`, `gameplay`, `light`, `physdraw`, `voxel` | Genre-neutral machinery most games need: entities, effects, menus, pathfinding, inventories, lighting, drawing physics, and voxel worlds in 3D. |
 | 5 | Genre kits | `kits/platformer`, `kits/raycast` | Complete ways to make one kind of game, assembled from the layers below. |
 | 6 | Application | `app`, `tools` | The API a game is written against, and building blocks for editors. |
 | | Games and tools | `examples/` | Games, demos, the editor and the landing page. They use only the public API in `src/index.ts`. |
@@ -290,6 +290,34 @@ const view = new PhysicsView({ cols: 57, rows: 45 });
 drawBodies(g.buffer, view, world, { style: (b) => ({ color: rgb(225, 165, 95), fill: ':' }) });
 drawJoints(g.buffer, view, world);
 const grab = world.pick(view.worldX(g.pointer.x), view.worldY(g.pointer.y));
+```
+
+### voxel (layer 4)
+
+Block worlds in 3D that a game looks at straight on from one of four sides,
+the way perspective puzzles work. Seen flat, voxels at different depths that
+line up on screen join, so a 2D game in that view (physics included) treats
+them as one shape. The same grid also draws in real 3D, with textured,
+shaded faces, so a game can swing the camera between two views and land
+exactly on the flat picture.
+
+| API | What |
+| --- | --- |
+| `VoxelGrid` | `w x h x d` bytes, 0 empty: `get`, `set`, `fill` (a box, corners inclusive), `clone` |
+| `QuarterView` | One of four sides (`turn` 0 to 3, a quarter turn apart): `toView(x, z)` gives `{ u, depth }` across and into the screen, `toWorld` goes back, `width`, `depthSize`, `axis`, `turned(by)` |
+| `project` | Collapse a grid along a view's depth: per screen cell, the nearest voxel's kind and depth layer |
+| `mergeCells`, `colliders` | Cover a projection with few rectangles, and make them static `RigidWorld` boxes (one voxel is one unit, y down) |
+| `Camera3D` | Orthographic camera orbiting a pivot: `yaw`, `pitch`, `scale` (columns per unit; rows are half). With pitch 0 and a quarter-turn yaw, voxel fronts land on exact `scale x scale/2` cell blocks |
+| `drawVoxels`, `fillQuad`, `drawBox` | Depth-tested 3D raster into the CellBuffer: every visible face, with art rows mapped across it (so glyph textures stretch and turn with the face), a light per face (`shoulderLight` by default) and optional fog by depth. `drawBox` draws tilted boxes (planks, crates) |
+
+```ts
+const grid = new VoxelGrid(12, 8, 12);
+grid.fill(0, 0, 0, 3, 2, 4, 1);
+const view = new QuarterView(grid.w, grid.d, 1); // seen from the right
+for (const box of colliders(mergeCells(project(grid, view)), grid.h)) world.add(box);
+const cam = new Camera3D();
+cam.yaw = view.yaw; // swing this between two views to animate a turn
+drawVoxels(g.buffer, grid, cam, { style: () => ({ art: ['#==#', '#==#'], fg: stone }) });
 ```
 
 ### kits (layer 5)
