@@ -1,4 +1,4 @@
-import { defaultTheme, LightMap, Menu, PauseMenu, rgb, type Sketch, type SketchSetup, type Song } from '../../../src';
+import { defaultTheme, LightMap, Menu, HintLadder, LevelProgress, PauseMenu, rgb, type Sketch, type SketchSetup, type Song, wrapText } from '../../../src';
 import { C, cameraFor, drawCompass, drawWorld, viewLabel, WORLD_BOTTOM } from './draw';
 import { LEVELS } from './levels';
 import { type LevelDef, newGame, solutionInputs, stepGame, type TEvent, type TInput, type TState } from './rules';
@@ -35,21 +35,6 @@ export const SONG: Song = {
 };
 
 const SOLVED_KEY = 'asciiforge.turnstone.solved';
-function loadSolved(): Set<number> {
-  try {
-    if (typeof localStorage === 'undefined') return new Set();
-    return new Set(JSON.parse(localStorage.getItem(SOLVED_KEY) ?? '[]') as number[]);
-  } catch {
-    return new Set();
-  }
-}
-function saveSolved(s: Set<number>): void {
-  try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(SOLVED_KEY, JSON.stringify([...s]));
-  } catch {
-    /* private mode: progress just isn't kept */
-  }
-}
 
 type Mode = 'attract' | 'levels' | 'play' | 'won';
 
@@ -59,14 +44,15 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
   g.input.bind('turnR', ['KeyE', 'ArrowUp', 'KeyW']);
   g.input.bind('start', ['Enter', 'Space']);
   g.input.bind('restart', ['KeyR']);
+  g.input.bind('hint', ['KeyH']);
   g.input.bind('mute', ['KeyM']);
   g.input.bind('pause', ['Escape', 'KeyP']);
 
   const W = g.cols;
   const H = g.rows;
   const theme = { ...defaultTheme, accent: C.title, hoverBg: rgb(60, 44, 20), border: rgb(150, 120, 70) };
-  const pause = new PauseMenu({ cols: W, rows: H, theme, extra: [{ label: 'Levels', action: 'levels' }] });
-  const solved = loadSolved();
+  const pause = new PauseMenu({ credits: g.credits, cols: W, rows: H, theme, extra: [{ label: 'Hint', action: 'hint', hint: 'H' }, { label: 'Levels', action: 'levels' }] });
+  const solved = new LevelProgress(SOLVED_KEY);
   const lights = new LightMap(W, H);
 
   let mode: Mode = options.level !== undefined ? 'play' : 'attract';
@@ -75,6 +61,8 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
   let modeTime = 0;
   let flash = 0;
   let fallTime = 0;
+  /** Hints revealed on the current level, time spent on it and falls: kept across restarts, reset on a new level. */
+  const hints = new HintLadder(levels[level]!.hints);
   let demo: Generator<TInput> | undefined;
   let demoLevel = 0;
   let demoWait = 0;
@@ -89,6 +77,7 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
   }).centerOn(W / 2, H / 2 + 6);
 
   const load = (i: number) => {
+    if (i !== level || mode === 'attract') hints.reset(levels[i]!.hints);
     level = i;
     s = newGame(levels[i]!);
     modeTime = 0;
@@ -111,10 +100,11 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
     g.music.setLevel('chime', 0, 0.5);
   };
 
-  const firstUnsolved = () => {
-    const i = levels.findIndex((_, k) => !solved.has(k));
-    return i < 0 ? 0 : i;
+  const showHint = () => {
+    if (hints.reveal()) g.jingle([784, 988], { step: 0.07, wave: 'triangle', volume: 0.2 });
   };
+
+  const firstUnsolved = () => solved.firstUnsolved(levels.length);
 
   const sounds = (ev: TEvent[]) => {
     if (mode === 'attract') return;
@@ -139,6 +129,7 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
     if (pause.open) {
       const a = pause.update(g);
       if (a === 'restart') load(level);
+      else if (a === 'hint') showHint();
       else if (a === 'title') startDemo();
       else if (a === 'levels') {
         mode = 'levels';
@@ -190,6 +181,8 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
       load(level);
       return;
     }
+    if (g.pressed('hint')) showHint();
+    hints.tick(dt);
     const input: TInput = {
       roll: g.input.axis('left', 'right'),
       turn: g.pressed('turnR') ? 1 : g.pressed('turnL') ? -1 : 0,
@@ -200,11 +193,11 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
     if (ev.includes('win')) {
       mode = 'won';
       modeTime = 0;
-      solved.add(level);
-      saveSolved(solved);
+      solved.mark(level);
       g.music.setLevel('chime', 1, 0.4);
     }
     // Fell into the dusk: start the level again after a beat.
+    if (ev.includes('fell')) hints.fail();
     if (s.fell) {
       fallTime += dt;
       if (fallTime > 1.2) load(level);
@@ -239,7 +232,7 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
         hud(H - 2);
         hud(H - 1);
         if (Math.floor(g.time * 2) % 2 === 0) center(H - 2, 'press Enter to play', C.title);
-        center(H - 1, '[Q/E] turn the world   [A/D] roll   [R] restart   [Esc] pause', C.dim);
+        center(H - 1, '[Q/E] turn the world   [A/D] roll   [H] hint   [Esc] pause', C.dim);
       }
     } else {
       hud(0);
@@ -252,24 +245,23 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
       } else if (s.fell) {
         center(H - 3, 'The marble fell into the dusk...', C.dim);
       } else {
-        wrap(lv.hint, W - 4).forEach((line, i) => g.text(2, H - 3 + i, line, C.hud, C.hudBg));
+        let lines = 1;
+        if (hints.current !== undefined) {
+          const label = `${hints.label}: `;
+          g.text(2, H - 3, label, C.title, C.hudBg);
+          const text = wrapText(hints.current, W - 4 - label.length).slice(0, 2);
+          text.forEach((line, i) => g.text(2 + label.length, H - 3 + i, line, C.hud, C.hudBg));
+          lines = text.length;
+        } else g.text(2, H - 3, lv.motto, C.dim, C.hudBg);
+        if (lines < 2 && hints.stuck && Math.floor(g.time * 1.5) % 2 === 0) {
+          const msg = 'stuck? press H for a hint';
+          g.text(W - 2 - msg.length, H - 2, msg, C.title, C.hudBg);
+        }
       }
-      g.text(2, H - 1, `seen from the ${viewLabel(s.view.turn)}`.padEnd(24), C.accent, C.hudBg);
-      g.text(W - 52, H - 1, '[Q/E] turn  [A/D] roll  [R] restart  [Esc] pause', C.dim, C.hudBg);
+      g.text(2, H - 1, `view: ${viewLabel(s.view.turn)}`, C.accent, C.hudBg);
+      const keys = '[Q/E] turn  [A/D] roll  [H] hint  [R] restart  [Esc] pause';
+      g.text(W - 1 - keys.length, H - 1, keys, C.dim, C.hudBg);
     }
     pause.draw(g.buffer);
   };
-}
-
-function wrap(text: string, width: number): string[] {
-  const out: string[] = [];
-  let line = '';
-  for (const word of text.split(' ')) {
-    if (line && line.length + 1 + word.length > width) {
-      out.push(line);
-      line = word;
-    } else line = line ? `${line} ${word}` : word;
-  }
-  if (line) out.push(line);
-  return out.slice(0, 2);
 }

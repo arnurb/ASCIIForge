@@ -1,5 +1,6 @@
 import { config, hasBackend } from '../site/config';
 import { BackendError, authHeaders, rpc } from '../site/supabase';
+import { REPO, loadSubmissions } from './submissions';
 import { type Session, type Stats, dailyChart, duration, itemName, itemTable, parseAuthHash } from './view';
 
 /**
@@ -123,7 +124,34 @@ async function showStats(s: Session) {
     pre(stats.items.length ? itemTable(stats.items) : ['no plays or likes yet']),
     heading('latest events'),
     pre(recent.length ? recent : ['nothing yet']),
+    heading('community games waiting for review'),
+    submissionsBox(),
   );
+}
+
+/** Open "Community game: ..." pull requests. Approve one by merging it on GitHub. */
+function submissionsBox(): HTMLElement {
+  const box = el('div', { className: 'admin-submissions' }, note('loading from GitHub...'));
+  loadSubmissions()
+    .then((subs) => {
+      const all = el('a', { href: `https://github.com/${REPO}/pulls?q=${encodeURIComponent('is:pr is:open in:title "Community game:"')}`, target: '_blank', rel: 'noopener' }, 'all on GitHub');
+      if (!subs.length) return box.replaceChildren(note('None right now.'), el('p', { className: 'admin-note' }, all));
+      const list = el(
+        'ul',
+        { className: 'admin-list' },
+        ...subs.map((s) =>
+          el(
+            'li',
+            {},
+            el('a', { href: s.url, target: '_blank', rel: 'noopener' }, `#${s.number} ${s.title.slice('Community game:'.length).trim()}`),
+            ` by ${s.author}${s.draft ? ' (draft)' : ''} · updated ${new Date(s.updated).toLocaleDateString()}`,
+          ),
+        ),
+      );
+      box.replaceChildren(list, note('Review the code and play it from the PR branch, then merge to publish or close to decline.'), el('p', { className: 'admin-note' }, all));
+    })
+    .catch((e: unknown) => box.replaceChildren(note(`Could not load pull requests: ${(e as Error).message}`)));
+  return box;
 }
 
 async function render() {

@@ -1,4 +1,4 @@
-import { type SketchHandle, hex, sketch } from '../../src';
+import { type SketchHandle, creditsSummary, formatCredits, hex, sketch } from '../../src';
 import { demos } from '../sketches';
 import { likes, startAnalytics } from '../site/analytics';
 import { likeButton } from '../site/likes';
@@ -32,6 +32,8 @@ function mount(
 // Header: the ASCIIFORGE banner, live.
 const header = mount(document.getElementById('banner')!, BANNER_COLS, BANNER_ROWS, 16, forgeBanner, 150, hex('#0b0d10'));
 
+const TILE_ROLES = ['Design', 'Testing', 'Review'];
+
 // Tiles: each game runs its own attract mode as a live thumbnail, in its section.
 const lists = { games: document.getElementById('games-list')!, tech: document.getElementById('tech-list')! };
 const previews = new Map<Element, SketchHandle>();
@@ -48,15 +50,24 @@ for (const d of demos) {
   blurb.textContent = d.blurb;
   a.append(screen, title, blurb);
   li.append(a);
+  const actions = document.createElement('div');
+  actions.className = 'tile-actions';
+  actions.append(tileCredits(d.credits));
   const like = likeButton(likeStore, d.id, d.title);
-  if (like) {
-    const actions = document.createElement('div');
-    actions.className = 'tile-actions';
-    actions.append(like);
-    li.append(actions);
-  }
+  if (like) actions.append(like);
+  li.append(actions);
   list.append(li);
   previews.set(screen, mount(screen, 80, 45, 8, d.setup, 240));
+}
+
+/** Design, testing and review credits for a tile; the full list is in the tooltip, the pause menu and under the game. */
+function tileCredits(credits: (typeof demos)[number]['credits']): HTMLElement {
+  const el = document.createElement('p');
+  el.className = 'tile-credits';
+  const shown = credits.filter((c) => TILE_ROLES.includes(c.role));
+  el.textContent = creditsSummary(shown.map((c) => ({ ...c, role: c.role.toLowerCase() })));
+  el.title = formatCredits(credits).join('\n');
+  return el;
 }
 
 // Only animate what is on screen, and nothing at all for reduced motion.

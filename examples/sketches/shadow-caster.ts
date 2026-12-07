@@ -107,7 +107,7 @@ export const shadowCaster: SketchSetup = (g) => {
   g.input.bind('wider', ['BracketRight', 'Equal']);
   g.input.bind('narrower', ['BracketLeft', 'Minus']);
   g.input.bind('clear', ['KeyR']);
-  const pause = new PauseMenu({ cols: g.cols, rows: g.rows, restart: true, titleLabel: 'Reset room' });
+  const pause = new PauseMenu({ credits: g.credits, cols: g.cols, rows: g.rows, restart: true, titleLabel: 'Reset room' });
 
   let s = newShadowRoom();
   let mode: ShadowMode = 'light';

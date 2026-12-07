@@ -18,7 +18,7 @@ interface Drop {
 }
 
 export default defineGame((g) => {
-  const pause = new PauseMenu({ cols: g.cols, rows: g.rows, titleLabel: 'New word' });
+  const pause = new PauseMenu({ cols: g.cols, rows: g.rows, titleLabel: 'New word', credits: g.credits });
   const basketY = g.rows - 3;
   let basket = g.cols / 2;
   let drops: Drop[] = [];

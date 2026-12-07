@@ -77,7 +77,9 @@ html { scroll-behavior: smooth; }
 .like-button { font: inherit; font-size: 12px; color: var(--muted); background: none; border: 1px solid transparent; border-radius: 4px; padding: 2px 6px; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
 .like-button:hover, .like-button:focus-visible { color: var(--accent); border-color: #1c222b; outline: none; }
 .like-button.liked { color: #ff7b9c; }
-.tile-actions { display: flex; justify-content: flex-end; padding: 0 8px 8px; margin-top: -6px; }
+.tile-actions { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; padding: 0 8px 8px; margin-top: -6px; }
+.landing .demos .tile-credits { color: var(--muted); opacity: 0.75; font-size: 11px; margin: 4px 6px 2px; line-height: 1.4; cursor: help; }
+.play-credits { color: var(--muted); padding: 0 20px; margin: 6px 0 0; font-size: 12px; }
 .like-slot { margin-left: 12px; }
 
 /* Admin */
@@ -92,17 +94,16 @@ html { scroll-behavior: smooth; }
 .admin-pre { color: var(--fg); background: #0f1216; border: 1px solid #1c222b; border-radius: 6px; padding: 12px 14px; overflow-x: auto; font-size: 12px; line-height: 1.45; }
 
 /* Community games */
-.community-tile .screen { container-type: inline-size; aspect-ratio: 48 / 54; display: flex; align-items: center; }
-.community-tile .preview { margin: 0; width: 100%; color: #b8c4cf; font-size: calc(100cqi / 80 / 0.6); line-height: 1.2; white-space: pre; overflow: hidden; }
+.community-tile .screen { container-type: inline-size; aspect-ratio: 80 / 85; }
+.community-tile .preview { margin: 0; width: 100%; color: #b8c4cf; font-size: calc(100cqi / 80 / 0.6); line-height: calc(100cqi / 80 * 1.89); white-space: pre; overflow: hidden; }
 .demos .byline { color: var(--fg); font-size: 12px; margin-top: 2px; }
-.demos .credits-line { font-size: 11px; opacity: 0.75; }
 .submit-guide { max-width: 760px; margin: 40px auto 0; color: var(--fg); font-size: 14px; line-height: 1.6; }
 .submit-guide ol { padding-left: 22px; }
 .submit-guide a, .section-note a, .community-note a, .byline a { color: var(--accent); }
 .submit-guide code { color: #e6c07b; }
 .community-play main { max-width: 1160px; margin: 0 auto; }
-.frame-box { border: 1px solid #1c222b; border-radius: 4px; background: #000; }
-.frame-box iframe { display: block; width: 100%; margin: 0 auto; border: 0; background: #000; }
+.frame-box { display: flex; justify-content: center; }
+.frame-box iframe { display: block; width: 100%; border: 1px solid #1c222b; border-radius: 4px; background: #000; }
 .game-info { color: var(--muted); font-size: 13px; }
 .game-info .byline { color: var(--fg); font-size: 14px; }
 .game-info .credits { color: var(--fg); margin: 8px 0; }
@@ -111,3 +112,5 @@ html { scroll-behavior: smooth; }
 .community-frame #stage { padding: 0; width: 100vw; height: 100vh; display: flex; align-items: center; justify-content: center; }
 
 .frame-error { color: #f88; padding: 20px; font-size: 14px; }
+.admin-list { color: var(--fg); font-size: 13px; line-height: 1.8; }
+.admin-list a, .admin-submissions a { color: var(--accent); }

@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it, vi } from 'vitest';
 import { bar, dailyChart, duration, itemTable, parseAuthHash } from '../examples/admin/view';
@@ -160,7 +160,7 @@ describe('supabase schema', () => {
 
 describe('repo guardrails', () => {
   const read = (f: string) => readFileSync(resolve(__dirname, '..', f), 'utf8');
-  const workflows = ['.github/workflows/ci.yml', '.github/workflows/pages.yml'];
+  const workflows = readdirSync(resolve(__dirname, '../.github/workflows')).map((f) => `.github/workflows/${f}`);
   it('never runs fork code with secrets or write tokens', () => {
     for (const f of workflows) {
       const y = read(f);
@@ -176,6 +176,7 @@ describe('repo guardrails', () => {
   });
   it('tells outside contributors how PRs and security reports work', () => {
     expect(read('CONTRIBUTING.md')).toMatch(/Unsolicited pull requests are closed/);
+    expect(read('CONTRIBUTING.md')).toMatch(/community\/README\.md/);
     expect(read('SECURITY.md')).toMatch(/Report a vulnerability/);
   });
 });

@@ -177,3 +177,19 @@ describe.each(games)('community/%s', (id) => {
     expect(Math.max(...lines.map((l) => [...l].length))).toBeLessThanOrEqual(160);
   });
 });
+
+describe('admin: submissions waiting for review', () => {
+  it('lists only open community game PRs in this repository', async () => {
+    const { parseSubmissions, submissionsQuery } = await import('../examples/admin/submissions');
+    expect(decodeURIComponent(submissionsQuery())).toContain('repo:arnurb/ASCIIForge is:pr is:open in:title "Community game:"');
+    const items = [
+      { number: 31, title: 'Community game: Moth Lantern', html_url: 'https://github.com/arnurb/ASCIIForge/pull/31', user: { login: 'mothfan' }, updated_at: '2026-12-07T10:00:00Z' },
+      { number: 32, title: 'Fix typo', html_url: 'https://github.com/arnurb/ASCIIForge/pull/32', user: { login: 'x' } },
+      { number: 33, title: 'Community game: Phish', html_url: 'https://evil.example/pull/33', user: { login: 'x' } },
+    ];
+    expect(parseSubmissions({ items })).toEqual([
+      { number: 31, title: 'Community game: Moth Lantern', url: 'https://github.com/arnurb/ASCIIForge/pull/31', author: 'mothfan', updated: '2026-12-07T10:00:00Z', draft: false },
+    ]);
+    expect(parseSubmissions(null)).toEqual([]);
+  });
+});

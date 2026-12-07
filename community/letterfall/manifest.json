@@ -5,9 +5,11 @@
   "author": "ASCIIForge starter kit",
   "authorUrl": "https://github.com/arnurb/ASCIIForge/tree/main/community/letterfall",
   "credits": [
-    { "role": "Design", "names": ["Claude"] },
+    { "role": "Concept", "names": ["Arnav"] },
+    { "role": "Design", "names": ["Arnav", "Claude"] },
     { "role": "Code", "names": ["Claude"] },
-    { "role": "Review", "names": ["Arnav Jhala"] }
+    { "role": "Testing", "names": ["Claude", "Arnav"] },
+    { "role": "Review", "names": ["Arnav"] }
   ],
   "controls": "left/right or A/D move the basket, Esc pauses",
   "cols": 80,

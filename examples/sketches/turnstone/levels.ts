@@ -11,7 +11,8 @@ import { Kind, type LevelDef } from './rules';
 export const LEVELS: LevelDef[] = [
   {
     name: 'First turn',
-    hint: 'The gap is real from here. Turn the world with Q / E and look again.',
+    motto: 'Some gaps are only gaps from here.',
+    hints: ['Q and E turn the whole world around.', 'From the side, the two towers look like one.', 'Turn once, then roll right.'],
     size: [12, 8, 12],
     build: (g) => {
       // Start tower, front left.
@@ -30,7 +31,8 @@ export const LEVELS: LevelDef[] = [
   },
   {
     name: 'Far side',
-    hint: 'Seen flat, the near ledge meets the far wall. Roll across, then turn: you are where you stand.',
+    motto: 'Where you stand decides where you are.',
+    hints: ['From the front, your ledge seems to touch the far wall.', 'Roll onto the wall, then turn. You will still be standing on it.', 'Roll right onto the wall, turn with E, then roll left down the ramp.'],
     size: [12, 9, 10],
     build: (g) => {
       // Near ledge, high and short.
@@ -47,8 +49,27 @@ export const LEVELS: LevelDef[] = [
     solution: 'R55 W20 > L200',
   },
   {
+    name: 'Switchback',
+    motto: 'Down is easy. Down is also four different ways.',
+    hints: ['Each ledge lines up with the next one from only one side.', 'Roll as far as the ledge goes, then turn and look for the next step down.', 'Right, turn E, left, turn Q, left, turn E, left.'],
+    size: [12, 12, 12],
+    build: (g) => {
+      g.fill(0, 9, 0, 3, 9, 1, Kind.Stone);
+      g.fill(4, 8, 6, 7, 8, 7, Kind.Brick);
+      g.fill(10, 7, 2, 11, 7, 5, Kind.Sand);
+      g.fill(6, 6, 11, 9, 6, 11, Kind.Moss);
+      g.fill(0, 5, 3, 1, 5, 10, Kind.Stone);
+      g.fill(0, 0, 4, 0, 4, 4, Kind.Stone);
+    },
+    start: [1, 10, 0],
+    beacon: [0, 6, 4],
+    view: 0,
+    solution: 'R50 W20 > L20 W40 < L20 W30 R20 > L120',
+  },
+  {
     name: 'Domino run',
-    hint: 'Machines only move when you face their plane. Seen from the side they wait, frozen in time.',
+    motto: 'Some things wait for you to look at them.',
+    hints: ['The pale blue pieces are stopped in time.', 'Face their row and they wake. Something at the end of the row matters.', 'Turn with Q, roll right down the ramp, wait for the bridge, then turn back.'],
     size: [14, 10, 12],
     build: (g) => {
       // Start ledge, high on the left, on a thin post.
@@ -76,8 +97,29 @@ export const LEVELS: LevelDef[] = [
     solution: '< R60 W150 > L200',
   },
   {
+    name: 'Nudge',
+    motto: 'Heavy things only need a little push, from the right side.',
+    hints: ['The iron ball is frozen from the front. It belongs to the other plane.', 'Face its plane and push it off the shelf. Watch where it lands.', 'Roll onto the shelf, turn with E, push the ball right, then roll left to the new bridge.'],
+    size: [12, 10, 12],
+    build: (g) => {
+      g.fill(0, 6, 5, 3, 6, 5, Kind.Stone);
+      g.fill(4, 6, 3, 6, 6, 7, Kind.Brick);
+      g.fill(4, 0, 8, 6, 1, 11, Kind.Stone);
+      g.fill(4, 2, 11, 6, 3, 11, Kind.Stone);
+      g.fill(9, 0, 0, 10, 6, 0, Kind.Sand);
+    },
+    props: [{ kind: 'weight', axis: 'z', at: 5, a: 6.5, y: 7.4 }],
+    plates: [{ x: 5, y: 2, z: 9, group: 'bridge' }],
+    groups: [{ id: 'bridge', kind: Kind.Bridge, boxes: [[9, 6, 1, 10, 6, 2]] }],
+    start: [1, 7, 5],
+    beacon: [9, 7, 0],
+    view: 0,
+    solution: 'R40 W20 > R60 W60 L150',
+  },
+  {
     name: 'Freefall',
-    hint: 'The pillar boxes you in from the side. Fall past it, and turn before you hit the ground.',
+    motto: 'Not every turn is allowed. Not every fall is final.',
+    hints: ['Up here the pillar walls you in from the side, so the world will not turn.', 'Leave the ledge. Below the pillar, turning is free again.', 'Roll right off the edge and press E while you are falling.'],
     size: [12, 14, 6],
     build: (g) => {
       // A lone ledge high up, and a pillar that walls it in from the side.
@@ -93,7 +135,8 @@ export const LEVELS: LevelDef[] = [
   },
   {
     name: 'Held breath',
-    hint: 'Sit on the low end and wait for the weight. At the top of your flight, turn.',
+    motto: 'Wait for it.',
+    hints: ['The low end of the plank sits on a plate.', 'The weight lands on the high end and throws you up.', 'Roll onto the low end, wait, and press E at the top of your flight.'],
     size: [16, 14, 10],
     build: (g) => {
       // Start ledge on the left, and the floor the seesaw stands on.
@@ -115,5 +158,44 @@ export const LEVELS: LevelDef[] = [
     beacon: [14, 4, 9],
     view: 0,
     solution: 'R25 W10 L30 W105 > R100',
+  },
+  {
+    name: 'Relay',
+    motto: 'One machine wakes another. You only have to look.',
+    hints: ['Something happens far from the dominoes when the last one falls.', 'The weight is frozen in mid-air until you face its plane.', 'Roll into the dominoes, then turn with Q and wait for the bridge.'],
+    size: [14, 13, 14],
+    build: (g) => {
+      // Start, and the domino shelf along z with its end wall.
+      g.fill(2, 8, 0, 3, 8, 2, Kind.Stone);
+      g.fill(2, 6, 6, 4, 6, 11, Kind.Brick);
+      g.fill(3, 0, 8, 3, 5, 8, Kind.Brick);
+      g.fill(2, 7, 12, 2, 8, 12, Kind.Stone);
+      // The weight's shelf, high up in the other plane, and the floor under its trapdoor.
+      g.fill(10, 10, 4, 12, 10, 4, Kind.Brick);
+      g.fill(8, 0, 3, 11, 2, 5, Kind.Stone);
+      // The beacon tower, far right.
+      g.fill(12, 0, 12, 13, 6, 13, Kind.Sand);
+    },
+    ramps: [{ axis: 'z', at: 2, a0: 3, y0: 9, a1: 6, y1: 7 }],
+    props: [
+      { kind: 'domino', axis: 'z', at: 2, a: 7.0, y: 7.72 },
+      { kind: 'domino', axis: 'z', at: 2, a: 7.9, y: 7.72 },
+      { kind: 'domino', axis: 'z', at: 2, a: 8.8, y: 7.72 },
+      { kind: 'domino', axis: 'z', at: 2, a: 9.7, y: 7.72 },
+      { kind: 'domino', axis: 'z', at: 2, a: 10.6, y: 7.72 },
+      { kind: 'weight', axis: 'x', at: 4, a: 9.5, y: 11.45 },
+    ],
+    plates: [
+      { x: 2, y: 7, z: 11, group: 'trap' },
+      { x: 9, y: 3, z: 4, group: 'bridge' },
+    ],
+    groups: [
+      { id: 'trap', kind: Kind.Gate, boxes: [[9, 10, 4, 9, 10, 4]] },
+      { id: 'bridge', kind: Kind.Bridge, boxes: [[5, 6, 12, 11, 6, 12]] },
+    ],
+    start: [2, 9, 1],
+    beacon: [12, 7, 12],
+    view: 1,
+    solution: 'R60 W150 < W60 R150',
   },
 ];

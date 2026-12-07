@@ -434,7 +434,7 @@ export const makeDriftchord = (options: DriftchordOptions = {}): SketchSetup => 
   g.input.bind('shrink', ['KeyZ', 'BracketLeft']);
   g.input.bind('grow', ['KeyX', 'BracketRight']);
   g.input.bind('reset', ['KeyR']);
-  const pause = new PauseMenu({ cols: g.cols, rows: g.rows, restart: true });
+  const pause = new PauseMenu({ credits: g.credits, cols: g.cols, rows: g.rows, restart: true });
   g.input.bind('mute', ['KeyM']);
 
   let s: DriftState;

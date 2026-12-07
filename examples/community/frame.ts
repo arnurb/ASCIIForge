@@ -38,7 +38,7 @@ async function run() {
     return fail(`The game failed to load: ${(e as Error).message}`);
   }
   if (!isGamePackage(pkg)) return fail('This game does not export defineGame(...) as its default.');
-  const handle = sketch({ ...gameOptions(entry.manifest, pkg), fontSize: 14 }, pkg.setup, stage);
+  const handle = sketch({ ...gameOptions(entry.manifest, pkg), fontSize: 14, credits: entry.manifest.credits }, pkg.setup, stage);
   handle.g.onExit = () => {
     handle.stop();
     send({ type: 'asciiforge:exit' });

@@ -482,7 +482,7 @@ export const glyphRaid: SketchSetup = (g) => {
 
   const W = g.cols;
   let s = newGlyphRaid(W, 'attract');
-  const pause = new PauseMenu({ cols: g.cols, rows: g.rows });
+  const pause = new PauseMenu({ credits: g.credits, cols: g.cols, rows: g.rows });
   let hiScore = 0;
   const debris = new Debris();
   debris.gravity = 8;
