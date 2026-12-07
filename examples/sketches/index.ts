@@ -18,6 +18,7 @@ import type { BuildingType } from './runestead/data';
 import { shadowCaster } from './shadow-caster';
 import { starfield } from './starfield';
 import { torchCellar } from './torch-cellar';
+import { turnstone } from './turnstone';
 import { typecast } from './typecast';
 import { makeUnspell, unspell } from './unspell';
 import { makeWickrun, wickrun } from './wickrun';
@@ -38,6 +39,7 @@ export interface Demo {
 }
 
 export const demos: Demo[] = [
+  { id: 'turnstone', section: 'games', title: 'Turnstone', blurb: 'Perspective puzzle in 3D: roll a marble through floating towers you only ever see flat. Turn the world a quarter at a time so far ledges line up and join, and set off domino and seesaw machines that only move while you face their plane.', setup: turnstone },
   { id: 'typecast', section: 'games', title: 'Typecast', blurb: 'Starship card duel for two captains, online: host a duel and send the 6-letter hail code, or drill against a drone. Deploy crew and ships to three sectors, then print the captain\'s log of the battle on dot-matrix green-bar paper.', setup: typecast },
   { id: 'liars-compass', section: 'games', title: "Liar's Compass", blurb: 'Comic-panel visual novel on Harry Frankfurt\'s On Bullshit: a night-shift fact-checker learns why a liar tracks the truth and a bullshitter ignores it, then sorts the town\'s claims into true, lie and the third bin.', setup: compass },
   { id: 'ringward', section: 'games', title: 'Ringward', blurb: 'Radial tower defense: foes close in from every side on a glowing core. Fly a curved paddle around it, bat them back into each other, and buy bolt, pulse and frost towers with the shards.', setup: ringward },
