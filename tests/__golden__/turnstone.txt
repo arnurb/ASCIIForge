@@ -1,4 +1,4 @@
-hash 8d5394db
+hash 8db44c73
  replay: First turn                             front [right] back  left        
                                                                                 
                                                                                 
@@ -43,4 +43,4 @@ hash 8d5394db
                                                                                 
                                                                                 
                                                                                 
-         [Q/E] turn the world   [A/D] roll   [R] restart   [Esc] pause          
+           [Q/E] turn the world   [A/D] roll   [H] hint   [Esc] pause           

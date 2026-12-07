@@ -59,13 +59,14 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
   g.input.bind('turnR', ['KeyE', 'ArrowUp', 'KeyW']);
   g.input.bind('start', ['Enter', 'Space']);
   g.input.bind('restart', ['KeyR']);
+  g.input.bind('hint', ['KeyH']);
   g.input.bind('mute', ['KeyM']);
   g.input.bind('pause', ['Escape', 'KeyP']);
 
   const W = g.cols;
   const H = g.rows;
   const theme = { ...defaultTheme, accent: C.title, hoverBg: rgb(60, 44, 20), border: rgb(150, 120, 70) };
-  const pause = new PauseMenu({ cols: W, rows: H, theme, extra: [{ label: 'Levels', action: 'levels' }] });
+  const pause = new PauseMenu({ cols: W, rows: H, theme, extra: [{ label: 'Hint', action: 'hint', hint: 'H' }, { label: 'Levels', action: 'levels' }] });
   const solved = loadSolved();
   const lights = new LightMap(W, H);
 
@@ -75,6 +76,10 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
   let modeTime = 0;
   let flash = 0;
   let fallTime = 0;
+  /** Hints revealed on the current level, time spent on it and falls: kept across restarts, reset on a new level. */
+  let hintsShown = 0;
+  let levelTime = 0;
+  let falls = 0;
   let demo: Generator<TInput> | undefined;
   let demoLevel = 0;
   let demoWait = 0;
@@ -89,6 +94,11 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
   }).centerOn(W / 2, H / 2 + 6);
 
   const load = (i: number) => {
+    if (i !== level || mode === 'attract') {
+      hintsShown = 0;
+      levelTime = 0;
+      falls = 0;
+    }
     level = i;
     s = newGame(levels[i]!);
     modeTime = 0;
@@ -110,6 +120,16 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
     load(i);
     g.music.setLevel('chime', 0, 0.5);
   };
+
+  const showHint = () => {
+    const n = levels[level]!.hints.length;
+    if (hintsShown < n) {
+      hintsShown++;
+      g.jingle([784, 988], { step: 0.07, wave: 'triangle', volume: 0.2 });
+    }
+  };
+  /** Offer a hint after a long while on a level, or after a few falls. */
+  const stuck = () => hintsShown < levels[level]!.hints.length && (levelTime > 75 + hintsShown * 45 || falls >= 3 + hintsShown * 2);
 
   const firstUnsolved = () => {
     const i = levels.findIndex((_, k) => !solved.has(k));
@@ -139,6 +159,7 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
     if (pause.open) {
       const a = pause.update(g);
       if (a === 'restart') load(level);
+      else if (a === 'hint') showHint();
       else if (a === 'title') startDemo();
       else if (a === 'levels') {
         mode = 'levels';
@@ -190,6 +211,8 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
       load(level);
       return;
     }
+    if (g.pressed('hint')) showHint();
+    levelTime += dt;
     const input: TInput = {
       roll: g.input.axis('left', 'right'),
       turn: g.pressed('turnR') ? 1 : g.pressed('turnL') ? -1 : 0,
@@ -205,6 +228,7 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
       g.music.setLevel('chime', 1, 0.4);
     }
     // Fell into the dusk: start the level again after a beat.
+    if (ev.includes('fell')) falls++;
     if (s.fell) {
       fallTime += dt;
       if (fallTime > 1.2) load(level);
@@ -239,7 +263,7 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
         hud(H - 2);
         hud(H - 1);
         if (Math.floor(g.time * 2) % 2 === 0) center(H - 2, 'press Enter to play', C.title);
-        center(H - 1, '[Q/E] turn the world   [A/D] roll   [R] restart   [Esc] pause', C.dim);
+        center(H - 1, '[Q/E] turn the world   [A/D] roll   [H] hint   [Esc] pause', C.dim);
       }
     } else {
       hud(0);
@@ -252,10 +276,22 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
       } else if (s.fell) {
         center(H - 3, 'The marble fell into the dusk...', C.dim);
       } else {
-        wrap(lv.hint, W - 4).forEach((line, i) => g.text(2, H - 3 + i, line, C.hud, C.hudBg));
+        let lines = 1;
+        if (hintsShown > 0) {
+          const label = `hint ${hintsShown}/${lv.hints.length}: `;
+          g.text(2, H - 3, label, C.title, C.hudBg);
+          const text = wrap(lv.hints[hintsShown - 1]!, W - 4 - label.length);
+          text.forEach((line, i) => g.text(2 + label.length, H - 3 + i, line, C.hud, C.hudBg));
+          lines = text.length;
+        } else g.text(2, H - 3, lv.motto, C.dim, C.hudBg);
+        if (lines < 2 && stuck() && Math.floor(g.time * 1.5) % 2 === 0) {
+          const msg = 'stuck? press H for a hint';
+          g.text(W - 2 - msg.length, H - 2, msg, C.title, C.hudBg);
+        }
       }
-      g.text(2, H - 1, `seen from the ${viewLabel(s.view.turn)}`.padEnd(24), C.accent, C.hudBg);
-      g.text(W - 52, H - 1, '[Q/E] turn  [A/D] roll  [R] restart  [Esc] pause', C.dim, C.hudBg);
+      g.text(2, H - 1, `view: ${viewLabel(s.view.turn)}`, C.accent, C.hudBg);
+      const keys = '[Q/E] turn  [A/D] roll  [H] hint  [R] restart  [Esc] pause';
+      g.text(W - 1 - keys.length, H - 1, keys, C.dim, C.hudBg);
     }
     pause.draw(g.buffer);
   };
