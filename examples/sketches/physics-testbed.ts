@@ -228,7 +228,7 @@ export const physicsTestbed: SketchSetup = (g) => {
   g.input.bind('less', ['Minus', 'NumpadSubtract']);
   g.input.bind('restart', ['KeyR']);
   for (let i = 0; i < 9; i++) g.input.bind(`scene${i}`, [`Digit${i + 1}`]);
-  const pause = new PauseMenu({ cols: g.cols, rows: g.rows, restart: true, titleLabel: 'First scene' });
+  const pause = new PauseMenu({ credits: g.credits, cols: g.cols, rows: g.rows, restart: true, titleLabel: 'First scene' });
 
   const view = new PhysicsView({ cols: VIEW_COLS, rows: g.rows });
   let sceneIx = 0;

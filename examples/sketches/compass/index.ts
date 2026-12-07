@@ -51,7 +51,7 @@ function setup(g: Sketch, options: CompassOptions): void {
   g.input.bind('pause', ['Escape', 'KeyP']);
   const theme = { ...defaultTheme, accent: rgb(255, 200, 110), hoverBg: rgb(60, 44, 20), border: rgb(110, 96, 80), bg: rgb(14, 12, 12) };
   const view = new StoryView({ cols: g.cols, rows: g.rows, cast: CAST, art: ART, theme, boxRows: 11, keys: { next: ['next'] } });
-  const pause = new PauseMenu({ cols: g.cols, rows: g.rows, theme, titleLabel: 'Back to the start' });
+  const pause = new PauseMenu({ credits: g.credits, cols: g.cols, rows: g.rows, theme, titleLabel: 'Back to the start' });
   let run = new StoryRunner(STORY);
   let started = false;
 

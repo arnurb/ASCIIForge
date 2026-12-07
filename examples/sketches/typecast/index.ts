@@ -128,7 +128,7 @@ function setup(g: Sketch, opts: TypecastOptions): void {
   let copied = 0;
   let endedAt = new Date();
 
-  const pause = new PauseMenu({ cols: g.cols, rows: g.rows, theme, restart: false, titleLabel: 'Main menu', extra: [{ label: 'Concede', action: 'concede' }] });
+  const pause = new PauseMenu({ credits: g.credits, cols: g.cols, rows: g.rows, theme, restart: false, titleLabel: 'Main menu', extra: [{ label: 'Concede', action: 'concede' }] });
   const nameField = new TextField({ x: 28, y: 24, w: 24, maxLength: 10, placeholder: 'your name', theme });
   const codeField = new TextField({ x: 30, y: 24, w: 20, maxLength: 9, placeholder: 'K7Q-X2M', theme });
   const endButton = new Button({ x: 58, y: 43, label: 'End turn  T', w: 17, theme });

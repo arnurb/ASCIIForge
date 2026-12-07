@@ -453,7 +453,7 @@ export const makeOrbkeep = (options: OrbkeepOptions = {}): SketchSetup => (g) =>
   g.input.bind('mute', ['KeyM']);
 
   let s = fresh('attract');
-  const pause = new PauseMenu({ cols: g.cols, rows: g.rows });
+  const pause = new PauseMenu({ credits: g.credits, cols: g.cols, rows: g.rows });
   let showMap = false;
   const sparks = new Debris();
   sparks.gravity = 20;

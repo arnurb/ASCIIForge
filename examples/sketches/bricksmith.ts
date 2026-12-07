@@ -458,7 +458,7 @@ export const bricksmith: SketchSetup = (g) => {
   const W = g.cols;
   const H = (g.rows - 1) * 2;
   let s = newBricksmith(W, H, 'attract');
-  const pause = new PauseMenu({ cols: g.cols, rows: g.rows });
+  const pause = new PauseMenu({ credits: g.credits, cols: g.cols, rows: g.rows });
   let shake = 0;
   const debris = new Debris();
   debris.gravity = 60;

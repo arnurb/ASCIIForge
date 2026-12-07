@@ -1,4 +1,4 @@
-import { bannerWidth, type Color, Debris, defaultTheme, Menu, PauseMenu, rgb, shade, type Sketch, type SketchSetup, type Song } from '../../../src';
+import { bannerWidth, type Color, Debris, defaultTheme, Menu, LevelProgress, PauseMenu, rgb, shade, type Sketch, type SketchSetup, type Song } from '../../../src';
 import { LEVELS, type LevelInfo } from './levels';
 import { type AEvent, type AState, clone, type Dir, kindOf, MOVE_KEYS, parseKey, parseLevel, PROP_TILE, propsOf, readRules, ruleKey, ruleStatus, step, TILE_NAME } from './rules';
 
@@ -76,21 +76,6 @@ export const SONG: Song = {
 };
 
 const SOLVED_KEY = 'asciiforge.afterglyph.solved';
-function loadSolved(): Set<number> {
-  try {
-    if (typeof localStorage === 'undefined') return new Set();
-    return new Set(JSON.parse(localStorage.getItem(SOLVED_KEY) ?? '[]') as number[]);
-  } catch {
-    return new Set();
-  }
-}
-function saveSolved(s: Set<number>): void {
-  try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(SOLVED_KEY, JSON.stringify([...s]));
-  } catch {
-    /* private mode: progress just isn't kept */
-  }
-}
 
 /** Rule text pieces with colours, for the HUD. */
 function ruleParts(key: string): [string, Color][] {
@@ -113,8 +98,8 @@ function setup(g: Sketch, options: AfterglyphOptions): void {
   const W = g.cols;
   const H = g.rows;
   const theme = { ...defaultTheme, accent: C.title, hoverBg: rgb(20, 50, 70), border: rgb(70, 120, 150) };
-  const pause = new PauseMenu({ cols: W, rows: H, theme, extra: options.map ? [] : [{ label: 'Levels', action: 'levels' }] });
-  const solved = loadSolved();
+  const pause = new PauseMenu({ credits: g.credits, cols: W, rows: H, theme, extra: options.map ? [] : [{ label: 'Levels', action: 'levels' }] });
+  const solved = new LevelProgress(SOLVED_KEY);
   const bits = new Debris();
   bits.gravity = 14;
 
@@ -163,10 +148,7 @@ function setup(g: Sketch, options: AfterglyphOptions): void {
     g.music.setLevel('bell', 0, 0);
   };
 
-  const firstUnsolved = () => {
-    const i = levels.findIndex((_, k) => !solved.has(k));
-    return i < 0 ? 0 : i;
-  };
+  const firstUnsolved = () => solved.firstUnsolved(levels.length);
 
   const sounds = (ev: AEvent[]) => {
     if (mode === 'attract') return;
@@ -206,8 +188,7 @@ function setup(g: Sketch, options: AfterglyphOptions): void {
       mode = mode === 'attract' ? 'attract' : 'won';
       modeTime = 0;
       if (!options.map && mode === 'won') {
-        solved.add(level);
-        saveSolved(solved);
+        solved.mark(level);
         g.music.setLevel('bell', 1, 0.5);
       }
     }

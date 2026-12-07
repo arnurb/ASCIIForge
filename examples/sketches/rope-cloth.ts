@@ -55,7 +55,7 @@ export const ropeCloth: SketchSetup = (g) => {
   g.input.bind('gust', ['Space']);
   g.input.bind('clear', ['KeyR']);
   g.input.bind('sticks', ['KeyV']);
-  const pause = new PauseMenu({ cols: g.cols, rows: g.rows, restart: true, titleLabel: 'Rehang' });
+  const pause = new PauseMenu({ credits: g.credits, cols: g.cols, rows: g.rows, restart: true, titleLabel: 'Rehang' });
   const H = g.rows - HUD_ROWS;
   const view = new PhysicsView({ cols: g.cols, rows: H });
 

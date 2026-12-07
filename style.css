@@ -77,7 +77,9 @@ html { scroll-behavior: smooth; }
 .like-button { font: inherit; font-size: 12px; color: var(--muted); background: none; border: 1px solid transparent; border-radius: 4px; padding: 2px 6px; cursor: pointer; transition: color 0.15s, border-color 0.15s; }
 .like-button:hover, .like-button:focus-visible { color: var(--accent); border-color: #1c222b; outline: none; }
 .like-button.liked { color: #ff7b9c; }
-.tile-actions { display: flex; justify-content: flex-end; padding: 0 8px 8px; margin-top: -6px; }
+.tile-actions { display: flex; justify-content: space-between; align-items: flex-end; gap: 8px; padding: 0 8px 8px; margin-top: -6px; }
+.landing .demos .tile-credits { color: var(--muted); opacity: 0.75; font-size: 11px; margin: 4px 6px 2px; line-height: 1.4; cursor: help; }
+.play-credits { color: var(--muted); padding: 0 20px; margin: 6px 0 0; font-size: 12px; }
 .like-slot { margin-left: 12px; }
 
 /* Admin */

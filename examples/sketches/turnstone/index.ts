@@ -1,4 +1,4 @@
-import { defaultTheme, LightMap, Menu, PauseMenu, rgb, type Sketch, type SketchSetup, type Song } from '../../../src';
+import { defaultTheme, LightMap, Menu, HintLadder, LevelProgress, PauseMenu, rgb, type Sketch, type SketchSetup, type Song, wrapText } from '../../../src';
 import { C, cameraFor, drawCompass, drawWorld, viewLabel, WORLD_BOTTOM } from './draw';
 import { LEVELS } from './levels';
 import { type LevelDef, newGame, solutionInputs, stepGame, type TEvent, type TInput, type TState } from './rules';
@@ -35,21 +35,6 @@ export const SONG: Song = {
 };
 
 const SOLVED_KEY = 'asciiforge.turnstone.solved';
-function loadSolved(): Set<number> {
-  try {
-    if (typeof localStorage === 'undefined') return new Set();
-    return new Set(JSON.parse(localStorage.getItem(SOLVED_KEY) ?? '[]') as number[]);
-  } catch {
-    return new Set();
-  }
-}
-function saveSolved(s: Set<number>): void {
-  try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(SOLVED_KEY, JSON.stringify([...s]));
-  } catch {
-    /* private mode: progress just isn't kept */
-  }
-}
 
 type Mode = 'attract' | 'levels' | 'play' | 'won';
 
@@ -66,8 +51,8 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
   const W = g.cols;
   const H = g.rows;
   const theme = { ...defaultTheme, accent: C.title, hoverBg: rgb(60, 44, 20), border: rgb(150, 120, 70) };
-  const pause = new PauseMenu({ cols: W, rows: H, theme, extra: [{ label: 'Hint', action: 'hint', hint: 'H' }, { label: 'Levels', action: 'levels' }] });
-  const solved = loadSolved();
+  const pause = new PauseMenu({ credits: g.credits, cols: W, rows: H, theme, extra: [{ label: 'Hint', action: 'hint', hint: 'H' }, { label: 'Levels', action: 'levels' }] });
+  const solved = new LevelProgress(SOLVED_KEY);
   const lights = new LightMap(W, H);
 
   let mode: Mode = options.level !== undefined ? 'play' : 'attract';
@@ -77,9 +62,7 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
   let flash = 0;
   let fallTime = 0;
   /** Hints revealed on the current level, time spent on it and falls: kept across restarts, reset on a new level. */
-  let hintsShown = 0;
-  let levelTime = 0;
-  let falls = 0;
+  const hints = new HintLadder(levels[level]!.hints);
   let demo: Generator<TInput> | undefined;
   let demoLevel = 0;
   let demoWait = 0;
@@ -94,11 +77,7 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
   }).centerOn(W / 2, H / 2 + 6);
 
   const load = (i: number) => {
-    if (i !== level || mode === 'attract') {
-      hintsShown = 0;
-      levelTime = 0;
-      falls = 0;
-    }
+    if (i !== level || mode === 'attract') hints.reset(levels[i]!.hints);
     level = i;
     s = newGame(levels[i]!);
     modeTime = 0;
@@ -122,19 +101,10 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
   };
 
   const showHint = () => {
-    const n = levels[level]!.hints.length;
-    if (hintsShown < n) {
-      hintsShown++;
-      g.jingle([784, 988], { step: 0.07, wave: 'triangle', volume: 0.2 });
-    }
+    if (hints.reveal()) g.jingle([784, 988], { step: 0.07, wave: 'triangle', volume: 0.2 });
   };
-  /** Offer a hint after a long while on a level, or after a few falls. */
-  const stuck = () => hintsShown < levels[level]!.hints.length && (levelTime > 75 + hintsShown * 45 || falls >= 3 + hintsShown * 2);
 
-  const firstUnsolved = () => {
-    const i = levels.findIndex((_, k) => !solved.has(k));
-    return i < 0 ? 0 : i;
-  };
+  const firstUnsolved = () => solved.firstUnsolved(levels.length);
 
   const sounds = (ev: TEvent[]) => {
     if (mode === 'attract') return;
@@ -212,7 +182,7 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
       return;
     }
     if (g.pressed('hint')) showHint();
-    levelTime += dt;
+    hints.tick(dt);
     const input: TInput = {
       roll: g.input.axis('left', 'right'),
       turn: g.pressed('turnR') ? 1 : g.pressed('turnL') ? -1 : 0,
@@ -223,12 +193,11 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
     if (ev.includes('win')) {
       mode = 'won';
       modeTime = 0;
-      solved.add(level);
-      saveSolved(solved);
+      solved.mark(level);
       g.music.setLevel('chime', 1, 0.4);
     }
     // Fell into the dusk: start the level again after a beat.
-    if (ev.includes('fell')) falls++;
+    if (ev.includes('fell')) hints.fail();
     if (s.fell) {
       fallTime += dt;
       if (fallTime > 1.2) load(level);
@@ -277,14 +246,14 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
         center(H - 3, 'The marble fell into the dusk...', C.dim);
       } else {
         let lines = 1;
-        if (hintsShown > 0) {
-          const label = `hint ${hintsShown}/${lv.hints.length}: `;
+        if (hints.current !== undefined) {
+          const label = `${hints.label}: `;
           g.text(2, H - 3, label, C.title, C.hudBg);
-          const text = wrap(lv.hints[hintsShown - 1]!, W - 4 - label.length);
+          const text = wrapText(hints.current, W - 4 - label.length).slice(0, 2);
           text.forEach((line, i) => g.text(2 + label.length, H - 3 + i, line, C.hud, C.hudBg));
           lines = text.length;
         } else g.text(2, H - 3, lv.motto, C.dim, C.hudBg);
-        if (lines < 2 && stuck() && Math.floor(g.time * 1.5) % 2 === 0) {
+        if (lines < 2 && hints.stuck && Math.floor(g.time * 1.5) % 2 === 0) {
           const msg = 'stuck? press H for a hint';
           g.text(W - 2 - msg.length, H - 2, msg, C.title, C.hudBg);
         }
@@ -295,17 +264,4 @@ function setup(g: Sketch, options: TurnstoneOptions): void {
     }
     pause.draw(g.buffer);
   };
-}
-
-function wrap(text: string, width: number): string[] {
-  const out: string[] = [];
-  let line = '';
-  for (const word of text.split(' ')) {
-    if (line && line.length + 1 + word.length > width) {
-      out.push(line);
-      line = word;
-    } else line = line ? `${line} ${word}` : word;
-  }
-  if (line) out.push(line);
-  return out.slice(0, 2);
 }
