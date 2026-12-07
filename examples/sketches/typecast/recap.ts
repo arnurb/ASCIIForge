@@ -2,7 +2,8 @@ import { CellBuffer, type PrintLine, banner, bannerWidth, formatJoinCode, named,
 import { CARDS, type CardId, type Duel, type DuelEvent, LANE_NAMES, type Player, START_HP, type Unit } from './rules';
 
 /**
- * The souvenir: a match recap laid out for an 80-column dot-matrix printer.
+ * The souvenir: the captain's log of a battle, laid out for an 80-column
+ * dot-matrix printer.
  * Pure text, so the same lines become dots on green-bar paper (print view,
  * shareable image), a plain .txt, or ESC/P bytes for a real printer.
  */
@@ -18,6 +19,12 @@ export interface RecapInfo {
 }
 
 const W = 80;
+/** A ship for the log's masthead. */
+export const SHIP = [
+  '            .            __/^\\__            .         ',
+  '   *   ======<=========[  [###]  ]=========>======    ',
+  "                    .    '--\\v/--'     *             ",
+];
 const rule = (ch = '-') => ch.repeat(W);
 const center = (s: string) => ' '.repeat(Math.max(0, Math.floor((W - s.length) / 2))) + s;
 const pad = (s: string, n: number) => (s.length >= n ? s.slice(0, n) : s + ' '.repeat(n - s.length));
@@ -25,8 +32,10 @@ const padL = (s: string, n: number) => (s.length >= n ? s.slice(0, n) : ' '.repe
 const up = (s: string) => s.toUpperCase();
 
 function stamp(d: Date): string {
-  const z = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${z(d.getMonth() + 1)}-${z(d.getDate())} ${z(d.getHours())}:${z(d.getMinutes())}`;
+  // Year and day of the year, ship's-log style: 2026.341 02:56
+  const z = (n: number, w = 2) => String(n).padStart(w, '0');
+  const day = Math.floor((Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) - Date.UTC(d.getFullYear(), 0, 0)) / 86400000);
+  return `${d.getFullYear()}.${z(day, 3)} ${z(d.getHours())}:${z(d.getMinutes())}`;
 }
 
 /** The word banner, from the engine's 3x5 font, as text rows. */
@@ -44,9 +53,9 @@ export function turnSummaries(d: Duel): { turn: number; p: Player; text: string 
   const flush = () => {
     if (!cur) return;
     const parts = [...cur.parts];
-    if (cur.face > 0) parts.push(`hit ${up(d.sides[cur.p === 0 ? 1 : 0].name)} for ${cur.face}`);
-    if (cur.kills.length) parts.push(`broke ${cur.kills.join(', ')}`);
-    out.push({ turn: cur.turn, p: cur.p, text: parts.length ? `${parts.join('; ')}.` : 'passed.' });
+    if (cur.face > 0) parts.push(`hit ${up(d.sides[cur.p === 0 ? 1 : 0].name)}'s hull for ${cur.face}`);
+    if (cur.kills.length) parts.push(`destroyed ${cur.kills.join(', ')}`);
+    out.push({ turn: cur.turn, p: cur.p, text: parts.length ? `${parts.join('; ')}.` : 'held position.' });
   };
   for (const e of d.events) {
     if (e.k === 'turn') {
@@ -58,8 +67,8 @@ export function turnSummaries(d: Duel): { turn: number; p: Player; text: string 
     if (e.k === 'play') cur.parts.push(playText(d, e));
     else if (e.k === 'face' && e.p !== cur.p) cur.face += e.amount;
     else if (e.k === 'die' && e.p !== cur.p) cur.kills.push(CARDS[e.card].name);
-    else if (e.k === 'fatigue') cur.parts.push(`out of cards (-${e.amount})`);
-    else if (e.k === 'win' && e.reason === 'concede') cur.parts.push(`${up(d.sides[e.p === 0 ? 1 : 0].name)} conceded`);
+    else if (e.k === 'fatigue') cur.parts.push(`out of reserves (-${e.amount})`);
+    else if (e.k === 'win' && e.reason === 'concede') cur.parts.push(`${up(d.sides[e.p === 0 ? 1 : 0].name)} surrendered`);
   }
   flush();
   return out;
@@ -67,19 +76,19 @@ export function turnSummaries(d: Duel): { turn: number; p: Player; text: string 
 
 function playText(d: Duel, e: Extract<DuelEvent, { k: 'play' }>): string {
   const c = CARDS[e.card];
-  if (c.kind === 'unit') return `${c.name} (${LANE_NAMES[e.lane ?? 0]})`;
+  if (c.kind === 'unit') return `deployed ${c.name} (${LANE_NAMES[e.lane ?? 0]})`;
   if (e.target) {
     // The target was on the board just before; find its name from earlier events.
     const name = unitNameAt(d, e);
-    return `${c.name} on ${name}`;
+    return `fired ${c.name} at ${name}`;
   }
-  return c.name;
+  return `used ${c.name}`;
 }
 
 /** Name of the unit a targeted spell hit, from the summons before it. */
 function unitNameAt(d: Duel, e: Extract<DuelEvent, { k: 'play' }>): string {
   const t = e.target!;
-  let name = 'a unit';
+  let name = 'a target';
   for (const ev of d.events) {
     if (ev === e) break;
     if (ev.k === 'play' && ev.p === t.p && ev.lane === t.lane && CARDS[ev.card].kind === 'unit') name = CARDS[ev.card].name;
@@ -100,7 +109,7 @@ export function mvp(d: Duel): { p: Player; card: CardId; dealt: number } | undef
   return best;
 }
 
-/** HP over the match as an ASCII chart: o for player 1, x for player 2, * where they meet. */
+/** Hull over the battle as an ASCII chart: o for player 1, x for player 2, * where they meet. */
 export function hpChart(d: Duel): string[] {
   const hist = d.hpHistory;
   const step = Math.max(1, Math.ceil(hist.length / 30));
@@ -129,7 +138,7 @@ export function laneRows(lanes: readonly (Unit | null)[]): string[] {
   lanes.forEach((u, i) => {
     const gap = i === 0 ? '    ' : '      ';
     if (!u) {
-      const blank = ['.- - - - - - - .', '               ', '    (empty)    ', '               ', "'- - - - - - - '"];
+      const blank = ['.- - - - - - - .', '               ', '    (clear)    ', '               ', "'- - - - - - - '"];
       blank.forEach((b, r) => (rows[r] += gap + pad(b, 16)));
       return;
     }
@@ -157,67 +166,67 @@ export function buildRecap(d: Duel, info: RecapInfo): PrintLine[] {
 
   push(rule('='));
   push(...bannerRows('TYPECAST').map((t) => ({ text: t, bold: true })));
-  push('');
-  push(center('a typographic card duel  -  match recap'));
+  push('', ...SHIP.map((l) => center(l.padEnd(56)).trimEnd()));
+  push(center("a starship card duel  -  captain's log"));
   push(rule('='));
-  const where = info.mode === 'online' ? `ONLINE  CODE ${formatJoinCode(info.code ?? '------')}` : 'PRACTICE VS BOT';
-  push(`  ${pad(where, 30)}${pad(stamp(info.date), 22)}${padL(`${turns} TURNS`, 24)}`);
+  const where = info.mode === 'online' ? `ONLINE  HAIL ${formatJoinCode(info.code ?? '------')}` : 'DRILL VS DRONE';
+  push(`  ${pad(where, 30)}${pad(`LOG DATE ${stamp(info.date)}`, 26)}${padL(`${turns} TURNS`, 20)}`);
   push('');
-  const vs = `${up(a.name)}   vs   ${up(b.name)}`;
+  const vs = `CAPTAIN ${up(a.name)}   vs   CAPTAIN ${up(b.name)}`;
   push({ text: center(vs), bold: true });
   push('');
   if (winner && loser) {
-    const how = d.events.some((e) => e.k === 'win' && e.reason === 'concede') ? `${up(loser.name)} conceded` : `${winner.hp} HP left`;
-    push({ text: center(`* * *  ${up(winner.name)} ${up(winner.name) === 'YOU' ? 'WIN' : 'WINS'}  * * *`).trimEnd(), bold: true });
+    const how = d.events.some((e) => e.k === 'win' && e.reason === 'concede') ? `${up(loser.name)} surrendered` : `${winner.hp} hull left`;
+    push({ text: center(`* * *  VICTORY: ${up(winner.name)}  * * *`).trimEnd(), bold: true });
     push(center(`(${how})`));
   } else {
-    push(center('match unfinished'));
+    push(center('battle unfinished'));
   }
   push(rule());
-  push({ text: '  HEALTH', bold: true });
+  push({ text: '  HULL INTEGRITY', bold: true });
   push(...hpChart(d));
   push(rule());
-  push({ text: '  TURN BY TURN', bold: true });
+  push({ text: '  LOG ENTRIES', bold: true });
   for (const t of turnSummaries(d)) {
     const head = `  T${String(t.turn).padStart(2, '0')} ${pad(up(d.sides[t.p].name), 10)} `;
     const body = wrapText(t.text, W - head.length - 1);
     body.forEach((l, i) => push((i === 0 ? head : ' '.repeat(head.length)) + l));
   }
   push(rule());
-  push({ text: '  FINAL BOARD', bold: true });
+  push({ text: '  FINAL POSITIONS', bold: true });
   push(`  ${up(b.name)}`);
   push(...laneRows(b.lanes));
   push(`  ${'- '.repeat(38)}`);
   push(...laneRows(a.lanes));
   push(`  ${up(a.name)}`);
   push(rule());
-  push({ text: `  ${pad('STATS', 28)}${padL(up(a.name), 12)}${padL(up(b.name), 12)}`, bold: true });
+  push({ text: `  ${pad('DAMAGE REPORT', 28)}${padL(up(a.name), 12)}${padL(up(b.name), 12)}`, bold: true });
   const stat = (label: string, x: number | string, y: number | string) => push(`  ${pad(label, 28)}${padL(String(x), 12)}${padL(String(y), 12)}`);
-  stat('HP left', a.hp, b.hp);
+  stat('hull left', a.hp, b.hp);
   stat('cards played', a.stats.played, b.stats.played);
-  stat('damage to opponent', a.stats.faceDamage, b.stats.faceDamage);
-  stat('units lost', a.stats.unitsLost, b.stats.unitsLost);
-  stat('HP healed', a.stats.healed, b.stats.healed);
+  stat('damage to enemy hull', a.stats.faceDamage, b.stats.faceDamage);
+  stat('crew and ships lost', a.stats.unitsLost, b.stats.unitsLost);
+  stat('hull repaired', a.stats.healed, b.stats.healed);
   const best = mvp(d);
-  if (best) push('', `  MVP  ${CARDS[best.card].name} (${up(d.sides[best.p].name)}) struck for ${best.dealt}`);
+  if (best) push('', `  COMMENDATION  ${CARDS[best.card].name} (${up(d.sides[best.p].name)}), ${best.dealt} damage dealt`);
   push(rule());
   push('', '', `     ${'_'.repeat(26)}            ${'_'.repeat(26)}`);
-  push(`     ${pad(up(a.name), 26)}            ${up(b.name)}`);
+  push(`     ${pad(`CAPTAIN ${up(a.name)}`, 26)}            CAPTAIN ${up(b.name)}`);
   push('');
-  push(center(`souvenir no. ${String(d.seed % 100000).padStart(5, '0')}  -  printed by ASCIIForge`));
+  push(center(`log no. ${String(d.seed % 100000).padStart(5, '0')}  -  printed by ASCIIForge`));
   push(center(info.url));
   return lines;
 }
 
-/** A few lines to paste into a post: who won, how fast, and the HP bars. */
+/** A few lines to paste into a post: who won, how fast, and the hull bars. */
 export function shareText(d: Duel, info: RecapInfo): string {
   const bar = (hp: number) => `${'#'.repeat(hp)}${'.'.repeat(START_HP - hp)}`;
   const [a, b] = d.sides;
   const turns = d.hpHistory.length - 1;
-  const head = d.winner === -1 ? `${a.name} vs ${b.name}` : `${d.sides[d.winner].name} beat ${d.sides[d.winner === 0 ? 1 : 0].name} in ${turns} turns`;
+  const head = d.winner === -1 ? `${a.name} vs ${b.name}` : `Captain ${d.sides[d.winner].name} beat Captain ${d.sides[d.winner === 0 ? 1 : 0].name} in ${turns} turns`;
   const n = Math.max(a.name.length, b.name.length);
   return [
-    `TYPECAST ${info.mode === 'online' ? formatJoinCode(info.code ?? '') : '(practice)'}`,
+    `TYPECAST captain's log ${info.mode === 'online' ? formatJoinCode(info.code ?? '') : '(practice)'}`,
     head,
     `${pad(a.name, n)} [${bar(a.hp)}] ${a.hp}`,
     `${pad(b.name, n)} [${bar(b.hp)}] ${b.hp}`,
