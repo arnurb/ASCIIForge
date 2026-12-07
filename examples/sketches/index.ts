@@ -18,6 +18,7 @@ import type { BuildingType } from './runestead/data';
 import { shadowCaster } from './shadow-caster';
 import { starfield } from './starfield';
 import { torchCellar } from './torch-cellar';
+import { typecast } from './typecast';
 import { makeUnspell, unspell } from './unspell';
 import { makeWickrun, wickrun } from './wickrun';
 
@@ -37,6 +38,7 @@ export interface Demo {
 }
 
 export const demos: Demo[] = [
+  { id: 'typecast', section: 'games', title: 'Typecast', blurb: 'Online card duel for two: host a match and send the 6-letter code, or practice against a bot. Fill three lanes with letterform units, then print the match as a dot-matrix souvenir on green-bar paper.', setup: typecast },
   { id: 'liars-compass', section: 'games', title: "Liar's Compass", blurb: 'Comic-panel visual novel on Harry Frankfurt\'s On Bullshit: a night-shift fact-checker learns why a liar tracks the truth and a bullshitter ignores it, then sorts the town\'s claims into true, lie and the third bin.', setup: compass },
   { id: 'ringward', section: 'games', title: 'Ringward', blurb: 'Radial tower defense: foes close in from every side on a glowing core. Fly a curved paddle around it, bat them back into each other, and buy bolt, pulse and frost towers with the shards.', setup: ringward },
   { id: 'afterglyph', section: 'games', title: 'Afterglyph', blurb: 'Rule-pushing puzzle where rules name symbols and arrive late. [#] IS PUSH moves every #, and IS 3 only takes hold three moves on, then lingers three moves after you break it.', setup: afterglyph,

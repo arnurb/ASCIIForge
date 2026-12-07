@@ -7,6 +7,8 @@ export const LAYERS: Record<string, number> = {
   input: 3,
   audio: 3,
   physics: 3,
+  net: 3,
+  print: 3,
   scene: 4,
   particles: 4,
   ui: 4,

@@ -23,6 +23,13 @@ analytics script loads and the like buttons are hidden.
 - Rate limiting: each like or play call is counted against a hash of the
   caller's IP for ten minutes (see below). Raw IPs are never stored, and the
   hashes are deleted after a day.
+- Online play (Typecast): the two players meet on a Supabase Realtime
+  broadcast channel named after the join code. Their chosen names and moves
+  pass through it (or go straight between the browsers over WebRTC once a
+  direct link opens) and are never written to the database. The browser keeps
+  the player's name and the match in progress in localStorage, so a reload
+  can resume it. This uses Realtime's public channels, which are on by default
+  (Project Settings > Realtime > "Allow public access"); no SQL is needed.
 - Nothing is sent from `localhost`, so local development does not skew counts
   (likes still work locally if you set the env vars).
 
