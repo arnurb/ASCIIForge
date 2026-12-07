@@ -63,7 +63,7 @@ The same stack as text:
 | 0 | Platform | `platform` | The only code that touches the browser. Porting the engine to another host means rewriting this folder and nothing else. |
 | 1 | Core systems | `core` | Plain building blocks with no dependencies: the game loop, math, color and random numbers. |
 | 2 | Resources | `assets` | Data the engine loads and saves: documents (maps, sprites, saves) and glyph ramps. |
-| 3 | Low-level subsystems | `render`, `input`, `audio`, `physics` | One subsystem per kind of hardware or simulation: pixels, keys and mouse, sound, collision and dynamics. |
+| 3 | Low-level subsystems | `render`, `input`, `audio`, `physics`, `net`, `print` | One subsystem per kind of hardware or simulation: pixels, keys and mouse, sound, collision and dynamics, the network, and paper. |
 | 4 | Gameplay foundations | `scene`, `particles`, `ui`, `nav`, `gameplay`, `light`, `physdraw` | Genre-neutral machinery most games need: entities, effects, menus, pathfinding, inventories, lighting, and drawing physics. |
 | 5 | Genre kits | `kits/platformer`, `kits/raycast` | Complete ways to make one kind of game, assembled from the layers below. |
 | 6 | Application | `app`, `tools` | The API a game is written against, and building blocks for editors. |
@@ -114,7 +114,8 @@ engine is plain TypeScript that also runs in Node.
 | `listenPointer(element, cols, rows, sink)` | Mouse, pen and touch mapped to cell coordinates |
 | `createAudioContext()`, `onUserGesture(target, fn)` | Web Audio, unlocked on the first key or click |
 | `defaultStore()`, `MemoryStore` | localStorage where allowed, memory elsewhere |
-| `createCanvas(parent)`, `pixelRatio()` | Canvas mounting and device pixel ratio |
+| `createCanvas(parent)`, `createOffscreenCanvas(w, h)`, `pixelRatio()` | Canvas mounting, hidden canvases for images, and device pixel ratio |
+| `openSocket(url)`, `openBroadcast(name)`, `createPeer(config)` | WebSocket, BroadcastChannel and WebRTC; undefined where missing |
 
 ### core (layer 1)
 
@@ -180,6 +181,33 @@ How the rigid body solver works, per fixed step:
 3. **Prepare.** Effective masses, a gentle push-out for overlap (Baumgarte), and bounce only on a fresh impact faster than `bounceSpeed`, never inside a resting stack. Last step's impulses are replayed (warm starting), matched by which corner touched which face.
 4. **Solve.** `iterations` passes over joints and contacts: friction first, then the normal impulse. A face-to-face contact's two points are solved together as a small 2x2 problem, so neither corner tips the body before the other pushes back. That is what lets tall towers and pyramids stand.
 5. **Integrate and sleep.** Bodies that stay slow for `sleepTime` fall asleep. A sleeping body acts as static until something hits it faster than `wakeSpeed`, or a joint partner, an impulse or a removal wakes it.
+
+### net (layer 3)
+
+Networking for two-player games. A host starts a match and gets a short join
+code; a second player joins with it. Players meet on a signaling hub, then
+talk over a direct WebRTC data channel when one opens, or through the hub
+when it does not (strict NATs, no WebRTC). The game sees the same messages
+either way.
+
+| API | What |
+| --- | --- |
+| `makeJoinCode(random)`, `parseJoinCode(typed)`, `formatJoinCode(code)` | 6-character codes without look-alikes (no 0/O, 1/I/L): `K7Q-X2M` |
+| `SignalHub`: `MemoryHub`, `LocalHub`, `SupabaseHub` | Rooms where every message reaches the other members. In-process (tests, with `offline` and `drop` to fake trouble), between tabs of one browser, or Supabase Realtime public broadcast channels spoken over a raw WebSocket (no SDK; heartbeats, reconnect with backoff) |
+| `NetSession({ hub, game, code, role, name, peerId, meta })` | Hello/welcome handshake that seats one guest (a third gets `full`) and gives a returning `peerId` its seat back; `send(body)` / `onMessage` are reliable and ordered (sequence numbers, acks, resends); `status` (`waiting`, `connected`, `peer-away`, ...) from pings; `transport` is `p2p` or `relay`; `onPeer(peer, fresh)` says when to resync after a reload |
+| `SharedLog<A>(session, { validate, entries })` | One ordered action list both players agree on: `submit(action)` commits on the host or proposes from the guest (the host validates); `onCommit` applies it. After a reload the two sides swap logs and catch up. Deterministic rules plus this log is all a turn-based game needs |
+
+### print (layer 3)
+
+Printouts in the style of a 9-pin dot-matrix printer on fanfold paper.
+
+| API | What |
+| --- | --- |
+| `PrintLine` | A line of text, or `{ text, bold, wide }` (emphasized and double-width modes) |
+| `paginate(lines, { cols, pageLines, top, bottom })` | 80 columns by 66 lines (11 inches at 6 lines per inch), margins over the perforations |
+| `toPlainText(pages)`, `toEscP(pages)` | A .txt with form feeds, or Epson ESC/P bytes (reset, 6 lpi, draft, bold, wide, form feed) to send raw to a real printer |
+| `DotFont` | The built-in 5x7 ASCII font (`FONT_5X7`) on a 7x9 pin grid; `art(ch)` shows a glyph as text |
+| `drawFanfold(ctx, pages, font, setup, style)`, `renderFanfold(...)` | Pages struck as ink dots, bold lines struck twice half a dot apart, on green-bar paper with tractor holes and perforations; one canvas per page for printing or one continuous strip for an image |
 
 ### scene (layer 4)
 

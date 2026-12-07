@@ -10,3 +10,11 @@ export function createCanvas(parent?: HTMLElement): HTMLCanvasElement {
   (parent ?? document.body).appendChild(canvas);
   return canvas;
 }
+
+/** A canvas that is not on the page, for drawing images to save or print. */
+export function createOffscreenCanvas(width: number, height: number): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = width;
+  canvas.height = height;
+  return canvas;
+}
