@@ -13,6 +13,7 @@ import { defaultTarget } from '../platform/keyboard';
 import { Canvas2DRenderer } from '../render/backends/canvas2d';
 import { TextRenderer } from '../render/backends/text';
 import type { Credits } from '../ui/credits';
+import { Splash } from '../brand/splash';
 
 export interface SketchOptions {
   cols?: number;
@@ -35,6 +36,12 @@ export interface SketchOptions {
   autostart?: boolean;
   /** Who made the game, for its pause menu's Credits screen (see g.credits). */
   credits?: Credits;
+  /**
+   * Browser only. Open with the animated "Made with ASCIIForge" intro (any key
+   * or click skips it). Default on for interactive sketches, off for previews
+   * and headless runs.
+   */
+  splash?: boolean;
 }
 
 /**
@@ -230,11 +237,19 @@ export function sketch(options: SketchOptions, setup: SketchSetup, parent?: HTML
     g.pointer.attach(canvas, g.cols, g.rows);
   }
   setup(g);
+  // The intro runs first; the game's own update and draw start once it ends.
+  const intro = (options.splash ?? interactive) ? new Splash(g.cols, g.rows) : undefined;
   const loop = new FixedStepLoop(
     {
-      update: (dt) => g._step(dt),
+      update: (dt) => {
+        if (intro?.update(dt, g)) {
+          g.input.endStep();
+          g.pointer.endStep();
+        } else g._step(dt);
+      },
       render: () => {
-        g._draw();
+        if (intro && !intro.done) intro.draw(g.buffer);
+        else g._draw();
         renderer.present();
       },
     },

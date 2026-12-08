@@ -27,7 +27,8 @@ if (params.get('art') === '1') {
 }
 if (mapName) document.getElementById('title')!.textContent = `/ ${demo.title} / ${map ? mapName : `map "${mapName}" not found`}`;
 const setup = demo.load && (map || art) ? demo.load(map, art) : demo.setup;
-const handle = sketch({ cols: 80, rows: 45, fontSize: 14, credits: demo.credits }, setup, document.getElementById('stage')!);
+// ?splash=0 skips the 'Made with ASCIIForge' intro (for screenshots and smoke tests).
+const handle = sketch({ cols: 80, rows: 45, fontSize: 14, credits: demo.credits, splash: params.get('splash') !== '0' }, setup, document.getElementById('stage')!);
 // Who made it, under the game (also in the pause menu's Credits screen).
 document.getElementById('credits')!.textContent = creditsSummary(demo.credits, '  ·  ');
 // For smoke tests and debugging from the console.

@@ -1,16 +1,21 @@
-import { type Color, CellBuffer, type SketchSetup, banner, bannerWidth, rgb } from '../../src';
+import { type Color, CellBuffer, LOGO_PERIOD, LOGO_STRIKE_AT, type SketchSetup, banner, bannerWidth, drawMark, markLayout, rgb } from '../../src';
 
 export const BANNER_TEXT = 'ASCIIFORGE';
-export const BANNER_COLS = 84;
-export const BANNER_ROWS = 11;
-
-/** Top row of the lettering. Embers rise through the rows above it. */
-const TOP = 4;
-const LETTER_ROWS = 5;
-const ANVIL_ROW = TOP + LETTER_ROWS + 1;
 const OPTIONS = { ink: 'self', scaleX: 2, scaleY: 1 } as const;
-/** Seconds between hammer strikes. */
-const STRIKE_EVERY = 3.2;
+/** The logo mark (cube and hammer) to the left of the name: half the cube's width in cells. */
+const MARK_SIZE = 7;
+const MARK = markLayout(1, 0, MARK_SIZE);
+/** Columns between the mark and the lettering. */
+const GAP = 3;
+const TEXT_LEFT = MARK.left + MARK.width + GAP;
+export const BANNER_COLS = TEXT_LEFT + bannerWidth(BANNER_TEXT, OPTIONS) + 3;
+export const BANNER_ROWS = MARK.height;
+
+const LETTER_ROWS = 5;
+/** The anvil runs under the cube and the word; the cube sits on it. */
+const ANVIL_ROW = Math.floor(MARK.cy + (1.15 * MARK_SIZE) / 2 - 0.3) + 1;
+/** Top row of the lettering, just above the anvil. Embers rise through the rows above it. */
+const TOP = ANVIL_ROW - LETTER_ROWS - 1;
 const EMBER_GLYPHS = [...".'`:+*"];
 
 /** Heat in [0, 1] to a forge color: dull red, red, orange, yellow, white. */
@@ -45,13 +50,15 @@ interface Ember {
 }
 
 /**
- * The landing page header: ASCIIFORGE in banner letters made of themselves,
- * glowing like metal in a forge, with a hammer strike that sweeps a white-hot
- * flash across the word and throws sparks.
+ * The landing page header: the logo's cube and hammer on the left, and
+ * ASCIIFORGE in banner letters made of themselves, glowing like metal in a
+ * forge. Each time the hammer lands on the cube, a white-hot flash sweeps
+ * across the word and throws sparks.
  */
 export const forgeBanner: SketchSetup = (g) => {
   const width = bannerWidth(BANNER_TEXT, OPTIONS);
-  const left = Math.floor((g.cols - width) / 2);
+  const left = TEXT_LEFT;
+  const anvilLeft = MARK.left + 1;
 
   // Which cells the lettering covers, worked out once in a scratch buffer.
   const scratch = new CellBuffer(g.cols, g.rows);
@@ -70,8 +77,9 @@ export const forgeBanner: SketchSetup = (g) => {
   }
 
   const embers: Ember[] = [];
-  let strikeX = left - 20;
-  let sinceStrike = STRIKE_EVERY - 0.6;
+  let strikeX = -1000;
+  /** Which hammer strike the flash last swept for. */
+  let lastStrike = Math.floor((g.time - LOGO_STRIKE_AT) / LOGO_PERIOD);
 
   const spark = (x: number, y: number, speed: number) => {
     embers.push({
@@ -85,10 +93,11 @@ export const forgeBanner: SketchSetup = (g) => {
   };
 
   g.update = (dt) => {
-    sinceStrike += dt;
-    if (sinceStrike >= STRIKE_EVERY) {
-      sinceStrike = 0;
-      strikeX = left - 6;
+    // The flash starts from the cube the moment the hammer lands.
+    const strike = Math.floor((g.time - LOGO_STRIKE_AT) / LOGO_PERIOD);
+    if (strike !== lastStrike) {
+      lastStrike = strike;
+      strikeX = MARK.cx;
     }
     // The flash travels across the word in about a second.
     strikeX += dt * (width + 12) * 1.1;
@@ -115,6 +124,8 @@ export const forgeBanner: SketchSetup = (g) => {
     g.clear();
     const t = g.time;
 
+    drawMark(g.buffer, MARK.cx, MARK.cy, { size: MARK_SIZE, time: t, floor: false, embers: false });
+
     for (const c of lit) {
       const wave = 0.18 * Math.sin(c.x * 0.23 + t * 1.6) * Math.cos(c.y * 1.1 - t * 0.9);
       const depth = 0.12 * ((c.y - TOP) / (LETTER_ROWS - 1));
@@ -124,7 +135,7 @@ export const forgeBanner: SketchSetup = (g) => {
     }
 
     // The anvil: a steel bar that glows where the hammer lands.
-    for (let x = left - 2; x < left + width + 2; x++) {
+    for (let x = anvilLeft; x < left + width + 2; x++) {
       const dx = x - strikeX;
       const glow = Math.exp(-(dx * dx) / 40);
       const steel = 70 + Math.round(40 * glow);

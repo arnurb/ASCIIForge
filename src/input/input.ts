@@ -61,6 +61,11 @@ export class Input {
     return this.any(action, this.pressedThisStep);
   }
 
+  /** Any key at all went down during the current simulation step. */
+  anyPressed(): boolean {
+    return this.pressedThisStep.size > 0;
+  }
+
   /** Action went up during the current simulation step. */
   released(action: string): boolean {
     return this.any(action, this.releasedThisStep);

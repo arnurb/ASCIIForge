@@ -22,7 +22,7 @@ canvas.asciiforge { display: block; image-rendering: pixelated; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .landing main { max-width: 1240px; margin: 0 auto; }
 .hero { padding: 28px 20px 8px; text-align: center; }
-.banner { max-width: 840px; margin: 0 auto; }
+.banner { max-width: 980px; margin: 0 auto; }
 .tagline { color: var(--muted); margin: 6px 0 0; letter-spacing: 0.04em; }
 .tool-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 18px 0 0; }
 .tile-section { scroll-margin-top: 16px; }

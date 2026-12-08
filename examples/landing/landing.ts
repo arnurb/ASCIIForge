@@ -29,8 +29,8 @@ function mount(
   return handle;
 }
 
-// Header: the ASCIIFORGE banner, live.
-const header = mount(document.getElementById('banner')!, BANNER_COLS, BANNER_ROWS, 16, forgeBanner, 150, hex('#0b0d10'));
+// Header: the logo's cube and hammer beside the ASCIIFORGE banner, live. Warmed up to just after a strike.
+const header = mount(document.getElementById('banner')!, BANNER_COLS, BANNER_ROWS, 16, forgeBanner, 100, hex('#0b0d10'));
 
 const TILE_ROLES = ['Design', 'Testing', 'Review'];
 
