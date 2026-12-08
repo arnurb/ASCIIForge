@@ -4,4 +4,5 @@ export * from './backends/text';
 export * from './cell-buffer';
 export * from './pixels';
 export type * from './renderer';
+export * from './svg';
 export * from './text';
