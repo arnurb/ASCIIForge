@@ -57,7 +57,9 @@ for (const d of demos) {
   if (like) actions.append(like);
   li.append(actions);
   list.append(li);
-  previews.set(screen, mount(screen, 80, 45, 8, d.setup, 240));
+  // Finer games shrink their font so every tile is the same width.
+  const size = d.screen ?? { cols: 80, rows: 45 };
+  previews.set(screen, mount(screen, size.cols, size.rows, (8 * 80) / size.cols, d.setup, 240));
 }
 
 /** Design, testing and review credits for a tile; the full list is in the tooltip, the pause menu and under the game. */

@@ -167,3 +167,162 @@ grant execute on function public.like_counts() to anon, authenticated;
 grant execute on function public.set_like(text, uuid, boolean) to anon, authenticated;
 grant execute on function public.log_event(text, text, integer) to anon, authenticated;
 grant execute on function public.admin_stats(integer) to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- Glyphotype photo gallery.
+--
+-- Players send photos (text snapshots: glyphs + run-length coded colors, no
+-- image files). A photo waits as 'pending' until an admin approves it on the
+-- admin page; only approved photos are listed or voted on. Votes come from
+-- the "which photo do you prefer" minigame and move an Elo rating per photo.
+
+create table if not exists public.photos (
+  id         uuid        primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  status     text        not null default 'pending' check (status in ('pending', 'approved', 'rejected')),
+  author     text        not null default '' check (author ~ '^[A-Za-z0-9 _.-]{0,24}$'),
+  scene      text        not null check (scene ~ '^[a-z0-9-]{1,24}$'),
+  title      text        not null check (title ~ '^[A-Za-z0-9 ,.''!?&-]{1,48}$'),
+  score      integer     not null check (score between 0 and 100),
+  parts      jsonb       not null,
+  cols       integer     not null check (cols between 8 and 200),
+  rows       integer     not null check (rows between 4 and 80),
+  glyphs     text        not null,
+  colors     text        not null check (char_length(colors) <= 60000 and colors ~ '^[0-9a-v*]+\|[0-9a-v*]+$'),
+  rating     real        not null default 1500,
+  votes      integer     not null default 0,
+  check (char_length(glyphs) = cols * rows and glyphs ~ '^[ -~]+$')
+);
+create index if not exists photos_status_rating on public.photos (status, rating desc);
+create index if not exists photos_status_created on public.photos (status, created_at desc);
+
+create table if not exists public.photo_votes (
+  voter      uuid        not null,
+  a          uuid        not null references public.photos (id) on delete cascade,
+  b          uuid        not null references public.photos (id) on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (voter, a, b),
+  check (a < b)
+);
+
+alter table public.photos      enable row level security;
+alter table public.photo_votes enable row level security;
+revoke all on public.photos, public.photo_votes from anon, authenticated;
+
+create or replace function public.is_admin()
+returns boolean
+language sql stable security definer set search_path = public as $$
+  select exists (select 1 from admins where lower(email) = lower(auth.jwt() ->> 'email'));
+$$;
+
+-- Send a photo to the gallery. It waits for review. Returns its id.
+create or replace function public.submit_photo(
+  p_author text, p_scene text, p_title text, p_score integer, p_parts jsonb,
+  p_cols integer, p_rows integer, p_glyphs text, p_colors text)
+returns uuid
+language plpgsql security definer set search_path = public as $$
+declare
+  new_id uuid;
+begin
+  perform throttle_hit('photo', 12, interval '1 hour');
+  perform throttle_hit('photo-all', 400, interval '1 day', true);
+  if (select count(*) from photos where status = 'pending') >= 500 then
+    raise exception 'the review queue is full, try again later' using errcode = 'PT429';
+  end if;
+  if jsonb_typeof(p_parts) <> 'object' or char_length(p_parts::text) > 400 then
+    raise exception 'bad photo scores';
+  end if;
+  insert into photos (author, scene, title, score, parts, cols, rows, glyphs, colors)
+    values (coalesce(trim(p_author), ''), p_scene, p_title, p_score, p_parts, p_cols, p_rows, p_glyphs, p_colors)
+    returning id into new_id;
+  return new_id;
+end;
+$$;
+
+-- Approved photos, by 'rating', 'new' or 'score'. Public.
+create or replace function public.gallery_photos(p_sort text default 'rating', p_limit integer default 24, p_offset integer default 0)
+returns table (id uuid, created_at timestamptz, author text, scene text, title text, score integer, parts jsonb,
+               cols integer, rows integer, glyphs text, colors text, rating real, votes integer)
+language sql stable security definer set search_path = public as $$
+  select id, created_at, author, scene, title, score, parts, cols, rows, glyphs, colors, rating, votes
+  from photos where status = 'approved'
+  order by case when p_sort = 'new' then extract(epoch from created_at)
+                when p_sort = 'score' then score
+                else rating end desc, created_at desc
+  limit greatest(1, least(p_limit, 48)) offset greatest(0, least(p_offset, 10000));
+$$;
+
+-- Review state of photos this browser sent (it keeps their ids). Public.
+create or replace function public.photo_status(p_ids uuid[])
+returns table (id uuid, status text, rating real, votes integer)
+language sql stable security definer set search_path = public as $$
+  select id, status, rating, votes from photos where id = any (p_ids[1:60]);
+$$;
+
+-- One "I prefer this one" choice between two approved photos. Moves their
+-- Elo ratings; each browser counts once per pair. Returns the new ratings.
+create or replace function public.vote_photos(p_winner uuid, p_loser uuid, p_voter uuid)
+returns table (winner real, loser real)
+language plpgsql security definer set search_path = public as $$
+declare
+  rw real;
+  rl real;
+  e  real;
+  k  real := 24;
+begin
+  perform throttle_hit('vote', 200, interval '10 minutes');
+  perform throttle_hit('vote-all', 20000, interval '1 hour', true);
+  if p_winner = p_loser then raise exception 'pick two different photos'; end if;
+  select rating into rw from photos where id = p_winner and status = 'approved' for update;
+  select rating into rl from photos where id = p_loser and status = 'approved' for update;
+  if rw is null or rl is null then raise exception 'photo not found'; end if;
+  insert into photo_votes (voter, a, b) values (p_voter, least(p_winner, p_loser), greatest(p_winner, p_loser))
+    on conflict do nothing;
+  if found then
+    e := 1 / (1 + power(10, (rl - rw) / 400));
+    rw := rw + k * (1 - e);
+    rl := rl - k * (1 - e);
+    update photos set rating = rw, votes = votes + 1 where id = p_winner;
+    update photos set rating = rl, votes = votes + 1 where id = p_loser;
+  end if;
+  return query select rw, rl;
+end;
+$$;
+
+-- Admin review queue and decisions.
+create or replace function public.admin_photos(p_status text default 'pending')
+returns table (id uuid, created_at timestamptz, status text, author text, scene text, title text, score integer,
+               cols integer, rows integer, glyphs text, colors text, rating real, votes integer)
+language plpgsql stable security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'not an admin' using errcode = '42501'; end if;
+  return query select p.id, p.created_at, p.status, p.author, p.scene, p.title, p.score, p.cols, p.rows, p.glyphs, p.colors, p.rating, p.votes
+    from photos p where p.status = p_status order by p.created_at desc limit 60;
+end;
+$$;
+
+-- Approve, reject, or ('delete') remove a photo for good.
+create or replace function public.admin_review_photo(p_id uuid, p_status text)
+returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not is_admin() then raise exception 'not an admin' using errcode = '42501'; end if;
+  if p_status = 'delete' then
+    delete from photos where id = p_id;
+  elsif p_status in ('pending', 'approved', 'rejected') then
+    update photos set status = p_status where id = p_id;
+  else
+    raise exception 'unknown status %', p_status;
+  end if;
+end;
+$$;
+
+revoke all on function public.is_admin() from public, anon;
+revoke all on function public.admin_photos(text) from public, anon;
+revoke all on function public.admin_review_photo(uuid, text) from public, anon;
+grant execute on function public.submit_photo(text, text, text, integer, jsonb, integer, integer, text, text) to anon, authenticated;
+grant execute on function public.gallery_photos(text, integer, integer) to anon, authenticated;
+grant execute on function public.photo_status(uuid[]) to anon, authenticated;
+grant execute on function public.vote_photos(uuid, uuid, uuid) to anon, authenticated;
+grant execute on function public.admin_photos(text) to authenticated;
+grant execute on function public.admin_review_photo(uuid, text) to authenticated;

@@ -2,4 +2,5 @@
 export * from './color';
 export * from './loop';
 export * from './math';
+export * from './noise';
 export * from './random';

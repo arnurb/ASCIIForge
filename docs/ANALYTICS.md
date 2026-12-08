@@ -76,6 +76,21 @@ VITE_SUPABASE_URL=https://xxxx.supabase.co
 VITE_SUPABASE_ANON_KEY=sb_publishable_...
 ```
 
+### 3. Glyphotype photo gallery
+
+The gallery tables and functions are in the same `supabase/schema.sql`. After
+pulling a version that adds them, run the whole file again in the SQL editor
+(it is safe to re-run). Then:
+
+- Players send photos from the album in the game (U). Each one waits as
+  `pending`; nothing shows publicly until you approve it.
+- Review on the admin page, under "glyphotype photos waiting for review":
+  approve, reject (hidden, kept) or delete.
+- Approved photos appear on `examples/gallery.html` and in the taste test,
+  whose picks move each photo's Elo rating (one vote per browser per pair).
+- Limits: 12 photos per hour per visitor, 400 a day site-wide, 500 pending at
+  most; 200 votes per 10 minutes per visitor.
+
 ## Why the publishable key is safe to publish
 
 The publishable (anon) key can only call three functions: `like_counts`, `set_like` and
@@ -90,6 +105,8 @@ Bots are slowed by rate limits inside the functions (`throttle_hit` in
 | --- | --- | --- |
 | `set_like` | 30 per 10 minutes | 2,000 per hour |
 | `log_event` | 120 per 10 minutes | 20,000 per hour |
+| `submit_photo` | 12 per hour | 400 per day (and 500 pending) |
+| `vote_photos` | 200 per 10 minutes | 20,000 per hour |
 
 The IP comes from Cloudflare's `cf-connecting-ip` header (or the last
 `x-forwarded-for` entry, which Supabase's proxy adds), so a client cannot dodge
@@ -113,6 +130,8 @@ keeps it awake; if it pauses, press Restore in the dashboard.
 | `play` | Supabase `events` | a game or demo is opened |
 | `session` + seconds | Supabase `events` | the game tab is hidden or closed |
 | `like` / `unlike` | Supabase `likes` + `events` | like button |
+| Glyphotype photo | Supabase `photos` | the player sends a photo from the album: the picture as text, title, scores, optional name |
+| Glyphotype vote | Supabase `photo_votes` | a taste-test pick between two gallery photos, with a random per-browser id |
 
 Code: `examples/site/` (config, tiny REST client, likes, analytics) and
 `examples/admin/` (dashboard).

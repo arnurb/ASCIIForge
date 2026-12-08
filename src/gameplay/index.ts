@@ -2,3 +2,4 @@
 export * from './hints';
 export * from './inventory';
 export * from './progress';
+export * from './preference';

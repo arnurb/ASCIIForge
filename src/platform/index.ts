@@ -10,4 +10,5 @@ export { cancelFrame, hasFrames, now, requestFrame } from './frames';
 export { defaultTarget, type KeySink, listenKeys } from './keyboard';
 export { createPeer, openBroadcast, openSocket, wallClock } from './net';
 export { listenPointer, type PointerSink } from './pointer';
+export { canvasToBlob, downloadBlob, openTab, shareFile } from './share';
 export { defaultStore, type KeyValueStore, MemoryStore } from './storage';

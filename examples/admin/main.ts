@@ -1,4 +1,6 @@
+import { CellBuffer, drawSnapshot, renderImage } from '../../src';
 import { config, hasBackend } from '../site/config';
+import { PhotoGallery, snapOf } from '../site/photos';
 import { BackendError, authHeaders, rpc } from '../site/supabase';
 import { REPO, loadSubmissions } from './submissions';
 import { type Session, type Stats, dailyChart, duration, itemName, itemTable, parseAuthHash } from './view';
@@ -126,7 +128,52 @@ async function showStats(s: Session) {
     pre(recent.length ? recent : ['nothing yet']),
     heading('community games waiting for review'),
     submissionsBox(),
+    heading('glyphotype photos waiting for review'),
+    photosBox(s.token),
   );
+}
+
+/** Photos players sent to the Glyphotype gallery: approve to publish, reject to hide, delete to remove. */
+function photosBox(token: string): HTMLElement {
+  const box = el('div', { className: 'admin-submissions' }, note('loading...'));
+  const gallery = new PhotoGallery(config);
+  const load = () =>
+    gallery
+      .review(token, 'pending')
+      .then((rows) => {
+        if (!rows.length) return box.replaceChildren(note('None right now.'));
+        box.replaceChildren(
+          el(
+            'div',
+            { className: 'admin-photos' },
+            ...rows.map((p) => {
+              const buf = new CellBuffer(p.cols, p.rows);
+              let src = '';
+              try {
+                drawSnapshot(buf, snapOf(p));
+                src = renderImage(buf, { fontSize: 4 }).toDataURL('image/png');
+              } catch {
+                /* damaged */
+              }
+              const act = (label: string, status: 'approved' | 'rejected' | 'delete') =>
+                button(label, () => {
+                  void gallery.decide(token, p.id, status).then(load, (e: Error) => box.prepend(note(`Could not ${label}: ${e.message}`)));
+                });
+              return el(
+                'div',
+                { className: 'admin-photo' },
+                el('img', { src, alt: p.title }),
+                el('p', {}, `${p.title} · ${p.scene} · score ${p.score} · by ${p.author || 'anonymous'} · ${new Date(p.created_at).toLocaleString()}`),
+                el('p', { className: 'admin-actions' }, act('approve', 'approved'), act('reject', 'rejected'), act('delete', 'delete')),
+              );
+            }),
+          ),
+          note('Approved photos show in the gallery and the taste test. Check names and the picture itself.'),
+        );
+      })
+      .catch((e: unknown) => box.replaceChildren(note(`Could not load photos: ${(e as Error).message}. Re-run supabase/schema.sql if the photo functions are missing.`)));
+  void load();
+  return box;
 }
 
 /** Open "Community game: ..." pull requests. Approve one by merging it on GitHub. */

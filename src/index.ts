@@ -29,6 +29,7 @@ export * as platform from './platform';
 export * from './print';
 export * from './render';
 export * from './scene';
+export * from './sdf';
 export * from './tools';
 export * from './ui';
 export * from './voxel';
