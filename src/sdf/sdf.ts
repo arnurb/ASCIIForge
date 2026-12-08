@@ -152,8 +152,13 @@ export function shapeCell(sdf: Sdf, x: number, y: number, cw: number, ch: number
   const ex = cw * 0.5;
   const ey = ch * 0.5;
   // Gradient in shape units, then per cell (screen) units.
-  const gx = (sdf(x + ex, y) - sdf(x - ex, y)) / (2 * ex);
-  const gy = (sdf(x, y + ey) - sdf(x, y - ey)) / (2 * ey);
+  let gx = (sdf(x + ex, y) - sdf(x - ex, y)) / (2 * ex);
+  let gy = (sdf(x, y + ey) - sdf(x, y - ey)) / (2 * ey);
+  if (Math.hypot(gx, gy) < 0.3) {
+    // Centred on a thin part the two sides cancel: look one way instead.
+    gx = (sdf(x + ex, y) - d) / ex;
+    gy = (sdf(x, y + ey) - d) / ey;
+  }
   let sx = gx * cw;
   let sy = gy * ch;
   const len = Math.hypot(sx, sy) || 1;

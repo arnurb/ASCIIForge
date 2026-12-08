@@ -206,7 +206,11 @@ export function scoreShot(f: Frame, built: Built, a: Assignment | undefined, t: 
   }
   let total = wsumAll ? sum / wsumAll : 0;
   if (visible === 0) total *= 0.3;
-  for (const other of a?.with ?? []) if (!counts.get(other)) total *= 0.6;
+  for (const other of a?.with ?? []) {
+    if (counts.get(other)) continue;
+    total *= 0.7;
+    notes.push([-1, `the brief wants the ${built.subjects.find((s) => s.id === other)?.name ?? 'other subject'} in the picture too`]);
+  }
   notes.sort((p, q) => p[0] - q[0]);
   return { total: Math.round(total), parts, subject: visible > 0 ? subject : 0, notes: notes.map((x) => x[1]) };
 }

@@ -29,7 +29,8 @@ const dec = (s: string, i: number, n: number) => {
 };
 
 /** 8-bit-per-channel color to 15 bits (5 per channel). */
-const pack15 = (c: number) => (((c >>> 27) & 31) << 10) | (((c >>> 19) & 31) << 5) | ((c >>> 11) & 31);
+const q5 = (v: number) => Math.round((v * 31) / 255);
+const pack15 = (c: number) => (q5((c >>> 24) & 255) << 10) | (q5((c >>> 16) & 255) << 5) | q5((c >>> 8) & 255);
 const unpack15 = (v: number) => {
   const ch = (x: number) => Math.round((x * 255) / 31);
   return rgb(ch((v >> 10) & 31), ch((v >> 5) & 31), ch(v & 31));

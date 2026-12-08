@@ -42,8 +42,20 @@ const shore = (x: number) => 7 + 30 * smoothstep(-6, -16, x) * smoothstep(-48, -
 
 function build(seed: number, w: number, h: number): Built {
   const reflection = mirrorFrame(w, h);
-  const sunA = -0.05 + (hash3(seed, 1) - 0.5) * 0.2;
-  const sunV = (t: number) => -0.02 + ((t * 0.0009) % 0.12);
+  const farH = (x: number) => 120 + 560 * ridge1(x / 1100 + seed * 0.37, seed);
+  const midH = (x: number) => 40 + 220 * ridge1(x / 520 + 3.1 + seed * 0.11, seed + 2, 4) + pines(seed + 9, 9, 14, x) * 0.6;
+  // The sun rises in the lowest gap between the peaks near the middle of the view.
+  const skyline = (a: number) => Math.max((farH(a * 2600) - 1.7) / 2600, (midH(a * 900) - 1.7) / 900);
+  let sunA = 0;
+  let gap = Infinity;
+  for (let a = -0.45; a <= 0.45; a += 0.005) {
+    const hgt = Math.max(skyline(a - 0.03), skyline(a), skyline(a + 0.03)) + Math.abs(a) * 0.05 + hash3(Math.round(a * 200), seed) * 0.01;
+    if (hgt < gap) {
+      gap = hgt;
+      sunA = a;
+    }
+  }
+  const sunV = (t: number) => gap - 0.01 + ((t * 0.0009) % 0.12);
   const sunGlow = (a: number, v: number, t: number) => {
     const d = Math.hypot((a - sunA) * 0.8, v - sunV(t));
     return Math.exp(-d * 9) * 0.9 + Math.exp(-d * 40) * 1.4;
@@ -77,7 +89,7 @@ function build(seed: number, w: number, h: number): Built {
 
   // Far snow range, catching the low sun on its right faces.
   const far = new RidgeLayer(2600, {
-    height: (x) => 120 + 560 * ridge1(x / 1100 + seed * 0.37, seed),
+    height: farH,
     body: (x, y, below, slope) => {
       const snow = smoothstep(330, 420, y + noise1(x / 40, seed) * 60);
       const lit = slope < 0 ? 1.05 : 0.7;
@@ -96,7 +108,7 @@ function build(seed: number, w: number, h: number): Built {
 
   // Middle range, darker and wooded.
   const mid = new RidgeLayer(900, {
-    height: (x) => 40 + 220 * ridge1(x / 520 + 3.1 + seed * 0.11, seed + 2, 4) + pines(seed + 9, 9, 14, x) * 0.6,
+    height: midH,
     body: (_x, _y, below, slope) => mix(hexc('#3b3d66'), hexc('#2a2c4c'), Math.min(1, below / 160)).map((k) => k * (slope < 0 ? 1.08 : 0.86)) as RGB,
     rim: hexc('#9a8ab8'),
     texture: (x, y, b, fine) => (b < 60 && hash3(Math.floor(x / fine), Math.floor(y / fine), 21) < 0.12 ? G('^') : 32),

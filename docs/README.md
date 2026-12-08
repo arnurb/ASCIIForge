@@ -117,6 +117,7 @@ engine is plain TypeScript that also runs in Node.
 | `defaultStore()`, `MemoryStore` | localStorage where allowed, memory elsewhere |
 | `createCanvas(parent)`, `createOffscreenCanvas(w, h)`, `pixelRatio()` | Canvas mounting, hidden canvases for images, and device pixel ratio |
 | `openSocket(url)`, `openBroadcast(name)`, `createPeer(config)` | WebSocket, BroadcastChannel and WebRTC; undefined where missing |
+| `canvasToBlob(canvas)`, `downloadBlob(blob, name)`, `shareFile(blob, name, text)` | Save a picture, or open the system share sheet with it (falls back to a download) |
 
 ### core (layer 1)
 
@@ -126,6 +127,7 @@ engine is plain TypeScript that also runs in Node.
 | `rgb`, `hsl`, `hex`, `named`, `shade`, `alpha` | Colors are packed 32-bit RGBA numbers |
 | `Random` | Seeded: `next()`, `range(a, b)`, `int(a, b)`, `pick(list)` |
 | `clamp`, `angleDelta` | Small math helpers |
+| `hash3`, `noise1`, `noise2`, `fbm1`, `fbm2`, `ridge1` | Deterministic hash and value noise for generative art: same seed, same landscape on every machine. `ridge1` gives sharp mountain crests |
 
 ### assets (layer 2)
 
@@ -145,6 +147,8 @@ engine is plain TypeScript that also runs in Node.
 | `Canvas2DRenderer` | Browser backend with dirty-cell redraw |
 | `TextRenderer` | Headless backend; `text` is the last frame as plain text |
 | `bufferToSvg(buf, { cell, background, radius })` | A frame as an SVG of real text glyphs, for icons and print (the favicon is one) |
+| `renderImage(buf, { fontSize })` | Draw a buffer once onto an offscreen canvas, to save or share as a PNG (browser only) |
+| `takeSnapshot(buf, x, y, w, h)`, `drawSnapshot(buf, snap, x, y)`, `isSnapshot` | A region as compact text: glyphs plus 15-bit colors, run-length coded (`encodeColors`, `decodeColors`). A 160 x 54 picture is a few kB, so pictures can live in localStorage or a database as plain text |
 
 ### input (layer 3)
 
@@ -253,6 +257,8 @@ Printouts in the style of a 9-pin dot-matrix printer on fanfold paper.
 | `Inventory` | Counted items with caps: `canAfford(cost)`, `spend`, `missing`, `refund`, change listeners |
 | `HintLadder` | Progressive puzzle hints: `reveal()` one at a time, `current`, `label` ("hint 2/3"), and `stuck` when time on the level or failures (`tick(dt)`, `fail()`) say it is time to offer the next one |
 | `LevelProgress` | Which levels are solved, saved between visits: `mark(i)`, `has(i)`, `firstUnsolved(total)`, `reset()`; never throws when storage is blocked |
+| `EloRatings` | Ratings from "this one or that one" picks (an online Bradley-Terry fit): `update(winner, loser)`, `expected(a, b)`, `ranked()`, JSON round trip |
+| `PairwiseModel` | A Bradley-Terry model over item features, learned by logistic regression on each pick's feature difference: `update(a, b, aWins)`, `predict`, `utility`, `weights`, `accuracy`. Its weights say what the chooser values |
 
 ### light (layer 4)
 
@@ -324,6 +330,29 @@ for (const box of colliders(mergeCells(project(grid, view)), grid.h)) world.add(
 const cam = new Camera3D();
 cam.yaw = view.yaw; // swing this between two views to animate a turn
 drawVoxels(g.buffer, grid, cam, { style: () => ({ art: ['#==#', '#==#'], fg: stone }) });
+```
+
+### sdf (layer 4)
+
+Signed distance shapes drawn as ASCII art. A shape is a function giving the
+distance to its edge (negative inside). Sampled once per cell it gives how
+much of the cell is covered and which way the edge runs, which picks a
+stroke (`_ - / \ | ( )`) for outline cells; thin parts (legs, masts) get a
+line glyph along them. Shapes scale to any size, so a subject stays crisp
+under a zoom lens. Glyphotype's animals, boats and buildings are drawn this way.
+
+| API | What |
+| --- | --- |
+| `sdCircle`, `sdBox`, `sdEllipse`, `sdCapsule`, `sdTaper`, `sdTriangle`, `smoothUnion` | Primitives and a soft union; combine with `Math.min` / `Math.max` |
+| `shapeCell(sdf, x, y, cw, ch, out)`, `newShapeCell()` | Sample a shape over one cell of size `cw x ch` (shape units): `coverage`, screen-space edge normal, and a stroke `glyph` (0 when fully inside or outside) |
+| `strokeGlyph(nx, ny, coverage)`, `lineGlyph(nx, ny)` | The stroke for an edge or a thin line with a given normal |
+
+```ts
+const stag = (x: number, y: number) => Math.min(sdEllipse(x, y - 1.2, 0.8, 0.35), sdCapsule(x, y, 0.5, 1.1, 0.5, 0, 0.06));
+const c = newShapeCell();
+shapeCell(stag, wx, wy, cellW, cellH, c);
+if (c.coverage >= 0.9) fillInterior();
+else if (c.glyph) buf.set(x, y, c.glyph, rim);
 ```
 
 ### brand (layer 4)

@@ -274,6 +274,6 @@ export const veil: SceneDef = {
   assignments: [
     { title: 'Curtains of light', brief: 'The aurora over the cabin, doubled in the ice. Keep the horizon low and level.', subject: AURORA, fill: [0.08, 0.45], weights: { horizon: 2, exposure: 1.5, depth: 1.5, focus: 0, thirds: 0.5 }, with: [CABIN] },
     { title: 'The howl', brief: 'The wolf on its boulder with its head thrown back.', subject: WOLF, fill: [0.01, 0.1], weights: { moment: 2.5, focus: 2, thirds: 1 } },
-    { title: 'Lit window', brief: 'The cabin at the tree line, sharp, the aurora behind it.', subject: CABIN, fill: [0.01, 0.12], weights: { focus: 2, thirds: 1.5, balance: 1 }, with: [AURORA] },
+    { title: 'Lit window', brief: 'The cabin at the tree line, sharp, the aurora behind it.', subject: CABIN, fill: [0.002, 0.03], weights: { focus: 2, thirds: 1.5, balance: 1 }, with: [AURORA] },
   ],
 };

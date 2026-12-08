@@ -79,12 +79,12 @@ describe('credits', () => {
   });
 
   /** Keys that get from each game's title into play. Small visual demos have no pause menu: their credits are on the page. */
-  const START: Record<string, string[]> = { pong: ['Enter', 'Digit1'], turnstone: ['Enter', 'Enter'], afterglyph: ['Enter', 'Enter'], unspell: ['Enter', 'Enter'], typecast: ['KeyP'] };
+  const START: Record<string, string[]> = { pong: ['Enter', 'Digit1'], turnstone: ['Enter', 'Enter'], afterglyph: ['Enter', 'Enter'], unspell: ['Enter', 'Enter'], typecast: ['KeyP'], glyphotype: ['Enter', 'Enter', 'Enter'] };
   const NO_PAUSE = new Set(['cube', 'plasma', 'starfield', 'rain']);
 
   for (const d of demos.filter((d) => !NO_PAUSE.has(d.id))) {
     it(`${d.id}: its pause menu shows its credits`, () => {
-      const { g, loop } = headless({ cols: 80, rows: 45, seed: 1, credits: d.credits }, d.setup);
+      const { g, loop } = headless({ cols: d.screen?.cols ?? 80, rows: d.screen?.rows ?? 45, seed: 1, credits: d.credits }, d.setup);
       loop.step(5);
       for (const k of START[d.id] ?? ['Enter']) tap(g, loop, k);
       loop.step(60);

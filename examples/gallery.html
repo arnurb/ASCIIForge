@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <title>Glyphotype gallery · ASCIIForge</title>
+    <meta name="description" content="Photos taken by Glyphotype players in generative ASCII landscapes, rated by players' picks." />
+    <link rel="stylesheet" href="../style.css" />
+  </head>
+  <body class="landing gallery-page">
+    <header><a href="../">ASCIIForge</a> <span>/ glyphotype gallery</span></header>
+    <main>
+      <h2 class="section">-- glyphotype gallery --</h2>
+      <p class="section-note">photos from every player, made of characters, rated by the taste test &middot; <a href="./play.html?demo=glyphotype">play glyphotype</a></p>
+      <nav id="gallery-tabs" class="tool-links" aria-label="Sort and filter"></nav>
+      <p id="gallery-note" class="section-note"></p>
+      <ul id="gallery-list" class="photo-grid"></ul>
+      <p class="gallery-more"><button id="gallery-more" type="button" class="tool-button" hidden>[ more ]</button></p>
+    </main>
+    <dialog id="photo-view" class="photo-view">
+      <img id="photo-img" alt="" />
+      <p id="photo-caption" class="photo-caption"></p>
+      <p class="admin-actions">
+        <button id="photo-share" type="button" class="tool-button">[ share image ]</button>
+        <button id="photo-download" type="button" class="tool-button">[ download png ]</button>
+        <button id="photo-close" type="button" class="tool-button">[ close ]</button>
+      </p>
+    </dialog>
+    <script type="module" src="./gallery/main.ts"></script>
+  </body>
+</html>
