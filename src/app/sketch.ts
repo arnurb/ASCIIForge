@@ -12,6 +12,7 @@ import { createCanvas } from '../platform/canvas';
 import { defaultTarget } from '../platform/keyboard';
 import { Canvas2DRenderer } from '../render/backends/canvas2d';
 import { TextRenderer } from '../render/backends/text';
+import type { Credits } from '../ui/credits';
 
 export interface SketchOptions {
   cols?: number;
@@ -32,6 +33,8 @@ export interface SketchOptions {
   interactive?: boolean;
   /** Browser only. Start the loop right away. Default true. */
   autostart?: boolean;
+  /** Who made the game, for its pause menu's Credits screen (see g.credits). */
+  credits?: Credits;
 }
 
 /**
@@ -60,8 +63,14 @@ export class Sketch {
    * goes back to the landing page). Unset headless and in previews.
    */
   onExit: (() => void) | undefined;
+  /**
+   * Who made the game, from SketchOptions.credits (the page fills it in from
+   * its game list). Pass it to the pause menu: new PauseMenu({ credits: g.credits, ... }).
+   */
+  credits: Credits;
 
   constructor(options: SketchOptions = {}) {
+    this.credits = options.credits ?? [];
     this.buffer = new CellBuffer(options.cols ?? 80, options.rows ?? 45);
     this.input = new Input(options.bindings);
     this.random = new Random(options.seed ?? 1);

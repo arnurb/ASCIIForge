@@ -91,7 +91,7 @@ function setup(g: Sketch, options: WickrunOptions): void {
   const W = g.cols;
   let s = newWickrun(levels);
   let attract = true;
-  const pause = new PauseMenu({ cols: g.cols, rows: g.rows, theme: { ...defaultTheme, accent: C.ember, hoverBg: rgb(70, 40, 12), border: rgb(120, 90, 50) } });
+  const pause = new PauseMenu({ credits: g.credits, cols: g.cols, rows: g.rows, theme: { ...defaultTheme, accent: C.ember, hoverBg: rgb(70, 40, 12), border: rgb(120, 90, 50) } });
   let bot = new WickBot(routeField(s, levels[0]!.rows));
   let botLevel = s.level;
   let cam = new FollowCamera(W, VIEW_H, s.map.w, s.map.h);

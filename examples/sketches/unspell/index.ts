@@ -1,4 +1,4 @@
-import { bannerWidth, type Color, Debris, defaultTheme, Menu, PauseMenu, rgb, shade, type Sketch, type SketchSetup, type Song } from '../../../src';
+import { bannerWidth, type Color, Debris, defaultTheme, Menu, LevelProgress, PauseMenu, rgb, shade, type Sketch, type SketchSetup, type Song } from '../../../src';
 import { LEVELS, type LevelInfo } from './levels';
 import { clone, MOVE_KEYS, parseLevel, step, type Dir, type UEvent, type UState } from './rules';
 
@@ -74,21 +74,6 @@ export const SONG: Song = {
 };
 
 const SOLVED_KEY = 'asciiforge.unspell.solved';
-function loadSolved(): Set<number> {
-  try {
-    if (typeof localStorage === 'undefined') return new Set();
-    return new Set(JSON.parse(localStorage.getItem(SOLVED_KEY) ?? '[]') as number[]);
-  } catch {
-    return new Set();
-  }
-}
-function saveSolved(s: Set<number>): void {
-  try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(SOLVED_KEY, JSON.stringify([...s]));
-  } catch {
-    /* private mode: progress just isn't kept */
-  }
-}
 
 type Mode = 'attract' | 'levels' | 'play' | 'won';
 const FLIP_TIME = 0.42;
@@ -104,8 +89,8 @@ function setup(g: Sketch, options: UnspellOptions): void {
   const W = g.cols;
   const H = g.rows;
   const theme = { ...defaultTheme, accent: C.title, hoverBg: rgb(60, 50, 20), border: rgb(120, 100, 60) };
-  const pause = new PauseMenu({ cols: W, rows: H, theme, extra: options.map ? [] : [{ label: 'Levels', action: 'levels' }] });
-  const solved = loadSolved();
+  const pause = new PauseMenu({ credits: g.credits, cols: W, rows: H, theme, extra: options.map ? [] : [{ label: 'Levels', action: 'levels' }] });
+  const solved = new LevelProgress(SOLVED_KEY);
   const bits = new Debris();
   bits.gravity = 14;
 
@@ -158,10 +143,7 @@ function setup(g: Sketch, options: UnspellOptions): void {
     g.music.setLevel('bell', 0, 0);
   };
 
-  const firstUnsolved = () => {
-    const i = levels.findIndex((_, k) => !solved.has(k));
-    return i < 0 ? 0 : i;
-  };
+  const firstUnsolved = () => solved.firstUnsolved(levels.length);
 
   const markRules = (before: UState) => {
     const old = new Set(before.reading.rules.map((r) => r.cells.join(',')));
@@ -199,8 +181,7 @@ function setup(g: Sketch, options: UnspellOptions): void {
       mode = mode === 'attract' ? 'attract' : 'won';
       modeTime = 0;
       if (!options.map && mode === 'won') {
-        solved.add(level);
-        saveSolved(solved);
+        solved.mark(level);
         g.music.setLevel('bell', 1, 0.5);
       }
     }

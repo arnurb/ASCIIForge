@@ -78,7 +78,7 @@ export const rigidSandbox: SketchSetup = (g) => {
   g.input.bind('contacts', ['KeyC']);
   g.input.bind('quake', ['Space']);
   g.input.bind('clear', ['KeyR']);
-  const pause = new PauseMenu({ cols: g.cols, rows: g.rows, restart: true, titleLabel: 'Reset yard' });
+  const pause = new PauseMenu({ credits: g.credits, cols: g.cols, rows: g.rows, restart: true, titleLabel: 'Reset yard' });
 
   let w = newYard();
   startScene(w);

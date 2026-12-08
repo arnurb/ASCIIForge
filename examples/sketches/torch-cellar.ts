@@ -111,7 +111,7 @@ export const torchCellar: SketchSetup = (g) => {
   g.input.bind('flicker', ['KeyF']);
   g.input.bind('mono', ['KeyC']);
   g.input.bind('clear', ['KeyR']);
-  const pause = new PauseMenu({ cols: g.cols, rows: g.rows, restart: true, titleLabel: 'Reset lights' });
+  const pause = new PauseMenu({ credits: g.credits, cols: g.cols, rows: g.rows, restart: true, titleLabel: 'Reset lights' });
 
   let s = newCellar();
   let flickerOn = true;

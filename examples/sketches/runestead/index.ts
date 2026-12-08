@@ -1,6 +1,7 @@
 import {
   bannerWidth,
   type CellBuffer,
+  CreditsPanel,
   type Color,
   type Cost,
   defaultTheme,
@@ -566,12 +567,24 @@ function setupRunestead(g: Sketch, options: RunesteadOptions): void {
       { label: 'How to play', action: 'help' },
       { label: 'Sound', action: 'mute', hint: () => (muted ? 'off' : 'on') },
       { label: 'Restart', action: 'restart' },
+      ...(g.credits.length ? [{ label: 'Credits', action: 'credits' }] : []),
       { label: 'Main menu', action: 'title' },
       { label: 'Exit game', action: 'exit' },
     ],
     w: 24,
     theme,
   }).centerOn(SIDE_X / 2, g.rows / 2);
+  const creditsPanel = new CreditsPanel(g.credits, { theme, footer: 'Made with ASCIIForge' });
+  const credits: Screen = {
+    name: 'credits',
+    overlay: true,
+    update() {
+      if (g.pressed('pause') || g.input.pressed('Enter') || g.pointer.pressed) screens.pop();
+    },
+    draw() {
+      creditsPanel.draw(buf, SIDE_X / 2, g.rows / 2);
+    },
+  };
 
   const pause: Screen = {
     name: 'pause',
@@ -584,6 +597,7 @@ function setupRunestead(g: Sketch, options: RunesteadOptions): void {
       if (g.pressed('pause') || pick === 'resume') screens.pop();
       else if (pick === 'tech') screens.push(techTree);
       else if (pick === 'help') screens.push(help);
+      else if (pick === 'credits') screens.push(credits);
       else if (pick === 'mute') muted = !muted;
       else if (pick === 'restart') {
         newGame();

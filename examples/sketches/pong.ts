@@ -231,7 +231,7 @@ export const pong: SketchSetup = (g) => {
   const COURT_ROWS = g.rows - 1;
   const H = COURT_ROWS * 2;
   let s = newPong(W, H, 'attract');
-  const pause = new PauseMenu({ cols: g.cols, rows: g.rows });
+  const pause = new PauseMenu({ credits: g.credits, cols: g.cols, rows: g.rows });
 
   const white = g.color('white');
   const dim = g.rgb(90, 90, 100);
