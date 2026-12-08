@@ -17,6 +17,7 @@
       <nav class="tool-links" aria-label="Sections and tools">
         <a class="tool-button" href="#games" title="Playable games made with the engine">[ games ]</a>
         <a class="tool-button" href="#tech" title="Demos of engine features: lighting, shadows, 3D, particles">[ tech showcase ]</a>
+        <a class="tool-button" href="#community" title="Games made by players, reviewed before they appear">[ community ]</a>
         <a class="tool-button" href="./examples/editor.html" title="Paint maps and levels, draw glyph sprites, play test them">[ editor ]</a>
         <a class="tool-button" href="./examples/docs.html" title="How the engine is built: layers, modules and APIs">[ engine docs ]</a>
       </nav>
@@ -28,6 +29,11 @@
         <h2 id="tech-title" class="section">-- tech showcase --</h2>
         <p class="section-note">engine features on their own: lighting, shadows, 3D shading, particles</p>
         <ul id="tech-list" class="demos"></ul>
+      </section>
+      <section id="community" class="tile-section" aria-labelledby="community-title">
+        <h2 id="community-title" class="section">-- community games --</h2>
+        <p class="section-note">made by players with the engine, reviewed before they appear &middot; <a href="./examples/community.html#submit">submit your game</a></p>
+        <ul id="community-list" class="demos"></ul>
       </section>
     </main>
     <footer class="site-footer">
@@ -44,5 +50,6 @@
       </p>
     </footer>
     <script type="module" src="./examples/landing/landing.ts"></script>
+    <script type="module" src="./examples/landing/community-section.ts"></script>
   </body>
 </html>

@@ -115,6 +115,15 @@ sketch({ cols: 80, rows: 45 }, (g) => {
 });
 ```
 
+## Community games
+
+Players can submit their own games: a folder in `community/<id>/` with a
+`manifest.json` and a `game.ts` that exports `defineGame(setup)`. The
+maintainer reviews each pull request, and merged games appear in the
+[community gallery](https://arnurb.github.io/ASCIIForge/examples/community.html),
+where they run in a sandboxed, network-less iframe. Start from
+`community/letterfall/` and read [community/README.md](community/README.md).
+
 ## Golden-frame tests
 
 Each demo runs headlessly with a fixed seed for 120 steps, and its cell grid is compared with `tests/__golden__/<demo>.txt`. After an intended visual change, update them with `npx vitest run -u` and review the text diff.

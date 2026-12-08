@@ -1,0 +1,39 @@
+name: Community game check
+
+# For pull requests titled "Community game: ...": the change must stay inside
+# one community/<id>/ folder, so a submission cannot touch the engine, the site,
+# the build or these workflows. (CI runs the community tests as usual.)
+on:
+  pull_request:
+    types: [opened, edited, synchronize, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  scope:
+    if: startsWith(github.event.pull_request.title, 'Community game:')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Only one community/<id>/ folder changed
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          files=$(git diff --name-only "$BASE...$HEAD")
+          echo "$files"
+          outside=$(echo "$files" | grep -v '^community/[a-z0-9][a-z0-9-]*/' || true)
+          if [ -n "$outside" ]; then
+            echo "::error::A community game pull request may only change files in community/<id>/. Outside that: $outside"
+            exit 1
+          fi
+          folders=$(echo "$files" | cut -d/ -f2 | sort -u | wc -l)
+          if [ "$folders" -ne 1 ]; then
+            echo "::error::Submit one game per pull request (this one changes $folders folders)."
+            exit 1
+          fi

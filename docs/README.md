@@ -360,6 +360,8 @@ the panel art as rows of characters with a color per glyph. Liar's Compass
 | `sketch(options, setup, parent)` | Mounts a canvas and starts a game in the browser; returns `{ g, loop, renderer, stop }` |
 | `headless(options, setup)` | The same game with no display, for tests and tools; returns `{ g, loop, renderer }` |
 | `Sketch` (`g`) | What a game receives: `g.update` and `g.draw` callbacks; drawing (`char`, `text`, `rect`, `line`, `banner`, `color`, `rgb`, `hsl`); `g.input`, `g.pointer`, `g.beep`, `g.jingle`, `g.music`, `g.random`, `g.buffer`; `g.credits` from `SketchOptions.credits` |
+| `defineGame(setup, options)`, `isGamePackage`, `gameOptions(manifest, game)` | Game packaging: a module's default export that any host page can run (see [Packaging a game and community games](#packaging-a-game-and-community-games)) |
+| `GameManifest`, `validateManifest(json)`, `MANIFEST_LIMITS` | A game's metadata as plain JSON (id, title, blurb, author, credits, controls, grid size, license), checked field by field with every problem reported |
 | `GlyphGrid`, `lineCells`, `rectCells`, `floodFill`, `History` | Editor building blocks: a character and color grid document with paint operations, and undo/redo |
 
 ## Writing a game
@@ -414,6 +416,50 @@ from `examples/sketches/credits.ts`), and `examples/play.ts` passes them to
 `sketch()`. A new game adds its own line there; a role is any label (`'Art'`,
 `'Music'`, `'Based on'`). Tests check that every game credits design,
 testing and review and that its pause menu shows them.
+
+### Packaging a game and community games
+
+A packaged game is two parts kept apart on purpose: a **manifest**, plain JSON
+that galleries read without running any code, and a **game module** whose
+default export is `defineGame(setup)`, which only the player loads.
+
+```ts
+// community/my-game/game.ts
+import { PauseMenu, defineGame } from 'asciiforge';
+
+export default defineGame((g) => {
+  const pause = new PauseMenu({ cols: g.cols, rows: g.rows, credits: g.credits });
+  g.update = (dt) => { /* ... */ };
+  g.draw = () => { g.clear(); pause.draw(g.buffer); };
+});
+```
+
+```json
+{ "id": "my-game", "title": "My game", "blurb": "...", "author": "you",
+  "credits": [{ "role": "Design", "names": ["you"] }], "license": "MIT" }
+```
+
+`validateManifest(json)` checks a manifest (lengths, id format, https links,
+no control or bidi characters, credit lines) and returns every problem.
+A host runs a package with `sketch({ ...gameOptions(manifest, game), credits:
+manifest.credits }, game.setup, parent)`. `'asciiforge'` is an alias for
+`src/index.ts` (in `vite.config.ts` and `tsconfig.json`), so game code reads
+like it uses a published package.
+
+Players contribute games this way through pull requests to
+`community/<id>/`, which the maintainer reviews and merges. The site runs them
+isolated:
+
+| Piece | Where | What |
+| --- | --- | --- |
+| Registry | `examples/community/registry.ts` | Manifests and `preview.txt` files, data only, for galleries |
+| Gallery | `examples/community.html`, landing `#community` | Tiles with text previews, credits and likes; no game code runs |
+| Player | `examples/community-play.html` | Trusted page: title, credits, likes, play counts (ids `cg-<id>`), and the sandboxed iframe |
+| Frame | `examples/community-frame.html` | `sandbox="allow-scripts"` (opaque origin) plus a CSP with `connect-src 'none'`; loads the game only when really sandboxed |
+| Protocol | `examples/community/protocol.ts` | The only messages a game can send the player: size, exit, error |
+| Checks | `tests/community.test.ts`, `.github/workflows/community.yml` | Manifest, files, imports, forbidden APIs, a headless run; submissions may only change their own folder |
+
+The contributor guide, rules and review steps are in `community/README.md`.
 
 ### Hints and saved progress
 
