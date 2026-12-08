@@ -27,7 +27,7 @@ const EDGE: RGB = [205, 232, 245];
 const LEFT: RGB = [150, 178, 198];
 const RIGHT: RGB = [96, 110, 128];
 const TOP: RGB = [120, 134, 150];
-const STEEL: RGB = [176, 176, 182];
+const STEEL: RGB = [222, 226, 236];
 const HANDLE: RGB = [170, 150, 128];
 const FLOOR: RGB = [92, 112, 128];
 export const LOGO_ICE: RGB = [196, 234, 246];
@@ -227,7 +227,7 @@ function geometry(cx: number, cy: number, u: number) {
   // Struck face lands on the middle of the top face.
   const hitX = ox + 0.05 * u;
   const hitY = oy - a - 0.08 * u;
-  const headHalf = 0.72 * u;
+  const headHalf = 0.62 * u;
   const headThick = 0.48 * u;
   const reach = Math.hypot(hitX - px, hitY - py) - headThick;
   const hitAngle = Math.atan2(hitY - py, hitX - px);
@@ -328,49 +328,6 @@ export function drawMark(buf: CellBuffer, cx: number, cy: number, o: MarkOptions
   ];
   for (const [p0, p1] of edges) edge(buf, p0!, p1!, col(EDGE, (0.8 + 0.2 * flash) * fade));
 
-  // Hammer: a steel head on a handle, rotating about the grip.
-  if (o.hammer ?? true) {
-    const lift = hammerLift(t);
-    const ang = g.hitAngle + lift * 0.62;
-    const ux = Math.cos(ang);
-    const uy = Math.sin(ang);
-    const handleW = Math.max(0.6, 0.09 * u);
-    const headStart = g.reach;
-    const headEnd = g.reach + 2 * g.headThick;
-    const reachMax = headEnd + 0.1;
-    const x0 = Math.floor(Math.min(g.px, g.px + ux * reachMax) - g.headHalf - 1);
-    const x1 = Math.ceil(Math.max(g.px, g.px + ux * reachMax) + g.headHalf + 1);
-    const y0 = Math.floor((Math.min(g.py, g.py + uy * reachMax) - g.headHalf - 1) / ASPECT);
-    const y1 = Math.ceil((Math.max(g.py, g.py + uy * reachMax) + g.headHalf + 1) / ASPECT);
-    // The handle: two thin lines from the grip to the head.
-    const nx = -uy;
-    const ny = ux;
-    for (const side of [-1, 1]) {
-      const ox = nx * handleW * side;
-      const oy = ny * handleW * side;
-      edge(buf, [g.px - ux * 0.2 * u + ox, g.py - uy * 0.2 * u + oy], [g.px + ux * headStart + ox, g.py + uy * headStart + oy], col(HANDLE, fade));
-    }
-    for (let y = y0; y <= y1; y++) {
-      for (let x = x0; x <= x1; x++) {
-        const dx = x + 0.5 - g.px;
-        const dy = (y + 0.5) * ASPECT - g.py;
-        const along = dx * ux + dy * uy;
-        const across = -dx * uy + dy * ux;
-        const n = hash(x, y, 5) - 0.5;
-        if (along >= headStart && along <= headEnd && Math.abs(across) <= g.headHalf) {
-          // Rounded shading across the head; the striking face catches the spark light.
-          const k = across / g.headHalf;
-          const face = (along - headStart) / (headEnd - headStart);
-          const b = 0.5 + 0.4 * Math.cos(k * 1.4) - 0.15 * face + 0.1 * n;
-          const edgeCell = Math.abs(across) > g.headHalf - 0.9 || along < headStart + 0.9 || along > headEnd - 0.9;
-          const hot = Math.max(0, 1 - Math.abs(along - headEnd) / (0.5 * u)) * (0.25 + 0.75 * flash);
-          const tone = mix(STEEL, heat(0.75), hot * 0.8);
-          put(x, y, edgeCell ? (Math.abs(across) > g.headHalf - 0.9 ? '#' : '=') : pick(':-=+X$#@W', b), tone, 0.55 + 0.5 * b);
-        }
-      }
-    }
-  }
-
   // Embers drifting up around the mark, on loops of their own.
   const seed = o.seed ?? 1;
   const embers = (o.embers ?? true) ? Math.round(6 + u * 0.6) : 0;
@@ -405,7 +362,59 @@ export function drawMark(buf: CellBuffer, cx: number, cy: number, o: MarkOptions
     }
   }
 
-  // The starburst where the hammer lands, right after the strike.
+  // The hammer goes on top, sparks behind it, so it stands clear of everything.
+  // Hammer: a steel head on a handle, rotating about the grip.
+  if (o.hammer ?? true) {
+    const lift = hammerLift(t);
+    const ang = g.hitAngle + lift * 0.62;
+    const ux = Math.cos(ang);
+    const uy = Math.sin(ang);
+    const handleW = Math.max(0.6, 0.09 * u);
+    const headStart = g.reach;
+    const headEnd = g.reach + 2 * g.headThick;
+    const halo = Math.min(1.2, 0.18 * u);
+    const reachMax = headEnd + halo + 0.1;
+    const pad = g.headHalf + halo + 1;
+    const x0 = Math.floor(Math.min(g.px, g.px + ux * reachMax) - pad);
+    const x1 = Math.ceil(Math.max(g.px, g.px + ux * reachMax) + pad);
+    const y0 = Math.floor((Math.min(g.py, g.py + uy * reachMax) - pad) / ASPECT);
+    const y1 = Math.ceil((Math.max(g.py, g.py + uy * reachMax) + pad) / ASPECT);
+    for (let y = y0; y <= y1; y++) {
+      for (let x = x0; x <= x1; x++) {
+        const dx = x + 0.5 - g.px;
+        const dy = (y + 0.5) * ASPECT - g.py;
+        const along = dx * ux + dy * uy;
+        const across = -dx * uy + dy * ux;
+        const n = hash(x, y, 5) - 0.5;
+        const inHead = along >= headStart && along <= headEnd && Math.abs(across) <= g.headHalf;
+        if (!inHead && along >= headStart - halo && along <= headEnd + halo && Math.abs(across) <= g.headHalf + halo) {
+          // A dark gap around the head keeps it apart from the cube behind it.
+          buf.set(x, y, ' ', 0);
+          continue;
+        }
+        if (inHead) {
+          // Rounded shading across the head; the striking face catches the spark light.
+          const k = across / g.headHalf;
+          const face = (along - headStart) / (headEnd - headStart);
+          const b = 0.62 + 0.38 * Math.cos(k * 1.4) - 0.12 * face + 0.08 * n;
+          const edgeCell = Math.abs(across) > g.headHalf - 0.9 || along < headStart + 0.9 || along > headEnd - 0.9;
+          const hot = Math.max(0, 1 - Math.abs(along - headEnd) / (0.5 * u)) * (0.25 + 0.75 * flash);
+          const tone = mix(STEEL, heat(0.75), hot * 0.8);
+          put(x, y, edgeCell ? (Math.abs(across) > g.headHalf - 0.9 ? '#' : '=') : pick('-=+X$#@W', b), tone, 0.7 + 0.4 * b);
+        }
+      }
+    }
+    // The handle: two thin lines from the grip to the head.
+    const nx = -uy;
+    const ny = ux;
+    for (const side of [-1, 1]) {
+      const ox = nx * handleW * side;
+      const oy = ny * handleW * side;
+      edge(buf, [g.px - ux * 0.2 * u + ox, g.py - uy * 0.2 * u + oy], [g.px + ux * headStart + ox, g.py + uy * headStart + oy], col(HANDLE, fade));
+    }
+  }
+
+  // The starburst where the hammer lands, right after the strike, over the head's striking face.
   if ((o.burst ?? true) && since < 0.45) {
     const hx = Math.floor(g.hitX);
     const hy = Math.floor(g.hitY / ASPECT);
@@ -435,7 +444,7 @@ function edge(buf: CellBuffer, p0: [number, number], p1: [number, number], c: Co
   const dyCells = Math.abs(cy1 - cy0);
   if (dxCells < 0.5) {
     const x = Math.floor(x0);
-    for (let y = Math.floor(Math.min(cy0, cy1)); y <= Math.floor(Math.max(cy0, cy1) - 0.01); y++) buf.set(x, y, '|', c);
+    for (let y = Math.floor(Math.min(cy0, cy1)); y <= Math.floor(Math.max(cy0, cy1) - 0.3); y++) buf.set(x, y, '|', c);
     return;
   }
   if (dyCells > dxCells * 0.6) {

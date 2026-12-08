@@ -2,7 +2,7 @@ import { type SketchHandle, creditsSummary, formatCredits, hex, sketch } from '.
 import { demos } from '../sketches';
 import { likes, startAnalytics } from '../site/analytics';
 import { likeButton } from '../site/likes';
-import { LOGO_COLS, LOGO_ROWS, logoHeader } from './logo-header';
+import { BANNER_COLS, BANNER_ROWS, forgeBanner } from './forge-banner';
 
 startAnalytics('/');
 const likeStore = likes();
@@ -29,8 +29,8 @@ function mount(
   return handle;
 }
 
-// Header: the ASCIIForge logo, drawn live by the engine. Warmed up to just after a hammer strike.
-const header = mount(document.getElementById('banner')!, LOGO_COLS, LOGO_ROWS, 16, logoHeader, 100, hex('#0b0d10'));
+// Header: the logo's cube and hammer beside the ASCIIFORGE banner, live. Warmed up to just after a strike.
+const header = mount(document.getElementById('banner')!, BANNER_COLS, BANNER_ROWS, 16, forgeBanner, 100, hex('#0b0d10'));
 
 const TILE_ROLES = ['Design', 'Testing', 'Review'];
 

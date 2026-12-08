@@ -5,7 +5,6 @@ import {
   CellBuffer,
   Input,
   LOGO_PERIOD,
-  headless,
   LOGO_STRIKE_AT,
   SPLASH_SECONDS,
   Splash,
@@ -20,7 +19,6 @@ import {
   wordmarkWidth,
 } from '../src';
 import { iconSvg } from '../examples/site/icon';
-import { LOGO_COLS, LOGO_ROWS, logoHeader } from '../examples/landing/logo-header';
 
 function logoAt(time: number, size = 12): CellBuffer {
   const s = logoSize({ size });
@@ -79,10 +77,9 @@ describe('logo', () => {
     expect(amber >>> 24).toBeGreaterThan(blue >>> 24); // more red
   });
 
-  it('landing header frame', async () => {
-    const { g, loop } = headless({ cols: LOGO_COLS, rows: LOGO_ROWS }, logoHeader);
-    loop.step(100);
-    await expect(`hash ${g.buffer.hash()}\n${g.buffer.toText()}\n`).toMatchFileSnapshot('./__golden__/brand-logo.txt');
+  it('stacked logo frame', async () => {
+    const buf = logoAt(LOGO_STRIKE_AT + 0.2, 15);
+    await expect(`hash ${buf.hash()}\n${buf.toText()}\n`).toMatchFileSnapshot('./__golden__/brand-logo.txt');
   });
 });
 
