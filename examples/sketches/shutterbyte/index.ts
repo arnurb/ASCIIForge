@@ -20,17 +20,19 @@ import { config } from '../../site/config';
 import { PhotoGallery, snapOf, voterId } from '../../site/photos';
 import { Album, type Photo, Records } from './album';
 import { Darkroom, fieldPhoto } from './darkroom';
-import { type Cam, lensMm } from './lens';
+import { type Cam, distOf, lensMm } from './lens';
 import { type Score, stars } from './metrics';
 import { composePrint } from './print';
 import { type Built, METRIC_LABEL, METRICS, type SceneDef } from './scene';
 import { SCENES } from './scenes';
+import { practice } from './scenes/practice';
 import { Taste } from './taste';
+import { LESSONS, type LessonState, lessonsDone, meterStops, saveLessons } from './tutorial';
 
 /**
- * Glyphotype: a photography game in generative ASCII landscapes. Walk a
- * trail, aim, zoom, focus and expose, steady your breath and press the
- * shutter; each photo is scored on plain photographic measures (framing,
+ * ShutterByte: a photography game in generative ASCII landscapes. Move the
+ * camera in 3D (walk, step sideways, rise like a crane), look around, zoom,
+ * focus and expose, steady your breath and press the shutter; each photo is scored on plain photographic measures (framing,
  * thirds, horizon, focus, exposure, contrast, balance, depth, moment).
  * Photos stay in this browser, can be shared as a PNG with the ASCIIForge
  * mark, and can be sent to a reviewed shared gallery. A taste test asks which
@@ -42,16 +44,16 @@ export const ROWS = 64;
 /** The viewfinder: rows 0..PH-1, full width. */
 export const PH = 54;
 
-export interface GlyphotypeOptions {
+export interface ShutterByteOptions {
   /** Start in a mode (for screenshots and tests). */
-  start?: { scene: number; task?: number; cam?: Partial<Cam>; t?: number; mode?: 'shoot' | 'taste' | 'album' };
+  start?: { scene: number; task?: number; cam?: Partial<Cam>; t?: number; mode?: 'shoot' | 'taste' | 'album' | 'tutorial'; lesson?: number };
   /** Store for album, records and taste (tests pass a MemoryStore). */
   store?: platform.KeyValueStore;
 }
 
-export const glyphotype: SketchSetup = makeGlyphotype();
+export const shutterbyte: SketchSetup = makeShutterByte();
 
-export function makeGlyphotype(options: GlyphotypeOptions = {}): SketchSetup {
+export function makeShutterByte(options: ShutterByteOptions = {}): SketchSetup {
   return (g) => setup(g, options);
 }
 
@@ -79,10 +81,10 @@ const C = {
 
 type Mode = 'title' | 'scenes' | 'tasks' | 'shoot' | 'review' | 'album' | 'taste' | 'name';
 
-const NAME_KEY = 'asciiforge.glyphotype.name';
+const NAME_KEY = 'asciiforge.shutterbyte.name';
 const GALLERY_URL = 'gallery.html';
 
-function setup(g: Sketch, o: GlyphotypeOptions): void {
+function setup(g: Sketch, o: ShutterByteOptions): void {
   const W = g.cols;
   const H = g.rows;
   const store = o.store ?? platform.defaultStore();
@@ -99,10 +101,15 @@ function setup(g: Sketch, o: GlyphotypeOptions): void {
   g.input.bind('aimD', ['ArrowDown']);
   g.input.bind('walkL', ['KeyA']);
   g.input.bind('walkR', ['KeyD']);
-  g.input.bind('zoomIn', ['KeyW', 'Equal']);
-  g.input.bind('zoomOut', ['KeyS', 'Minus']);
-  g.input.bind('focusNear', ['KeyQ']);
-  g.input.bind('focusFar', ['KeyE']);
+  g.input.bind('walkF', ['KeyW']);
+  g.input.bind('walkB', ['KeyS']);
+  g.input.bind('rise', ['KeyE', 'PageUp']);
+  g.input.bind('sink', ['KeyQ', 'PageDown']);
+  g.input.bind('zoomIn', ['Equal', 'NumpadAdd']);
+  g.input.bind('zoomOut', ['Minus', 'NumpadSubtract']);
+  g.input.bind('focusNear', ['BracketLeft']);
+  g.input.bind('focusFar', ['BracketRight']);
+  g.input.bind('help', ['KeyH']);
   g.input.bind('autofocus', ['KeyF']);
   g.input.bind('evDown', ['KeyZ']);
   g.input.bind('evUp', ['KeyX']);
@@ -130,6 +137,7 @@ function setup(g: Sketch, o: GlyphotypeOptions): void {
     titleLabel: 'Title screen',
     extra: [
       { label: 'Scenes', action: 'scenes' },
+      { label: 'Tutorial', action: 'tutorial' },
       { label: 'Album', action: 'album' },
       { label: 'Which photo? (taste test)', action: 'taste' },
       { label: 'Shared gallery (web page)', action: 'gallery' },
@@ -138,13 +146,19 @@ function setup(g: Sketch, o: GlyphotypeOptions): void {
 
   // ---- scene state
   let sceneIx = o.start?.scene ?? 0;
-  let def: SceneDef = SCENES[sceneIx]!;
+  let def: SceneDef = o.start?.mode === 'tutorial' ? practice : SCENES[sceneIx]!;
   let seed = def.seed;
   let built: Built = def.build(seed, W, PH);
   let task = o.start?.task ?? 0;
   let cam: Cam = { ...built.cam, ...o.start?.cam };
   let t = o.start?.t ?? 12;
-  let mode: Mode = o.start?.mode ?? (o.start ? 'shoot' : 'title');
+  let mode: Mode = o.start?.mode === 'tutorial' ? 'shoot' : (o.start?.mode ?? (o.start ? 'shoot' : 'title'));
+  /** Tutorial lesson in progress, or -1 outside the tutorial. */
+  let lesson = o.start?.mode === 'tutorial' ? (o.start.lesson ?? 0) : -1;
+  let lessonPassed = 0;
+  let lessonShot: Score | undefined;
+  let steadyTime = 0;
+  let help = false;
   let modeTime = 0;
   let grid = true;
   let breath = 1;
@@ -169,13 +183,40 @@ function setup(g: Sketch, o: GlyphotypeOptions): void {
   };
 
   const load = (ix: number, s?: number) => {
+    lesson = -1;
     sceneIx = ix;
-    def = SCENES[ix]!;
+    loadDef(SCENES[ix]!, s);
+  };
+  const loadDef = (d: SceneDef, s?: number) => {
+    def = d;
     seed = s ?? def.seed;
     built = def.build(seed, W, PH);
     cam = { ...built.cam };
     t = 12;
   };
+
+  // ---- tutorial
+  const startLesson = (k: number) => {
+    lesson = k;
+    lessonPassed = 0;
+    lessonShot = undefined;
+    steadyTime = 0;
+    const l = LESSONS[k];
+    if (l?.setup) Object.assign(cam, l.setup);
+  };
+  const startTutorial = (k = 0) => {
+    loadDef(practice);
+    task = 0;
+    grid = k >= LESSONS.length - 1;
+    startLesson(Math.min(k, LESSONS.length - 1));
+    goto('shoot');
+  };
+  const leaveTutorial = () => {
+    lesson = -1;
+    load(Math.min(sceneIx, SCENES.length - 1));
+    goto('scenes');
+  };
+  if (lesson >= 0) startLesson(lesson);
 
   // ---- review
   let shot: { photo: Photo; score: Score; best: boolean; kept: boolean } | undefined;
@@ -197,15 +238,16 @@ function setup(g: Sketch, o: GlyphotypeOptions): void {
   const titleMenu = new Menu<string>({
     x: 0,
     y: 0,
-    w: 34,
+    w: 46,
     theme,
     items: [
       { label: 'Go shooting', action: 'scenes' },
+      { label: 'Tutorial: learn the camera', action: 'tutorial', hint: () => (lessonsDone(store) >= LESSONS.length ? 'done' : lessonsDone(store) ? `${lessonsDone(store)}/${LESSONS.length}` : 'start here') },
       { label: 'Album', action: 'album', hint: () => `${album.photos.length}` },
       { label: 'Which photo? (taste test)', action: 'taste' },
       { label: 'Shared gallery (web page)', action: 'gallery' },
     ],
-  }).centerOn(W / 2, 38);
+  }).centerOn(W / 2, 39);
 
   const sceneMenu = () =>
     new Menu<number>({
@@ -302,7 +344,7 @@ function setup(g: Sketch, o: GlyphotypeOptions): void {
     const print = composePrint(p.snap, { title: p.title, scene: def2?.name ?? p.scene, score: p.score, parts: p.parts, author: p.author });
     try {
       const blob = await platform.canvasToBlob(renderImage(print, { fontSize: 14, clearColor: rgb(11, 13, 16) }));
-      const how = await platform.shareFile(blob, `glyphotype-${p.scene}-${p.score}.png`, `${p.title}: ${p.score} points in Glyphotype, made with ASCIIForge`);
+      const how = await platform.shareFile(blob, `shutterbyte-${p.scene}-${p.score}.png`, `${p.title}: ${p.score} points in ShutterByte, made with ASCIIForge`);
       say(how === 'shared' ? 'Shared.' : how === 'downloaded' ? 'Saved the image to your downloads.' : 'Share cancelled.');
     } catch (e) {
       say(`Could not make the image: ${(e as Error).message}`);
@@ -384,7 +426,8 @@ function setup(g: Sketch, o: GlyphotypeOptions): void {
     const shotCam = handheld();
     room.render(built, shotCam, t);
     const { photo, score } = room.capture(def, built, seed, task, t);
-    const best = records.offer(def.id, task, score.total);
+    const best = lesson >= 0 ? false : records.offer(def.id, task, score.total);
+    if (lesson >= 0) lessonShot = score;
     shot = { photo, score, best, kept: false };
     photoBuf.clear();
     drawSnapshot(photoBuf, photo.snap);
@@ -416,9 +459,16 @@ function setup(g: Sketch, o: GlyphotypeOptions): void {
 
     if (pause.open) {
       const a = pause.update(g);
-      if (a === 'restart') cam = { ...built.cam };
-      else if (a === 'title') goto('title');
-      else if (a === 'scenes') goto('scenes');
+      if (a === 'restart') {
+        cam = { ...built.cam };
+        if (lesson >= 0) startLesson(lesson);
+      } else if (a === 'title') {
+        if (lesson >= 0) leaveTutorial();
+        goto('title');
+      } else if (a === 'scenes') {
+        if (lesson >= 0) leaveTutorial();
+        goto('scenes');
+      } else if (a === 'tutorial') startTutorial(lessonsDone(store) >= LESSONS.length ? 0 : lessonsDone(store));
       else if (a === 'album') goto('album');
       else if (a === 'taste') goto('taste');
       else if (a === 'gallery') openGallery();
@@ -430,7 +480,10 @@ function setup(g: Sketch, o: GlyphotypeOptions): void {
         // A slow drift across the first scene behind the menu.
         cam.yaw = Math.sin(t * 0.05) * 0.35;
         const a = titleMenu.update(g);
-        if (a === 'scenes') goto('scenes');
+        if (a === 'scenes') {
+          if (!lessonsDone(store)) say('New to the camera? The tutorial teaches it in a few minutes.');
+          goto('scenes');
+        } else if (a === 'tutorial') startTutorial(lessonsDone(store) >= LESSONS.length ? 0 : lessonsDone(store));
         else if (a === 'album') goto('album');
         else if (a === 'taste') goto('taste');
         else if (a === 'gallery') openGallery();
@@ -545,6 +598,39 @@ function setup(g: Sketch, o: GlyphotypeOptions): void {
     }
   };
 
+  function updateLesson(dt: number) {
+    const l = LESSONS[lesson];
+    if (!l) return;
+    if (lessonPassed > 0) {
+      lessonPassed += dt;
+      if (lessonPassed > 1.6) {
+        saveLessons(store, lesson + 1);
+        if (lesson + 1 >= LESSONS.length) {
+          say('Tutorial done. Pick a place and a brief: everything you learned scores points now.');
+          leaveTutorial();
+        } else startLesson(lesson + 1);
+      }
+      return;
+    }
+    if (g.pressed('enter')) {
+      lessonPassed = 1.6;
+      return;
+    }
+    const s: LessonState = {
+      cam,
+      frame: room.frame,
+      built,
+      steady: steadyTime,
+      // The frame on hand may predate an exposure change this step: shift by the difference.
+      meter: meterStops(room.frame, built.key) + (cam.ev - (room.frame.cam?.ev ?? cam.ev)),
+      shot: lessonShot,
+    };
+    if (l.done(s)) {
+      lessonPassed = 0.001;
+      g.beep({ freq: 880, to: 1320, duration: 0.12, volume: 0.18, wave: 'triangle' });
+    }
+  }
+
   function updateShoot(dt: number) {
     if (g.pressed('pause')) return pause.show();
     const L = built.limits;
@@ -559,7 +645,18 @@ function setup(g: Sketch, o: GlyphotypeOptions): void {
       }
       dragFrom = [g.pointer.x, g.pointer.y];
     } else dragFrom = undefined;
-    cam.x = clamp(cam.x + g.input.axis('walkL', 'walkR') * dt * 7, L.x[0], L.x[1]);
+    // Walk in the direction the camera faces; E and Q lift and lower it.
+    const speed = (L.speed ?? 6) * dt;
+    const fwd = g.input.axis('walkB', 'walkF') * speed;
+    const side = g.input.axis('walkL', 'walkR') * speed;
+    const cy = Math.cos(cam.yaw);
+    const sy = Math.sin(cam.yaw);
+    const Z = L.z ?? [-10, 30];
+    const Hh = L.h ?? [0.5, 12];
+    cam.x = clamp(cam.x + side * cy + fwd * sy, L.x[0], L.x[1]);
+    cam.z = clamp((cam.z ?? 0) + fwd * cy - side * sy, Z[0], Z[1]);
+    cam.h = clamp(cam.h + g.input.axis('sink', 'rise') * dt * (L.speed ?? 6) * 0.6, Hh[0], Hh[1]);
+    if (g.pressed('help')) help = !help;
     const wheel = g.pointer.wheel;
     cam.zoom = clamp(cam.zoom * Math.exp(g.input.axis('zoomOut', 'zoomIn') * dt * 1.1 - wheel * 0.0015), L.zoom[0], L.zoom[1]);
     cam.focus = clamp(cam.focus * Math.exp(g.input.axis('focusNear', 'focusFar') * dt * 1.4), L.focus[0], L.focus[1]);
@@ -587,6 +684,8 @@ function setup(g: Sketch, o: GlyphotypeOptions): void {
       task = task + 1 >= def.assignments.length ? -1 : task + 1;
       say(task >= 0 ? `Brief: ${def.assignments[task]!.title}` : 'Free shoot');
     }
+    steadyTime = holding && sway < 0.35 ? steadyTime + dt : 0;
+    if (lesson >= 0) updateLesson(dt);
     if (g.pressed('shutter')) takeShot();
   }
   let dragFrom: [number, number] | undefined;
@@ -604,14 +703,14 @@ function setup(g: Sketch, o: GlyphotypeOptions): void {
         room.render(built, handheld(), t);
         room.develop(g.buffer);
         dimBuffer(g.buffer, mode === 'title' ? 0.75 : 0.55, 0, 0, W, PH);
-        const title = 'GLYPHOTYPE';
+        const title = 'SHUTTERBYTE';
         const bw = title.length * 4 - 1;
         g.banner(Math.floor((W - bw) / 2), 6, title, C.gold);
-        center(12, 'a photography game in generative ASCII landscapes', C.hud);
+        center(12, 'a photography game in generative ASCII worlds', C.hud);
         hud(PH, H - PH);
         if (mode === 'title') {
           titleMenu.draw(g.buffer);
-          center(PH + 2, 'walk, aim, zoom, focus and expose; hold your breath; press the shutter', C.dim);
+          center(PH + 2, 'move the camera in 3D, zoom, focus and expose; hold your breath; press the shutter', C.dim);
           center(PH + 4, 'photos are scored on framing, thirds, horizon, focus, exposure, contrast, balance, depth and the moment', C.dim);
           center(PH + 6, 'inspired by the research game Panorama (Escoffery, Swanson, Jhala)', C.dim);
         } else if (mode === 'scenes') {
@@ -689,14 +788,15 @@ function setup(g: Sketch, o: GlyphotypeOptions): void {
     // Camera readouts.
     const c = handheld();
     const deg = (c.roll * 180) / Math.PI;
-    const subjD = a ? built.subjects.find((s) => s.id === a.subject)?.depth : undefined;
+    const subjDepth = a ? built.subjects.find((s) => s.id === a.subject)?.depth : undefined;
+    const subjD = subjDepth === undefined ? undefined : distOf(cam, subjDepth);
     const centreD = f.depth[cy * W + cx] ?? Infinity;
     const readouts = [
       `lens ${lensMm(cam.zoom)}mm`,
-      `focus ${fmtDist(cam.focus)}`,
-      `centre ${fmtDist(centreD)}`,
+      `focus ${fmtDist(cam.focus, built.unit)}`,
+      `centre ${fmtDist(centreD, built.unit)}`,
       `exposure ${cam.ev >= 0 ? '+' : ''}${cam.ev.toFixed(1)} EV`,
-      `trail ${cam.x >= 0 ? '+' : ''}${cam.x.toFixed(0)}m`,
+      `position ${fmtPos(cam.x, built.unit)} ${fmtPos(cam.z ?? 0, built.unit)}  height ${fmtDist(cam.h, built.unit)}`,
     ];
     g.text(1, PH + 3, readouts.join('   '), C.accent, C.hudBg);
     // Level bubble: the roll right now.
@@ -713,12 +813,74 @@ function setup(g: Sketch, o: GlyphotypeOptions): void {
     g.text(lx + 7, PH + 4, `[${'='.repeat(fill)}${' '.repeat(bw - fill)}]`, shaking ? C.bad : sway < 0.3 ? C.good : C.dim, C.hudBg);
     if (subjD !== undefined) {
       const sharp = Math.abs(1 / (subjD === Infinity ? 1e9 : subjD) - 1 / cam.focus) * 12 * cam.zoom * cam.zoom < 1;
-      g.text(1, PH + 4, `subject ${fmtDist(subjD)}  ${sharp ? 'in focus' : 'soft'}`, sharp ? C.good : C.dim, C.hudBg);
+      g.text(1, PH + 4, `subject ${fmtDist(subjD, built.unit)}  ${sharp ? 'in focus' : 'soft'}`, sharp ? C.good : C.dim, C.hudBg);
     }
-    const keys1 = '[arrows/drag] aim  [A/D] walk  [W/S/wheel] zoom  [Q/E] focus  [F] autofocus  [Z/X] exposure';
-    const keys2 = '[Shift] hold breath  [Space] shutter  [G] grid  [Tab] brief  [Esc] menu';
-    g.text(1, H - 2, keys1, C.dim, C.hudBg);
-    g.text(1, H - 1, keys2, C.dim, C.hudBg);
+    // Exposure meter: how far the picture is from a good brightness.
+    const m = meterStops(f, built.key);
+    const mx = W - 34;
+    const mk = clamp(Math.round(m * 4), -9, 9);
+    g.text(mx, PH + 5, 'meter', C.dim, C.hudBg);
+    g.text(mx + 6, PH + 5, `[${'-'.repeat(9)}+${'-'.repeat(9)}]`, C.dim, C.hudBg);
+    const okM = Math.abs(m) < 0.35;
+    g.char(mx + 16 + mk, PH + 5, '^', okM ? C.good : Math.abs(m) < 0.8 ? C.gold : C.bad, C.hudBg);
+    g.text(mx + 28, PH + 5, okM ? 'OK' : m < 0 ? 'dark' : 'bright', okM ? C.good : C.dim, C.hudBg);
+
+    if (lesson >= 0) {
+      drawLesson();
+      const learned = LESSONS.slice(0, lesson + 1).map((l) => l.keys).join('   ');
+      g.text(1, H - 2, learned.slice(0, W - 2), C.dim, C.hudBg);
+      g.text(1, H - 1, '[Enter] skip this lesson   [H] all controls   [Esc] menu', C.dim, C.hudBg);
+    } else {
+      g.text(1, H - 2, '[arrows/drag] look  [W A S D] walk  [E/Q] up/down  [wheel +/-] zoom  [F] focus  [Z/X] exposure', C.dim, C.hudBg);
+      g.text(1, H - 1, '[Shift] hold breath  [Space] shutter  [G] grid  [Tab] brief  [H] all controls  [Esc] menu', C.dim, C.hudBg);
+    }
+    if (help) drawHelp();
+  }
+
+  function drawLesson() {
+    const l = LESSONS[lesson];
+    if (!l) return;
+    const w = 78;
+    const x = 4;
+    const y = 2;
+    const h = 7 + l.text.length;
+    dimBuffer(g.buffer, 0.3, x, y, w, h);
+    drawFrame(g.buffer, x, y, w, h, { fg: theme.border });
+    g.text(x + 2, y + 1, `LESSON ${lesson + 1}/${LESSONS.length}`, C.dim);
+    g.text(x + 16, y + 1, l.title.toUpperCase(), C.gold);
+    l.text.forEach((line, k) => g.text(x + 2, y + 3 + k, line.slice(0, w - 4), C.hud));
+    g.text(x + 2, y + 4 + l.text.length, l.keys, C.accent);
+    if (lessonPassed > 0) g.text(x + w - 10, y + 1, 'done!', C.good);
+    const dots = LESSONS.map((_, k) => (k < lesson || (k === lesson && lessonPassed > 0) ? '#' : k === lesson ? 'o' : '.')).join(' ');
+    g.text(x + w - 3 - dots.length, y + h - 2, dots, C.dim);
+  }
+
+  function drawHelp() {
+    const rows: [string, string][] = [
+      ['look', 'arrow keys, or drag with the mouse'],
+      ['walk', 'W forward, S back, A and D sideways'],
+      ['up / down', 'E rises, Q sinks (also Page Up / Page Down)'],
+      ['zoom', 'mouse wheel, or + and -'],
+      ['focus', 'F focuses on what is in the [ ]; [ and ] by hand'],
+      ['exposure', 'Z darker, X brighter: watch the meter'],
+      ['steady', 'hold Shift to hold your breath'],
+      ['shoot', 'Space takes the photo'],
+      ['grid', 'G shows the thirds lines'],
+      ['brief', 'Tab switches the brief you are shooting'],
+      ['menu', 'Esc: tutorial, scenes, album, credits'],
+    ];
+    const w = 66;
+    const h = rows.length + 5;
+    const x = Math.floor((W - w) / 2);
+    const y = Math.floor((PH - h) / 2);
+    dimBuffer(g.buffer, 0.2, x, y, w, h);
+    drawFrame(g.buffer, x, y, w, h, { fg: theme.border });
+    g.text(x + 2, y + 1, 'CONTROLS', C.gold);
+    rows.forEach(([k, v], j) => {
+      g.text(x + 2, y + 3 + j, k, C.accent);
+      g.text(x + 14, y + 3 + j, v, C.hud);
+    });
+    g.text(x + w - 12, y + h - 2, '[H] close', C.dim);
   }
 
   function mixCell(x: number, y: number): number {
@@ -874,7 +1036,9 @@ function setup(g: Sketch, o: GlyphotypeOptions): void {
 
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
-const fmtDist = (d: number) => (d === Infinity || d > 5000 ? 'inf' : d >= 100 ? `${Math.round(d)}m` : `${d.toFixed(1)}m`);
+const fmtDist = (d: number, unit: 'm' | 'cm' = 'm') =>
+  d === Infinity || d > 5000 ? 'inf' : d >= 100 ? `${Math.round(d)}${unit}` : `${d.toFixed(1)}${unit}`;
+const fmtPos = (v: number, unit: 'm' | 'cm' = 'm') => `${v >= 0 ? '+' : ''}${v.toFixed(0)}${unit}`;
 
 /** A color faded toward warm paper white (k = 0) or full (k = 1). */
 function fadeColor(c: number, k: number): number {

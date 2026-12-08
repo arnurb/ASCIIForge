@@ -21,7 +21,7 @@ import { starfield } from './starfield';
 import { torchCellar } from './torch-cellar';
 import { turnstone } from './turnstone';
 import { typecast } from './typecast';
-import { glyphotype } from './glyphotype';
+import { shutterbyte } from './shutterbyte';
 import { makeUnspell, unspell } from './unspell';
 import { makeWickrun, wickrun } from './wickrun';
 
@@ -45,7 +45,7 @@ export interface Demo {
 }
 
 export const demos: Demo[] = [
-  { id: 'glyphotype', section: 'games', credits: gameCredits({ role: 'Inspired by', names: ['Panorama by Escoffery, Swanson and Jhala'] }), title: 'Glyphotype', blurb: 'Photography in generative ASCII landscapes: walk, aim, zoom, focus and expose, hold your breath and shoot. Photos are scored on framing, thirds, horizon, focus, exposure and the moment; a taste test learns your eye, and the best go to a shared gallery.', setup: glyphotype,
+  { id: 'shutterbyte', section: 'games', credits: gameCredits({ role: 'Inspired by', names: ['Panorama by Escoffery, Swanson and Jhala'] }), title: 'ShutterByte', blurb: 'Photography in generative ASCII landscapes: walk, aim, zoom, focus and expose, hold your breath and shoot. Photos are scored on framing, thirds, horizon, focus, exposure and the moment; a taste test learns your eye, and the best go to a shared gallery.', setup: shutterbyte,
     screen: { cols: 160, rows: 64, fontSize: 9 } },
   { id: 'turnstone', section: 'games', credits: gameCredits(), title: 'Turnstone', blurb: 'Perspective puzzle in 3D: roll a marble through floating towers you only ever see flat. Turn the world a quarter at a time so far ledges line up and join, and set off domino and seesaw machines that only move while you face their plane.', setup: turnstone },
   { id: 'typecast', section: 'games', credits: gameCredits(), title: 'Typecast', blurb: 'Starship card duel for two captains, online: host a duel and send the 6-letter hail code, or drill against a drone. Deploy crew and ships to three sectors, then print the captain\'s log of the battle on dot-matrix green-bar paper.', setup: typecast },

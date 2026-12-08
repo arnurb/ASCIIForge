@@ -13,7 +13,7 @@ import { METRICS } from './scene';
  *   player's eye: what they value, and how often the metrics predict them.
  */
 
-export const TASTE_KEY = 'asciiforge.glyphotype.taste';
+export const TASTE_KEY = 'asciiforge.shutterbyte.taste';
 
 export class Taste {
   elo: EloRatings;
@@ -23,7 +23,7 @@ export class Taste {
   constructor(private readonly store: platform.KeyValueStore = platform.defaultStore()) {
     let data: { elo?: unknown; model?: unknown; votes?: unknown } = {};
     try {
-      data = JSON.parse(store.getItem(TASTE_KEY) ?? '{}') as typeof data;
+      data = JSON.parse(store.getItem(TASTE_KEY) ?? store.getItem('asciiforge.glyphotype.taste') ?? '{}') as typeof data;
     } catch {
       /* start over */
     }

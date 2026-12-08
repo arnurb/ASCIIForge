@@ -1,7 +1,7 @@
 import { newShapeCell, type Sdf, type ShapeCell, shapeCell } from '../../../src';
 
 /**
- * The Glyphotype lens: renders a generative scene through a camera into a
+ * The ShutterByte lens: renders a generative scene through a camera into a
  * grid of glyph cells, one ray per cell, like a pinhole camera. Layers sit at
  * real depths, so walking gives parallax, a long lens compresses the range,
  * and focus blurs what is nearer or farther than the focus distance (bright
@@ -14,10 +14,12 @@ import { newShapeCell, type Sdf, type ShapeCell, shapeCell } from '../../../src'
 export type RGB = [number, number, number];
 
 export interface Cam {
-  /** Position along the trail, world units (metres). Walking moves near things more than far ones. */
+  /** Sideways position, world units (metres). Moving sideways shifts near things more than far ones. */
   x: number;
   /** Eye height above the ground or water plane. */
   h: number;
+  /** How far forward the camera has moved from the start (metres): everything at depth d is d - z away. */
+  z?: number;
   /** Look direction, radians: right and up are positive. */
   yaw: number;
   pitch: number;
@@ -29,6 +31,8 @@ export interface Cam {
   focus: number;
   /** Exposure in stops. */
   ev: number;
+  /** Depth-of-field strength (default 1): a macro lens close up blurs far more. */
+  aperture?: number;
 }
 
 /** Cells per radian at zoom 1 (vertical); a cell is half as wide as it is tall. */
@@ -37,6 +41,12 @@ export const BASE_F = 64;
 export const APERTURE = 24;
 
 export const lensMm = (zoom: number) => Math.round(35 * zoom);
+
+/** Nearest distance anything is drawn at: things the camera has walked past vanish. */
+export const NEAR = 0.35;
+
+/** Distance from the camera to something placed at scene depth d (Infinity stays Infinity). */
+export const distOf = (cam: Cam, d: number) => (d === Infinity ? Infinity : d - (cam.z ?? 0));
 
 /** Everything a layer needs while drawing. */
 export interface Ctx {
@@ -245,6 +255,20 @@ export function ramp(stops: readonly (readonly [number, RGB])[], x: number): RGB
 export const G = (s: string) => s.codePointAt(0)!;
 export const pickGlyph = (chars: string, x: number) => chars.codePointAt(Math.min(chars.length - 1, Math.max(0, Math.floor(x * chars.length))))!;
 
+/**
+ * Lettering on a thing: the character whose slot centre falls in this cell,
+ * or 0. One glyph per letter at any zoom, because the test uses the cell size.
+ * Letters run from x0 rightward, letterW apart, on a row centred at y0.
+ */
+export function letterAt(text: string, x: number, y: number, x0: number, y0: number, letterW: number, fine: number): number {
+  const col = Math.floor((x - x0) / letterW);
+  if (col < 0 || col >= text.length) return 0;
+  const cx = x0 + (col + 0.5) * letterW;
+  if (Math.abs(x - cx) >= fine * 0.25 || Math.abs(y - y0) >= fine * 0.5) return 0;
+  const ch = text[col]!;
+  return ch === ' ' ? 0 : ch.codePointAt(0)!;
+}
+
 // ---------------------------------------------------------------- layers
 
 /** The sky: a color per view direction, plus optional glyph (stars, cloud wisps). Drawn first, at infinity. */
@@ -293,7 +317,8 @@ export class RidgeLayer implements Layer {
   }
 
   draw(f: Frame, c: Ctx): void {
-    const d = this.depth;
+    const d = distOf(c.cam, this.depth);
+    if (d < NEAR) return;
     const s = this.s;
     const cw = f.da * d;
     const ch = f.dv * d;
@@ -408,13 +433,14 @@ export class PlaneLayer implements Layer {
       const z = c.h / -v;
       if (z >= f.depth[i]!) continue;
       const x = c.cam.x + f.a[i]! * z;
+      const zw = z + (c.cam.z ?? 0);
       const near = typeof s.near === 'number' ? s.near : s.near(x);
       const far = typeof s.far === 'number' ? s.far : s.far(x);
-      if (z < near || z > far) continue;
+      if (zw < near || zw > far) continue;
       const fine = (z * f.dv) / Math.max(1e-4, -v);
       if (s.mirror && refl) {
         // Ripples shift the reflection sideways and stretch it down.
-        const w = Math.sin(x * 0.7 + c.t * 1.3 + z * 0.9) + Math.sin(x * 0.23 - c.t * 0.8 + z * 0.37);
+        const w = Math.sin(x * 0.7 + c.t * 1.3 + zw * 0.9) + Math.sin(x * 0.23 - c.t * 0.8 + zw * 0.37);
         const shift = Math.round(w * s.mirror.ripple * Math.min(1.5, 8 / Math.max(1, fine)));
         const col = i % f.w;
         const j = i - col + Math.min(f.w - 1, Math.max(0, col + shift));
@@ -425,7 +451,7 @@ export class PlaneLayer implements Layer {
       }
       f.depth[i] = z;
       f.id[i] = 0;
-      s.paint(x, z, fine, i, f, c.t, s.mirror ? m : undefined);
+      s.paint(x, zw, fine, i, f, c.t, s.mirror ? m : undefined);
     }
   }
 }
@@ -478,8 +504,9 @@ export class ThingLayer implements Layer {
 
 export function drawThing(f: Frame, c: Ctx, th: Thing): void {
   const sky = th.depth === Infinity;
-  const d = sky ? 1 : th.depth;
-  const dd = th.depth;
+  const dd = distOf(c.cam, th.depth);
+  if (dd < NEAR) return;
+  const d = sky ? 1 : dd;
   const [ox, oy] = th.at(c.t);
   const [bx0, by0, bx1, by1] = th.bounds;
   // Screen box from the four corners of the bounds. In the mirror pass the
@@ -562,9 +589,12 @@ export class SprinkleLayer implements Layer {
     readonly depth: number,
     readonly paint: (x: number, y: number, i: number, f: Frame, t: number, fine: number) => boolean,
     readonly reflects = false,
+    /** Stays the same distance from the camera as it moves (rain, falling snow). */
+    readonly follows = false,
   ) {}
   draw(f: Frame, c: Ctx): void {
-    const d = this.depth;
+    const d = this.follows ? this.depth : distOf(c.cam, this.depth);
+    if (d < NEAR) return;
     const fine = f.dv * d;
     for (let i = f.start; i < f.size; i++) {
       if (f.depth[i]! < d) continue;
@@ -603,7 +633,7 @@ export function renderScene(scene: Scene, f: Frame, cam: Cam, t: number): void {
 /** Blur radius in cells for something at distance d. */
 export function blurAt(cam: Cam, d: number): number {
   const inv = d === Infinity ? 0 : 1 / d;
-  return APERTURE * cam.zoom * cam.zoom * 0.5 * Math.abs(inv - 1 / cam.focus);
+  return APERTURE * (cam.aperture ?? 1) * cam.zoom * cam.zoom * 0.5 * Math.abs(inv - 1 / cam.focus);
 }
 
 const DOT = G('.');

@@ -37,7 +37,7 @@ export function composePrint(snap: Snapshot, info: PrintInfo): CellBuffer {
   // Caption: title and score on the left, metrics on the right.
   buf.text(2, y + 1, `${info.title}  /  ${info.scene}`.slice(0, 70), INK, MAT);
   const st = info.score >= 86 ? '***' : info.score >= 72 ? '**-' : info.score >= 55 ? '*--' : '---';
-  let line = `GLYPHOTYPE  score ${info.score} [${st}]`;
+  let line = `SHUTTERBYTE  score ${info.score} [${st}]`;
   if (info.rating !== undefined) line += `  gallery rating ${Math.round(info.rating)} (${info.votes ?? 0} votes)`;
   buf.text(2, y + 2, line, GOLD, MAT);
   if (info.author) buf.text(2, y + 3, `by ${info.author}`, DIM, MAT);

@@ -124,7 +124,7 @@ function build(seed: number, w: number, h: number): Built {
       f.glyph[i] = G('/');
       f.setFg(i, mix([f.bg[i * 3]!, f.bg[i * 3 + 1]!, f.bg[i * 3 + 2]!], [0.8, 0.85, 1], 0.45));
       return true;
-    });
+    }, false, true);
 
   const signX = 17.5;
   const flicker = (t: number) => {

@@ -31,7 +31,7 @@ export interface Photo {
   author?: string;
 }
 
-export const ALBUM_KEY = 'asciiforge.glyphotype.album';
+export const ALBUM_KEY = 'asciiforge.shutterbyte.album';
 export const ALBUM_MAX = 60;
 
 const isPhoto = (p: unknown): p is Photo => {
@@ -46,7 +46,8 @@ export class Album {
 
   constructor(private readonly store: platform.KeyValueStore = platform.defaultStore()) {
     try {
-      const list = JSON.parse(store.getItem(ALBUM_KEY) ?? '[]') as unknown;
+      // Photos kept under the game's first name (Glyphotype) carry over.
+      const list = JSON.parse(store.getItem(ALBUM_KEY) ?? store.getItem('asciiforge.glyphotype.album') ?? '[]') as unknown;
       if (Array.isArray(list)) this.photos = list.filter(isPhoto);
     } catch {
       this.photos = [];
@@ -105,7 +106,7 @@ export class Records {
   private best: Record<string, number> = {};
   constructor(private readonly store: platform.KeyValueStore = platform.defaultStore()) {
     try {
-      const o = JSON.parse(store.getItem(`${ALBUM_KEY}.best`) ?? '{}') as Record<string, number>;
+      const o = JSON.parse(store.getItem(`${ALBUM_KEY}.best`) ?? store.getItem('asciiforge.glyphotype.album.best') ?? '{}') as Record<string, number>;
       if (o && typeof o === 'object') this.best = o;
     } catch {
       /* start over */

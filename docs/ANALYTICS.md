@@ -76,7 +76,7 @@ VITE_SUPABASE_URL=https://xxxx.supabase.co
 VITE_SUPABASE_ANON_KEY=sb_publishable_...
 ```
 
-### 3. Glyphotype photo gallery
+### 3. ShutterByte photo gallery
 
 The gallery tables and functions are in the same `supabase/schema.sql`. After
 pulling a version that adds them, run the whole file again in the SQL editor
@@ -84,7 +84,7 @@ pulling a version that adds them, run the whole file again in the SQL editor
 
 - Players send photos from the album in the game (U). Each one waits as
   `pending`; nothing shows publicly until you approve it.
-- Review on the admin page, under "glyphotype photos waiting for review":
+- Review on the admin page, under "shutterbyte photos waiting for review":
   approve, reject (hidden, kept) or delete.
 - Approved photos appear on `examples/gallery.html` and in the taste test,
   whose picks move each photo's Elo rating (one vote per browser per pair).
@@ -130,8 +130,8 @@ keeps it awake; if it pauses, press Restore in the dashboard.
 | `play` | Supabase `events` | a game or demo is opened |
 | `session` + seconds | Supabase `events` | the game tab is hidden or closed |
 | `like` / `unlike` | Supabase `likes` + `events` | like button |
-| Glyphotype photo | Supabase `photos` | the player sends a photo from the album: the picture as text, title, scores, optional name |
-| Glyphotype vote | Supabase `photo_votes` | a taste-test pick between two gallery photos, with a random per-browser id |
+| ShutterByte photo | Supabase `photos` | the player sends a photo from the album: the picture as text, title, scores, optional name |
+| ShutterByte vote | Supabase `photo_votes` | a taste-test pick between two gallery photos, with a random per-browser id |
 
 Code: `examples/site/` (config, tiny REST client, likes, analytics) and
 `examples/admin/` (dashboard).

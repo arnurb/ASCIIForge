@@ -169,7 +169,7 @@ grant execute on function public.log_event(text, text, integer) to anon, authent
 grant execute on function public.admin_stats(integer) to authenticated;
 
 -- ---------------------------------------------------------------------------
--- Glyphotype photo gallery.
+-- ShutterByte photo gallery.
 --
 -- Players send photos (text snapshots: glyphs + run-length coded colors, no
 -- image files). A photo waits as 'pending' until an admin approves it on the
