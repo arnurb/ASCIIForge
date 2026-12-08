@@ -34,7 +34,14 @@ export interface Assignment {
 }
 
 export interface Limits {
+  /** Sideways range. */
   x: [number, number];
+  /** How far back (negative) and forward the camera may move. Default [-10, 30]. */
+  z?: [number, number];
+  /** Eye height range. Default [0.5, 12]. */
+  h?: [number, number];
+  /** Walking speed per second (default 6; small worlds move slower). */
+  speed?: number;
   yaw: [number, number];
   pitch: [number, number];
   zoom: [number, number];
@@ -51,6 +58,8 @@ export interface Built {
   key: number;
   /** Subjects by id, for names and moments. */
   subjects: Thing[];
+  /** How distances read on the camera: metres, or centimetres for a macro world (1 unit = 1 cm). */
+  unit?: 'm' | 'cm';
 }
 
 export interface SceneDef {
@@ -163,3 +172,31 @@ export function mistPaint(seed: number, color: RGB, top: number, strength: numbe
 }
 
 export type { Layer };
+
+/**
+ * A layer drawn last that boxes every cell showing a subject drawn by a
+ * ridge or the sky (which have no shape of their own), so framing can score it.
+ */
+export function boxMark(id: number): Layer {
+  return {
+    depth: -1,
+    reflects: false,
+    draw(f: Frame, c: { mirror: boolean }) {
+      if (c.mirror) return;
+      let x0 = Infinity;
+      let y0 = Infinity;
+      let x1 = -Infinity;
+      let y1 = -Infinity;
+      for (let i = 0; i < f.size; i++) {
+        if (f.id[i] !== id) continue;
+        const x = i % f.w;
+        const y = (i - x) / f.w;
+        x0 = Math.min(x0, x);
+        x1 = Math.max(x1, x + 1);
+        y0 = Math.min(y0, y);
+        y1 = Math.max(y1, y + 1);
+      }
+      if (x1 > x0) f.boxes.set(id, { x0, y0, x1, y1 });
+    },
+  };
+}

@@ -339,7 +339,7 @@ distance to its edge (negative inside). Sampled once per cell it gives how
 much of the cell is covered and which way the edge runs, which picks a
 stroke (`_ - / \ | ( )`) for outline cells; thin parts (legs, masts) get a
 line glyph along them. Shapes scale to any size, so a subject stays crisp
-under a zoom lens. Glyphotype's animals, boats and buildings are drawn this way.
+under a zoom lens. ShutterByte's animals, boats and buildings are drawn this way.
 
 | API | What |
 | --- | --- |

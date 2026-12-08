@@ -1,4 +1,4 @@
-import { type Cam, blurAt, type Frame } from './lens';
+import { type Cam, blurAt, distOf, type Frame } from './lens';
 import { type Assignment, type Built, METRICS, type Metric } from './scene';
 
 /**
@@ -122,7 +122,7 @@ export function scoreShot(f: Frame, built: Built, a: Assignment | undefined, t: 
 
   // ---- focus
   if (visible > 0 && thing) {
-    const b = blurAt(cam, thing.depth);
+    const b = blurAt(cam, distOf(cam, thing.depth));
     parts.focus = Math.round(100 * clamp01(1 - (b - 0.6) / 1.6));
     note(parts.focus, `the ${thing.name} is out of focus: press F to focus on it`);
   } else parts.focus = 0;

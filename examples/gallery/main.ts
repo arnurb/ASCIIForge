@@ -2,18 +2,18 @@ import { CellBuffer, drawSnapshot, platform, renderImage, rgb, type Snapshot } f
 import { config } from '../site/config';
 import { startAnalytics } from '../site/analytics';
 import { type GalleryPhoto, type GallerySort, PhotoGallery, snapOf } from '../site/photos';
-import { Album, type Photo } from '../sketches/glyphotype/album';
-import { composePrint, type PrintInfo } from '../sketches/glyphotype/print';
-import { SCENES } from '../sketches/glyphotype/scenes';
+import { Album, type Photo } from '../sketches/shutterbyte/album';
+import { composePrint, type PrintInfo } from '../sketches/shutterbyte/print';
+import { SCENES } from '../sketches/shutterbyte/scenes';
 
 /**
- * The Glyphotype gallery page: approved photos from every player (from
+ * The ShutterByte gallery page: approved photos from every player (from
  * Supabase), sorted by the taste-test rating, newest or score; and this
  * browser's own album. Each photo opens as a print with the ASCIIForge mark,
  * ready to share or download.
  */
 
-startAnalytics('/gallery', 'Glyphotype gallery');
+startAnalytics('/gallery', 'ShutterByte gallery');
 const gallery = new PhotoGallery(config);
 const list = document.getElementById('gallery-list')!;
 const note = document.getElementById('gallery-note')!;
@@ -71,7 +71,7 @@ function open(snap: Snapshot, info: PrintInfo) {
   document.getElementById('photo-caption')!.textContent = `${info.title} · ${info.scene} · score ${info.score}${info.rating !== undefined ? ` · rating ${Math.round(info.rating)} from ${info.votes} picks` : ''}`;
   view.showModal();
 }
-const fileName = () => `glyphotype-${current!.info.scene.toLowerCase()}-${current!.info.score}.png`;
+const fileName = () => `shutterbyte-${current!.info.scene.toLowerCase()}-${current!.info.score}.png`;
 document.getElementById('photo-share')!.onclick = async () => {
   if (!current) return;
   const blob = await platform.canvasToBlob(printCanvas());
@@ -94,7 +94,7 @@ async function load(reset: boolean) {
   more.hidden = true;
   if (tab === 'mine') {
     const album = new Album();
-    note.textContent = album.photos.length ? 'the photos in this browser; send one to the shared gallery from the album in the game (U)' : 'No photos in this browser yet. Play Glyphotype and keep a few.';
+    note.textContent = album.photos.length ? 'the photos in this browser; send one to the shared gallery from the album in the game (U)' : 'No photos in this browser yet. Play ShutterByte and keep a few.';
     for (const p of album.photos) {
       const st = p.remote ? (p.remote.status === 'pending' ? 'sent, waiting for review' : p.remote.status) : 'only in this browser';
       list.append(card(p.snap, localInfo(p), st));

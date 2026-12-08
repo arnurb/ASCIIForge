@@ -128,12 +128,12 @@ async function showStats(s: Session) {
     pre(recent.length ? recent : ['nothing yet']),
     heading('community games waiting for review'),
     submissionsBox(),
-    heading('glyphotype photos waiting for review'),
+    heading('shutterbyte photos waiting for review'),
     photosBox(s.token),
   );
 }
 
-/** Photos players sent to the Glyphotype gallery: approve to publish, reject to hide, delete to remove. */
+/** Photos players sent to the ShutterByte gallery: approve to publish, reject to hide, delete to remove. */
 function photosBox(token: string): HTMLElement {
   const box = el('div', { className: 'admin-submissions' }, note('loading...'));
   const gallery = new PhotoGallery(config);

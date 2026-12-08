@@ -3,7 +3,7 @@ import { type SiteConfig, hasBackend } from './config';
 import { type Fetch, rpc } from './supabase';
 
 /**
- * The shared Glyphotype gallery in Supabase (see supabase/schema.sql). Photos
+ * The shared ShutterByte gallery in Supabase (see supabase/schema.sql). Photos
  * go up as text snapshots and wait for an admin to approve them; only
  * approved photos are listed and voted on.
  */

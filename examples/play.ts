@@ -3,7 +3,10 @@ import { likes, startAnalytics, trackPlay } from './site/analytics';
 import { likeButton } from './site/likes';
 import { demos } from './sketches';
 
-const id = new URLSearchParams(location.search).get('demo') ?? 'cube';
+/** Old ids that games were renamed from, so shared links keep working. */
+const RENAMED: Record<string, string> = { glyphotype: 'shutterbyte' };
+const asked = new URLSearchParams(location.search).get('demo') ?? 'cube';
+const id = RENAMED[asked] ?? asked;
 const demo = demos.find((d) => d.id === id) ?? demos[0]!;
 document.title = `${demo.title} · ASCIIForge`;
 document.getElementById('title')!.textContent = `/ ${demo.title}`;

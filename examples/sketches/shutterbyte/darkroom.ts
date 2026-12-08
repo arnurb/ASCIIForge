@@ -1,6 +1,6 @@
 import { type CellBuffer, rgb, Random, takeSnapshot, CellBuffer as Buffer } from '../../../src';
 import { type Photo, newId } from './album';
-import { applyFocus, type Cam, developCell, Frame, type Pixel, renderScene } from './lens';
+import { applyFocus, type Cam, developCell, distOf, Frame, type Pixel, renderScene } from './lens';
 import { scoreShot, type Score } from './metrics';
 import type { Built, SceneDef } from './scene';
 
@@ -79,11 +79,12 @@ export function fieldPhoto(room: Darkroom, defs: SceneDef[], r: Random): Photo {
   const t = r.range(5, 200);
   const cam: Cam = { ...built.cam };
   cam.x = r.range(L.x[0], L.x[1]);
+  if (L.z) cam.z = r.range(L.z[0], Math.min(L.z[1], L.z[0] + (L.z[1] - L.z[0]) * 0.5));
   cam.zoom = Math.exp(r.range(Math.log(L.zoom[0]), Math.log(Math.min(L.zoom[1], 4))));
   // Point roughly at a subject most of the time, so most frames have one.
   if (r.next() < 0.8) {
     const [ox, oy] = subj.at(t);
-    const d = subj.depth;
+    const d = distOf(cam, subj.depth);
     const aim = d === Infinity ? [ox, oy] : [(ox - cam.x) / d, (oy + (subj.bounds[1] + subj.bounds[3]) / 2 - cam.h) / d];
     cam.yaw = aim[0]! + r.range(-0.25, 0.25) / cam.zoom;
     cam.pitch = aim[1]! + r.range(-0.2, 0.2) / cam.zoom;

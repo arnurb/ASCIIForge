@@ -115,7 +115,7 @@ html { scroll-behavior: smooth; }
 .admin-list { color: var(--fg); font-size: 13px; line-height: 1.8; }
 .admin-list a, .admin-submissions a { color: var(--accent); }
 
-/* Glyphotype gallery */
+/* ShutterByte gallery */
 .gallery-page main { max-width: 1180px; margin: 0 auto; padding: 0 20px 40px; }
 .gallery-page .tool-links { margin-bottom: 18px; }
 .tool-links .tool-button.active { border-color: var(--accent); }
