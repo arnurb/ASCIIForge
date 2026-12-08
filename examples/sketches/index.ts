@@ -21,6 +21,7 @@ import { starfield } from './starfield';
 import { torchCellar } from './torch-cellar';
 import { turnstone } from './turnstone';
 import { typecast } from './typecast';
+import { glyphotype } from './glyphotype';
 import { makeUnspell, unspell } from './unspell';
 import { makeWickrun, wickrun } from './wickrun';
 
@@ -35,6 +36,8 @@ export interface Demo {
   setup: SketchSetup;
   /** Who made it: shown in the pause menu, under the game and on its landing tile. */
   credits: Credits;
+  /** Screen size when it is not the usual 80 x 45 cells at 14 px (a game that needs finer detail). */
+  screen?: { cols: number; rows: number; fontSize: number };
   /** Kind of map document this game loads from the editor's library. */
   mapKind?: string;
   /** Build the game with a map (and, for Runestead, building art) from the editor. */
@@ -42,6 +45,8 @@ export interface Demo {
 }
 
 export const demos: Demo[] = [
+  { id: 'glyphotype', section: 'games', credits: gameCredits({ role: 'Inspired by', names: ['Panorama by Escoffery, Swanson and Jhala'] }), title: 'Glyphotype', blurb: 'Photography in generative ASCII landscapes: walk, aim, zoom, focus and expose, hold your breath and shoot. Photos are scored on framing, thirds, horizon, focus, exposure and the moment; a taste test learns your eye, and the best go to a shared gallery.', setup: glyphotype,
+    screen: { cols: 160, rows: 64, fontSize: 9 } },
   { id: 'turnstone', section: 'games', credits: gameCredits(), title: 'Turnstone', blurb: 'Perspective puzzle in 3D: roll a marble through floating towers you only ever see flat. Turn the world a quarter at a time so far ledges line up and join, and set off domino and seesaw machines that only move while you face their plane.', setup: turnstone },
   { id: 'typecast', section: 'games', credits: gameCredits(), title: 'Typecast', blurb: 'Starship card duel for two captains, online: host a duel and send the 6-letter hail code, or drill against a drone. Deploy crew and ships to three sectors, then print the captain\'s log of the battle on dot-matrix green-bar paper.', setup: typecast },
   { id: 'liars-compass', section: 'games', credits: gameCredits({ role: 'Based on', names: ['On Bullshit by Harry G. Frankfurt'] }), title: "Liar's Compass", blurb: 'Comic-panel visual novel on Harry Frankfurt\'s On Bullshit: a night-shift fact-checker learns why a liar tracks the truth and a bullshitter ignores it, then sorts the town\'s claims into true, lie and the third bin.', setup: compass },
