@@ -1,4 +1,4 @@
-"""Train a PPO baseline on one ASCIIForge game and log a reproducible learning curve.
+"""Train a PPO baseline on one Natyalipi game and log a reproducible learning curve.
 
     python rl/benchmarks/train_ppo.py --game volley --seed 0 --timesteps 1000000
 
@@ -31,8 +31,8 @@ from stable_baselines3.common.callbacks import BaseCallback  # noqa: E402
 from stable_baselines3.common.utils import set_random_seed  # noqa: E402
 from stable_baselines3.common.vec_env import VecNormalize  # noqa: E402
 
-from asciiforge_rl.bridge import AUTOPILOT  # noqa: E402
-from asciiforge_rl.vec_env import AsciiForgeVecEnv  # noqa: E402
+from natyalipi_rl.bridge import AUTOPILOT  # noqa: E402
+from natyalipi_rl.vec_env import NatyalipiVecEnv  # noqa: E402
 
 # Atari-style PPO settings (CleanRL / RL Zoo defaults) sized for small MLP
 # inputs. Same for both games apart from reward scaling.
@@ -63,7 +63,7 @@ EVAL_SEED = 1_000_000  # Game seeds from here on are never used in training.
 
 def evaluate(policy_fn, game: str, episodes: int = EVAL_EPISODES, seed: int = EVAL_SEED):
     """Play one episode in each of `episodes` copies; return (returns, scores, lengths)."""
-    env = AsciiForgeVecEnv(game, n_envs=episodes, max_steps=MAX_STEPS, seed=seed)
+    env = NatyalipiVecEnv(game, n_envs=episodes, max_steps=MAX_STEPS, seed=seed)
     obs = env.reset()
     done = np.zeros(episodes, dtype=bool)
     ret = np.zeros(episodes)
@@ -145,7 +145,7 @@ def main():
     out = args.out / args.game
     out.mkdir(parents=True, exist_ok=True)
 
-    env = AsciiForgeVecEnv(args.game, n_envs=N_ENVS, max_steps=MAX_STEPS, seed=args.seed)
+    env = NatyalipiVecEnv(args.game, n_envs=N_ENVS, max_steps=MAX_STEPS, seed=args.seed)
     if GAME_CFG[args.game]["norm_reward"]:
         env = VecNormalize(env, norm_obs=False, norm_reward=True, gamma=PPO_KW["gamma"])
     model = PPO("MlpPolicy", env, seed=args.seed, verbose=0, device="cpu", **PPO_KW)
@@ -189,7 +189,7 @@ def baselines(out: Path):
     rows = []
     rng = np.random.default_rng(0)
     for game in GAME_CFG:
-        n_actions = AsciiForgeVecEnv(game, n_envs=1).action_space.n
+        n_actions = NatyalipiVecEnv(game, n_envs=1).action_space.n
         for name, fn in [
             ("random", lambda o, n=n_actions: rng.integers(0, n, len(o))),
             ("builtin_cpu", lambda o: np.full(len(o), AUTOPILOT)),

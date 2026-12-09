@@ -1,4 +1,4 @@
-"""Bridge to the headless Node runner that steps ASCIIForge games.
+"""Bridge to the headless Node runner that steps Natyalipi games.
 
 The games are TypeScript and stay the single source of truth: the runner
 bundles their pure rule functions (the same ones the browser game and its
@@ -25,9 +25,9 @@ OP_CLOSE, OP_RESET_ALL, OP_STEP, OP_RESET_ONE = 0, 1, 2, 3
 
 
 def _node() -> str:
-    node = os.environ.get("ASCIIFORGE_NODE") or shutil.which("node")
+    node = os.environ.get("NATYALIPI_NODE") or shutil.which("node")
     if not node:
-        raise RuntimeError("asciiforge_rl needs Node.js 20+ on PATH (or set ASCIIFORGE_NODE)")
+        raise RuntimeError("natyalipi_rl needs Node.js 20+ on PATH (or set NATYALIPI_NODE)")
     return node
 
 

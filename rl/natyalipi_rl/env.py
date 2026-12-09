@@ -1,4 +1,4 @@
-"""Gymnasium (Farama) environments for ASCIIForge games."""
+"""Gymnasium (Farama) environments for Natyalipi games."""
 
 from __future__ import annotations
 
@@ -15,11 +15,11 @@ from .bridge import AUTOPILOT, Runner
 OBS_BOUND = 2.0
 
 
-class AsciiForgeEnv(gym.Env):
-    """A single ASCIIForge game behind the standard reset/step API.
+class NatyalipiEnv(gym.Env):
+    """A single Natyalipi game behind the standard reset/step API.
 
     Each env owns one headless Node process. For fast training, prefer
-    :class:`asciiforge_rl.vec_env.AsciiForgeVecEnv`, which steps many copies
+    :class:`natyalipi_rl.vec_env.NatyalipiVecEnv`, which steps many copies
     per round trip.
     """
 

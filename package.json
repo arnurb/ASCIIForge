@@ -14,7 +14,7 @@
     "typecheck": "tsc --noEmit",
     "community:preview": "vite-node scripts/community-preview.ts",
     "icons": "vite-node scripts/icons.ts",
-    "rl:build": "esbuild rl/js/runner.ts --bundle --platform=node --format=esm --target=node20 --log-level=warning --outfile=rl/asciiforge_rl/runner.mjs"
+    "rl:build": "esbuild rl/js/runner.ts --bundle --platform=node --format=esm --target=node20 --log-level=warning --outfile=rl/natyalipi_rl/runner.mjs"
   },
   "engines": {
     "node": ">=20"

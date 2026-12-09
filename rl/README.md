@@ -1,6 +1,6 @@
-# asciiforge-rl
+# natyalipi-rl
 
-Optional reinforcement-learning package for games built with ASCIIForge. It
+Optional reinforcement-learning package for games built with Natyalipi. It
 exposes games as [Gymnasium](https://gymnasium.farama.org/) environments (the
 Farama Foundation API that Minigrid, Atari and MuJoCo envs share), so any
 Gymnasium-compatible library (Stable-Baselines3, CleanRL, RLlib, TorchRL...)
@@ -14,16 +14,16 @@ folder entirely.
 ## Quick start
 
 ```bash
-npm ci && npm run rl:build             # bundles rl/js into asciiforge_rl/runner.mjs
+npm ci && npm run rl:build             # bundles rl/js into natyalipi_rl/runner.mjs
 pip install -e rl                      # gymnasium + numpy
 pip install -e "rl[train]"             # + stable-baselines3, torch, matplotlib
 ```
 
 ```python
 import gymnasium as gym
-import asciiforge_rl  # registers the envs
+import natyalipi_rl  # registers the envs
 
-env = gym.make("ASCIIForge/Volley-v0")
+env = gym.make("Natyalipi/Volley-v0")
 obs, info = env.reset(seed=0)
 obs, reward, terminated, truncated, info = env.step(env.action_space.sample())
 ```
@@ -32,9 +32,9 @@ For training, use the batched vector env (one pipe round trip steps every copy):
 
 ```python
 from stable_baselines3 import PPO
-from asciiforge_rl.vec_env import AsciiForgeVecEnv
+from natyalipi_rl.vec_env import NatyalipiVecEnv
 
-env = AsciiForgeVecEnv("volley", n_envs=16)
+env = NatyalipiVecEnv("volley", n_envs=16)
 PPO("MlpPolicy", env).learn(1_000_000)
 ```
 
@@ -42,15 +42,15 @@ PPO("MlpPolicy", env).learn(1_000_000)
 
 | Env id | Game | Actions | Observation | Reward | Episode ends |
 |---|---|---|---|---|---|
-| `ASCIIForge/Volley-v0` | the engine's two-paddle rally game (`examples/sketches/pong.ts`); agent plays left vs the built-in CPU | `Discrete(3)`: stay, up, down | 8 floats: ball position and velocity, both paddles, serving flag, score gap | +1 per point won, −1 per point lost | first to 7, or 10,000 steps |
-| `ASCIIForge/Bricksmith-v0` | Bricksmith brick breaker, all 5 levels, 3 lives | `Discrete(4)`: stay, launch, left, right | 129 floats: paddle, lowest ball, ball count, nearest capsule, lives, level, serving flag, and the 9×13 brick field (hits left / 3, steel −1) | change in the game's own score | last life lost, all levels cleared, or 10,000 steps |
+| `Natyalipi/Volley-v0` | the engine's two-paddle rally game (`examples/sketches/pong.ts`); agent plays left vs the built-in CPU | `Discrete(3)`: stay, up, down | 8 floats: ball position and velocity, both paddles, serving flag, score gap | +1 per point won, −1 per point lost | first to 7, or 10,000 steps |
+| `Natyalipi/Bricksmith-v0` | Bricksmith brick breaker, all 5 levels, 3 lives | `Discrete(4)`: stay, launch, left, right | 129 floats: paddle, lowest ball, ball count, nearest capsule, lives, level, serving flag, and the 9×13 brick field (hits left / 3, steel −1) | change in the game's own score | last life lost, all levels cleared, or 10,000 steps |
 
 Every agent step repeats the action for 4 engine frames at the engine's fixed
 60 Hz step (Atari-style action repeat), so a step is 1/15 s of game time.
 Observations are normalised to roughly [−1, 1]. Same seed and same actions
 replay exactly.
 
-Action `-1` (`asciiforge_rl.AUTOPILOT`) hands that step to the game's own
+Action `-1` (`natyalipi_rl.AUTOPILOT`) hands that step to the game's own
 built-in CPU player, which gives a free scripted baseline.
 
 ## How the bridge works
@@ -86,7 +86,7 @@ for a whole PPO training loop. The simulator is not the bottleneck.
    convention already).
 2. Add an adapter to `rl/js/games.ts`: action list, observation layout and
    names, reward, and `done()`. Add it to `GAMES`.
-3. Register an env id in `asciiforge_rl/__init__.py`.
+3. Register an env id in `natyalipi_rl/__init__.py`.
 4. `tests/rl.test.ts` and `rl/tests` pick it up automatically.
 
 ## Benchmarks

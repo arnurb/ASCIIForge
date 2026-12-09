@@ -1,7 +1,7 @@
-# PPO baselines on ASCIIForge games
+# PPO baselines on Natyalipi games
 
-First benchmark of the `asciiforge-rl` package: Stable-Baselines3 PPO on two
-ASCIIForge games, 5 seeds each, 5M environment steps per run.
+First benchmark of the `natyalipi-rl` package: Stable-Baselines3 PPO on two
+Natyalipi games, 5 seeds each, 5M environment steps per run.
 
 ![Learning curves](results/learning_curves.png)
 

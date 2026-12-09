@@ -1,4 +1,4 @@
-"""Contract tests for the ASCIIForge Gymnasium environments.
+"""Contract tests for the Natyalipi Gymnasium environments.
 
 Run from the repo root after `npm run rl:build`:  python -m pytest rl/tests
 """
@@ -13,8 +13,8 @@ from gymnasium.utils.env_checker import check_env
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-import asciiforge_rl  # noqa: E402,F401
-from asciiforge_rl import AUTOPILOT, GAMES, Runner  # noqa: E402
+import natyalipi_rl  # noqa: E402,F401
+from natyalipi_rl import AUTOPILOT, GAMES, Runner  # noqa: E402
 
 ENV_IDS = [env_id for env_id, _ in GAMES.values()]
 
@@ -59,7 +59,7 @@ def test_runner_batches_and_autoresets(game):
 
 
 def test_volley_point_rewards_and_episode_end():
-    env = gym.make("ASCIIForge/Volley-v0")
+    env = gym.make("Natyalipi/Volley-v0")
     env.reset(seed=0)
     total, rewards = 0.0, set()
     for _ in range(10_000):
@@ -92,9 +92,9 @@ def test_sb3_vec_env_contract():
     from stable_baselines3.common.env_checker import check_env as sb3_check  # noqa: F401
     from stable_baselines3.common.vec_env import VecEnv
 
-    from asciiforge_rl.vec_env import AsciiForgeVecEnv
+    from natyalipi_rl.vec_env import NatyalipiVecEnv
 
-    env = AsciiForgeVecEnv("volley", n_envs=3, max_steps=20)
+    env = NatyalipiVecEnv("volley", n_envs=3, max_steps=20)
     assert isinstance(env, VecEnv)
     env.seed(3)
     a = env.reset()
