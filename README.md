@@ -1,4 +1,4 @@
-# ASCIIForge
+# Natyalipi
 
 A 3D ASCII game engine for desktop browsers, written in TypeScript. Every renderer draws into one grid of character cells (glyph, foreground, background, depth); a backend turns that grid into pixels.
 
@@ -30,9 +30,9 @@ sketch({ cols: 80, rows: 40 }, (g) => {
 
 ## Architecture
 
-ASCIIForge is layered the way most engines are described (runtime layers from the platform up to the game): each folder in `src/` is one module, and a module may only import from modules in lower layers. The [engine docs](docs/README.md) (also on the site as [engine docs](https://arnurb.github.io/ASCIIForge/examples/docs.html)) cover each layer and module, the frame pipeline, the main APIs and the rules for adding a module.
+Natyalipi is layered the way most engines are described (runtime layers from the platform up to the game): each folder in `src/` is one module, and a module may only import from modules in lower layers. The [engine docs](docs/README.md) (also on the site as [engine docs](https://arnurb.github.io/natyalipi/examples/docs.html)) cover each layer and module, the frame pipeline, the main APIs and the rules for adding a module.
 
-![ASCIIForge runtime architecture: browser, platform, core systems, resources, low-level subsystems, gameplay foundations, genre kits, application and tools, games](docs/architecture.svg)
+![Natyalipi runtime architecture: browser, platform, core systems, resources, low-level subsystems, gameplay foundations, genre kits, application and tools, games](docs/architecture.svg)
 
 | Layer | Path | What |
 | --- | --- | --- |
