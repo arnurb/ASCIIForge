@@ -13,13 +13,15 @@
     "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
     "community:preview": "vite-node scripts/community-preview.ts",
-    "icons": "vite-node scripts/icons.ts"
+    "icons": "vite-node scripts/icons.ts",
+    "rl:build": "esbuild rl/js/runner.ts --bundle --platform=node --format=esm --target=node20 --log-level=warning --outfile=rl/asciiforge_rl/runner.mjs"
   },
   "engines": {
     "node": ">=20"
   },
   "devDependencies": {
     "@types/node": "^22.20.7",
+    "esbuild": "^0.28.2",
     "typescript": "^5.9.3",
     "vite": "^7.3.8",
     "vitest": "^3.2.7"

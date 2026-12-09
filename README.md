@@ -124,6 +124,14 @@ maintainer reviews each pull request, and merged games appear in the
 where they run in a sandboxed, network-less iframe. Start from
 `community/letterfall/` and read [community/README.md](community/README.md).
 
+## Reinforcement learning (optional)
+
+`rl/` is a separate, optional Python package, `asciiforge-rl`, that exposes games as
+Gymnasium environments (`ASCIIForge/Volley-v0`, `ASCIIForge/Bricksmith-v0`) for training
+test players with any Farama-compatible RL library. The engine never imports it and the
+site never ships it. See [rl/README.md](rl/README.md) and the PPO baselines in
+[rl/benchmarks/REPORT.md](rl/benchmarks/REPORT.md).
+
 ## Golden-frame tests
 
 Each demo runs headlessly with a fixed seed for 120 steps, and its cell grid is compared with `tests/__golden__/<demo>.txt`. After an intended visual change, update them with `npx vitest run -u` and review the text diff.
