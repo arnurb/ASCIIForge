@@ -14,5 +14,5 @@
     "types": ["vite/client", "node"],
     "paths": { "natyalipi": ["./src/index.ts"], "asciiforge": ["./src/index.ts"] }
   },
-  "include": ["src", "examples", "community", "scripts", "tests", "vite.config.ts"]
+  "include": ["src", "examples", "community", "scripts", "tests", "rl/js", "vite.config.ts"]
 }

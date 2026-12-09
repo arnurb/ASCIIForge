@@ -1,7 +1,5 @@
 # Natyalipi
 
-*natya* (drama, play) + *lipi* (script): the script of play. Formerly ASCIIForge.
-
 A 3D ASCII game engine for desktop browsers, written in TypeScript. Every renderer draws into one grid of character cells (glyph, foreground, background, depth); a backend turns that grid into pixels.
 
 Status: **Phase 1 (Atari-style 2D games)**. Games so far: ShutterByte (a photography game in generative ASCII worlds, from alpine lakes to a dreamscape, a macro garden and an esports final: move the camera in 3D, frame, focus and expose shots scored on photographic measures, learn the camera in a tutorial, a taste test that learns your eye, and a reviewed shared gallery), Turnstone (a 3D perspective puzzle where you turn a block world a quarter at a time so far ledges line up, with domino and seesaw machines that only move while you face their plane), Typecast (an online starship card duel for two captains with a join code, that prints the battle as a dot-matrix captain's log), Ringward (a radial tower defense where you fly a paddle around a core), Unspell (a rule-writing puzzle where the world is spelled in letters), Wickrun (a side-scrolling platformer), Runestead (a small real-time strategy game), Pong, Bricksmith (brick breaker), Glyph Raid (fixed shooter), Driftchord (a particle-flow music puzzle) and Liar's Compass (a comic-panel visual novel about Frankfurt's On Bullshit), all drawn with plain characters, plus Orbkeep, a first-person raycaster prototype that opens Phase 2 (pseudo-3D). See the design doc and roadmap for the full plan.
@@ -32,7 +30,7 @@ sketch({ cols: 80, rows: 40 }, (g) => {
 
 ## Architecture
 
-Natyalipi is layered the way most engines are described (runtime layers from the platform up to the game): each folder in `src/` is one module, and a module may only import from modules in lower layers. The [engine docs](docs/README.md) (also on the site as [engine docs](https://arnurb.github.io/Natyalipi/examples/docs.html)) cover each layer and module, the frame pipeline, the main APIs and the rules for adding a module.
+Natyalipi is layered the way most engines are described (runtime layers from the platform up to the game): each folder in `src/` is one module, and a module may only import from modules in lower layers. The [engine docs](docs/README.md) (also on the site as [engine docs](https://arnurb.github.io/natyalipi/examples/docs.html)) cover each layer and module, the frame pipeline, the main APIs and the rules for adding a module.
 
 ![Natyalipi runtime architecture: browser, platform, core systems, resources, low-level subsystems, gameplay foundations, genre kits, application and tools, games](docs/architecture.svg)
 
@@ -125,6 +123,14 @@ maintainer reviews each pull request, and merged games appear in the
 [community gallery](https://arnurb.github.io/Natyalipi/examples/community.html),
 where they run in a sandboxed, network-less iframe. Start from
 `community/letterfall/` and read [community/README.md](community/README.md).
+
+## Reinforcement learning (optional)
+
+`rl/` is a separate, optional Python package, `asciiforge-rl`, that exposes games as
+Gymnasium environments (`ASCIIForge/Volley-v0`, `ASCIIForge/Bricksmith-v0`) for training
+test players with any Farama-compatible RL library. The engine never imports it and the
+site never ships it. See [rl/README.md](rl/README.md) and the PPO baselines in
+[rl/benchmarks/REPORT.md](rl/benchmarks/REPORT.md).
 
 ## Golden-frame tests
 
