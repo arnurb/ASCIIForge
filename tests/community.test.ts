@@ -101,11 +101,11 @@ describe('community sandbox', () => {
   });
 
   it('accepts only known frame messages', () => {
-    expect(readFrameMessage({ type: 'asciiforge:exit', extra: 1 })).toEqual({ type: 'asciiforge:exit' });
-    expect(readFrameMessage({ type: 'asciiforge:size', width: 640, height: 480 })).toEqual({ type: 'asciiforge:size', width: 640, height: 480 });
-    expect(readFrameMessage({ type: 'asciiforge:size', width: 'calc(1px)', height: 480 })).toBeNull();
-    expect(readFrameMessage({ type: 'asciiforge:navigate', url: 'https://evil.example' })).toBeNull();
-    expect(readFrameMessage('asciiforge:exit')).toBeNull();
+    expect(readFrameMessage({ type: 'natyalipi:exit', extra: 1 })).toEqual({ type: 'natyalipi:exit' });
+    expect(readFrameMessage({ type: 'natyalipi:size', width: 640, height: 480 })).toEqual({ type: 'natyalipi:size', width: 640, height: 480 });
+    expect(readFrameMessage({ type: 'natyalipi:size', width: 'calc(1px)', height: 480 })).toBeNull();
+    expect(readFrameMessage({ type: 'natyalipi:navigate', url: 'https://evil.example' })).toBeNull();
+    expect(readFrameMessage('natyalipi:exit')).toBeNull();
   });
 
   it('only the sandboxed frame imports community game code', () => {
@@ -147,7 +147,7 @@ describe.each(games)('community/%s', (id) => {
       for (const m of text.matchAll(/(?:import|export)[^'"]*?from\s+['"]([^'"]+)['"]|import\s+['"]([^'"]+)['"]/g)) {
         const spec = m[1] ?? m[2]!;
         const inside = spec.startsWith('.') && !relative(dir, resolve(dirname(join(dir, f)), spec)).startsWith('..');
-        if (spec !== 'asciiforge' && !inside) bad.push(`${f}: ${spec}`);
+        if (spec !== 'natyalipi' && !inside) bad.push(`${f}: ${spec}`);
       }
     }
     expect(bad).toEqual([]);
@@ -181,14 +181,14 @@ describe.each(games)('community/%s', (id) => {
 describe('admin: submissions waiting for review', () => {
   it('lists only open community game PRs in this repository', async () => {
     const { parseSubmissions, submissionsQuery } = await import('../examples/admin/submissions');
-    expect(decodeURIComponent(submissionsQuery())).toContain('repo:arnurb/ASCIIForge is:pr is:open in:title "Community game:"');
+    expect(decodeURIComponent(submissionsQuery())).toContain('repo:arnurb/Natyalipi is:pr is:open in:title "Community game:"');
     const items = [
-      { number: 31, title: 'Community game: Moth Lantern', html_url: 'https://github.com/arnurb/ASCIIForge/pull/31', user: { login: 'mothfan' }, updated_at: '2026-12-07T10:00:00Z' },
-      { number: 32, title: 'Fix typo', html_url: 'https://github.com/arnurb/ASCIIForge/pull/32', user: { login: 'x' } },
+      { number: 31, title: 'Community game: Moth Lantern', html_url: 'https://github.com/arnurb/Natyalipi/pull/31', user: { login: 'mothfan' }, updated_at: '2026-12-07T10:00:00Z' },
+      { number: 32, title: 'Fix typo', html_url: 'https://github.com/arnurb/Natyalipi/pull/32', user: { login: 'x' } },
       { number: 33, title: 'Community game: Phish', html_url: 'https://evil.example/pull/33', user: { login: 'x' } },
     ];
     expect(parseSubmissions({ items })).toEqual([
-      { number: 31, title: 'Community game: Moth Lantern', url: 'https://github.com/arnurb/ASCIIForge/pull/31', author: 'mothfan', updated: '2026-12-07T10:00:00Z', draft: false },
+      { number: 31, title: 'Community game: Moth Lantern', url: 'https://github.com/arnurb/Natyalipi/pull/31', author: 'mothfan', updated: '2026-12-07T10:00:00Z', draft: false },
     ]);
     expect(parseSubmissions(null)).toEqual([]);
   });

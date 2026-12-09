@@ -6,12 +6,12 @@
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <title>Community games · ASCIIForge</title>
-    <meta name="description" content="Games made by the ASCIIForge community, reviewed before they are published." />
+    <title>Community games · Natyalipi</title>
+    <meta name="description" content="Games made by the Natyalipi community, reviewed before they are published." />
     <link rel="stylesheet" href="../style.css" />
   </head>
   <body class="landing community-page">
-    <header><a href="../">ASCIIForge</a> <span>/ community</span></header>
+    <header><a href="../">Natyalipi</a> <span>/ community</span></header>
     <main>
       <section class="tile-section" aria-labelledby="community-title">
         <h2 id="community-title" class="section">-- community games --</h2>
@@ -22,19 +22,33 @@
       <section id="submit" class="submit-guide" aria-labelledby="submit-title">
         <h2 id="submit-title" class="section">-- submit your game --</h2>
         <ol>
-          <li>Fork <a href="https://github.com/arnurb/ASCIIForge">the repository</a> and run <code>npm install</code>.</li>
+          <li>Fork <a href="https://github.com/arnurb/Natyalipi">the repository</a> and run <code>npm install</code>.</li>
           <li>Copy <code>community/letterfall/</code> to <code>community/&lt;your-game-id&gt;/</code>. The folder name is your game's id.</li>
           <li>Fill in <code>manifest.json</code>: title, blurb, author, controls and credits for everyone who helped.</li>
           <li>Write your game in <code>game.ts</code> with the engine (<a href="./docs.html">engine docs</a>). Run <code>npm run dev</code> and open <code>/examples/community-play.html?game=&lt;id&gt;</code> to play it.</li>
           <li>Run <code>npm run community:preview -- &lt;id&gt;</code> for the gallery screenshot, then <code>npm test</code>.</li>
-          <li>Open a pull request titled <code>Community game: &lt;title&gt;</code> using the <a href="https://github.com/arnurb/ASCIIForge/blob/main/.github/PULL_REQUEST_TEMPLATE/community-game.md">community game template</a>.</li>
+          <li>Open a pull request titled <code>Community game: &lt;title&gt;</code> using the <a href="https://github.com/arnurb/Natyalipi/blob/main/.github/PULL_REQUEST_TEMPLATE/community-game.md">community game template</a>.</li>
         </ol>
         <p class="section-note">
           The maintainer plays and reviews every submission. Games appear here once the pull request is merged.
-          Full rules: <a href="https://github.com/arnurb/ASCIIForge/blob/main/community/README.md">community/README.md</a>.
+          Full rules: <a href="https://github.com/arnurb/Natyalipi/blob/main/community/README.md">community/README.md</a>.
         </p>
       </section>
     </main>
+    <footer class="site-footer">
+      <p class="footer-name"><strong>Natyalipi</strong> &middot; <em>natya</em> (drama, play) + <em>lipi</em> (script): the script of play</p>
+      <p>
+        &copy; 2026 Arnav Jhala &middot; released under the
+        <a href="https://github.com/arnurb/Natyalipi/blob/main/LICENSE">MIT License</a>
+        &middot; <a href="https://github.com/arnurb/Natyalipi">source</a>
+        &middot; <a href="http://linkedin.com/in/arnav" rel="noopener">LinkedIn</a>
+        &middot; <a href="https://arnavlab.github.io" rel="noopener">arnavlab.github.io</a>
+      </p>
+      <p class="privacy-note">
+        Privacy: no cookies and no ads. Visits and plays are counted anonymously; a like stores a random id in your browser only to stop double likes.
+        <a href="https://github.com/arnurb/Natyalipi/blob/main/docs/ANALYTICS.md#privacy">details</a>
+      </p>
+    </footer>
     <script type="module" src="./community/gallery.ts"></script>
   </body>
 </html>

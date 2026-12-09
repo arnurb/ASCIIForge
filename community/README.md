@@ -1,8 +1,8 @@
 # Community games
 
-Games made by players with ASCIIForge. Each one lives in its own folder here,
+Games made by players with Natyalipi. Each one lives in its own folder here,
 is reviewed and approved by the maintainer, and then appears in the
-[community gallery](https://arnurb.github.io/ASCIIForge/examples/community.html)
+[community gallery](https://arnurb.github.io/Natyalipi/examples/community.html)
 and on the landing page.
 
 ## Make a game
@@ -28,7 +28,7 @@ and on the landing page.
    where `setup` is the same function `sketch()` takes:
 
    ```ts
-   import { PauseMenu, defineGame } from 'asciiforge';
+   import { PauseMenu, defineGame } from 'natyalipi';
 
    export default defineGame((g) => {
      const pause = new PauseMenu({ cols: g.cols, rows: g.rows, credits: g.credits });
@@ -37,7 +37,7 @@ and on the landing page.
    });
    ```
 
-   The [engine docs](https://arnurb.github.io/ASCIIForge/examples/docs.html)
+   The [engine docs](https://arnurb.github.io/Natyalipi/examples/docs.html)
    cover drawing, input, sound, physics, lighting, UI and the rest. Use the
    shared `PauseMenu` with `credits: g.credits` so your credits show in game.
    You can split code over more `.ts` files in your folder.
@@ -55,7 +55,7 @@ and on the landing page.
 
 - Only files in your own folder: `manifest.json`, `game.ts`, other `.ts`
   files, `preview.txt` and `README.md`. 256 KB at most.
-- Import the engine only as `'asciiforge'`, and other code only from your own
+- Import the engine only as `'natyalipi'`, and other code only from your own
   folder. No npm packages.
 - No network, storage, `eval`, dynamic `import()`, popups, navigation,
   writing HTML, workers, or reaching for `window`, `document`, `parent` or

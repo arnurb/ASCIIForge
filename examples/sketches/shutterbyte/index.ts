@@ -34,7 +34,7 @@ import { LESSONS, type LessonState, lessonsDone, meterStops, saveLessons } from 
  * camera in 3D (walk, step sideways, rise like a crane), look around, zoom,
  * focus and expose, steady your breath and press the shutter; each photo is scored on plain photographic measures (framing,
  * thirds, horizon, focus, exposure, contrast, balance, depth, moment).
- * Photos stay in this browser, can be shared as a PNG with the ASCIIForge
+ * Photos stay in this browser, can be shared as a PNG with the Natyalipi
  * mark, and can be sent to a reviewed shared gallery. A taste test asks which
  * of two photos you prefer and learns your eye from your picks.
  */
@@ -344,7 +344,7 @@ function setup(g: Sketch, o: ShutterByteOptions): void {
     const print = composePrint(p.snap, { title: p.title, scene: def2?.name ?? p.scene, score: p.score, parts: p.parts, author: p.author });
     try {
       const blob = await platform.canvasToBlob(renderImage(print, { fontSize: 14, clearColor: rgb(11, 13, 16) }));
-      const how = await platform.shareFile(blob, `shutterbyte-${p.scene}-${p.score}.png`, `${p.title}: ${p.score} points in ShutterByte, made with ASCIIForge`);
+      const how = await platform.shareFile(blob, `shutterbyte-${p.scene}-${p.score}.png`, `${p.title}: ${p.score} points in ShutterByte, made with Natyalipi`);
       say(how === 'shared' ? 'Shared.' : how === 'downloaded' ? 'Saved the image to your downloads.' : 'Share cancelled.');
     } catch (e) {
       say(`Could not make the image: ${(e as Error).message}`);

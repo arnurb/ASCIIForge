@@ -54,7 +54,7 @@ analytics script loads and the like buttons are hidden.
 4. Authentication > Users > Add user > create a user with that same email.
    The admin page only sends sign-in links to existing users.
 5. Authentication > URL Configuration: set **Site URL** to
-   `https://arnurb.github.io/ASCIIForge/examples/admin.html` and add the same
+   `https://arnurb.github.io/Natyalipi/examples/admin.html` and add the same
    URL under **Redirect URLs** (add `http://localhost:5173/examples/admin.html`
    too if you want to use it locally).
 6. Project Settings > API Keys: copy the **Project URL** and the

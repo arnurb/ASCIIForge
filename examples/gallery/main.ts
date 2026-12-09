@@ -9,7 +9,7 @@ import { SCENES } from '../sketches/shutterbyte/scenes';
 /**
  * The ShutterByte gallery page: approved photos from every player (from
  * Supabase), sorted by the taste-test rating, newest or score; and this
- * browser's own album. Each photo opens as a print with the ASCIIForge mark,
+ * browser's own album. Each photo opens as a print with the Natyalipi mark,
  * ready to share or download.
  */
 
@@ -75,7 +75,7 @@ const fileName = () => `shutterbyte-${current!.info.scene.toLowerCase()}-${curre
 document.getElementById('photo-share')!.onclick = async () => {
   if (!current) return;
   const blob = await platform.canvasToBlob(printCanvas());
-  await platform.shareFile(blob, fileName(), `${current.info.title}, made with ASCIIForge`);
+  await platform.shareFile(blob, fileName(), `${current.info.title}, made with Natyalipi`);
 };
 document.getElementById('photo-download')!.onclick = async () => {
   if (!current) return;

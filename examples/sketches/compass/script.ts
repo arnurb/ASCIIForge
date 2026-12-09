@@ -281,7 +281,7 @@ VERA (happy): What do we call the third bin in a family newspaper?
 ERNESTINE (wry): "Indifferent to the truth." Has a nice ring.
 @page row
 @panel credits
-> Liar's Compass. Built with the ASCIIForge story kit.
+> Liar's Compass. Built with the Natyalipi story kit.
 > The ideas belong to Harry G. Frankfurt, On Bullshit (essay 1986; book, Princeton University Press, 2005), paraphrased here. Max Black's "humbug" is from his 1983 essay The Prevalence of Humbug. The Longfellow lines are from "The Builders" (1849).
 > Humbug Hollow, its people and every example are fiction. Go read the original.
 -> END

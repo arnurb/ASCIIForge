@@ -23,6 +23,7 @@ export class Library {
   readonly store: KeyValueStore;
 
   constructor(
+    /** Storage key prefix. The default keeps the engine's old name so saves made before the rename still load. */
     readonly prefix = 'asciiforge',
     store?: KeyValueStore,
   ) {

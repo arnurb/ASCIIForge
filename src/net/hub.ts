@@ -75,7 +75,7 @@ export class LocalHub implements SignalHub {
   readonly kind = 'local';
 
   join(room: string, onMessage: (msg: unknown) => void, onStatus?: (s: SignalStatus) => void): SignalRoom {
-    const ch = openBroadcast(`asciiforge-net:${room}`);
+    const ch = openBroadcast(`natyalipi-net:${room}`);
     let status: SignalStatus = ch ? 'open' : 'closed';
     if (ch) ch.onmessage = (e: MessageEvent) => onMessage(e.data);
     queueMicrotask(() => onStatus?.(status));
@@ -110,7 +110,7 @@ export interface SupabaseHubOptions {
   url: string;
   /** The public anon or publishable key. */
   key: string;
-  /** Prefix for channel names, so games on one project do not meet. Default 'asciiforge'. */
+  /** Prefix for channel names, so games on one project do not meet. Default 'natyalipi'. */
   prefix?: string;
   /** Make a socket; defaults to the browser's WebSocket. */
   socket?: (url: string) => SocketLike | undefined;
@@ -146,7 +146,7 @@ export class SupabaseHub implements SignalHub {
   private readonly makeSocket: (url: string) => SocketLike | undefined;
 
   constructor(private readonly o: SupabaseHubOptions) {
-    this.prefix = o.prefix ?? 'asciiforge';
+    this.prefix = o.prefix ?? 'natyalipi';
     this.makeSocket = o.socket ?? ((u) => openSocket(u));
   }
 

@@ -21,7 +21,7 @@ if (!entry) {
   frame.parentElement!.replaceChildren(Object.assign(document.createElement('p'), { className: 'frame-error', textContent: `No community game called "${id ?? ''}".` }));
 } else {
   const m = entry.manifest;
-  document.title = `${m.title} · ASCIIForge community`;
+  document.title = `${m.title} · Natyalipi community`;
   $('title').textContent = `/ ${m.title}`;
   startAnalytics(`/community/${m.id}`, m.title);
   trackPlay(statsId(m.id));
@@ -39,7 +39,7 @@ if (!entry) {
   } else byline.append(m.author);
   $('controls').textContent = m.controls ?? '';
   $('credits').textContent = formatCredits(m.credits).join('\n');
-  ($('source') as HTMLAnchorElement).href = `https://github.com/arnurb/ASCIIForge/tree/main/community/${m.id}`;
+  ($('source') as HTMLAnchorElement).href = `https://github.com/arnurb/Natyalipi/tree/main/community/${m.id}`;
 
   // The sandbox: scripts only. No same-origin access, popups, top navigation,
   // forms or modals. The local dev server needs same-origin to serve modules.
@@ -58,7 +58,7 @@ if (!entry) {
   addEventListener('message', (e) => {
     if (e.source !== frame.contentWindow) return;
     const msg = readFrameMessage(e.data);
-    if (msg?.type === 'asciiforge:size') shape(msg.width, msg.height);
-    if (msg?.type === 'asciiforge:exit') location.href = './community.html';
+    if (msg?.type === 'natyalipi:size') shape(msg.width, msg.height);
+    if (msg?.type === 'natyalipi:exit') location.href = './community.html';
   });
 }

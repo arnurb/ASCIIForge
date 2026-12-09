@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in ASCIIForge. It is a personal project, built and
+Thanks for your interest in Natyalipi. It is a personal project, built and
 reviewed by one maintainer, so it works a little differently from most open
 source repos.
 
@@ -8,7 +8,7 @@ source repos.
 
 You can submit your own game made with the engine. It goes in its own folder,
 `community/<your-game-id>/`, and appears in the
-[community gallery](https://arnurb.github.io/ASCIIForge/examples/community.html)
+[community gallery](https://arnurb.github.io/Natyalipi/examples/community.html)
 once the maintainer has played it, reviewed the code and merged it.
 
 - Start from the starter kit in `community/letterfall/` and follow

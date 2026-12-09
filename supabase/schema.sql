@@ -1,4 +1,4 @@
--- ASCIIForge likes, play events and the admin view.
+-- Natyalipi likes, play events and the admin view.
 --
 -- Run this once in the Supabase dashboard: SQL Editor > New query > paste > Run.
 -- It is safe to run again after changes. Then add your own email as admin

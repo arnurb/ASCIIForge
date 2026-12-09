@@ -5,7 +5,7 @@
  * the game into the community gallery.
  */
 
-export const REPO = 'arnurb/ASCIIForge';
+export const REPO = 'arnurb/Natyalipi';
 export const SUBMISSION_PREFIX = 'Community game:';
 
 export interface Submission {

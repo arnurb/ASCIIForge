@@ -2,7 +2,7 @@ import { type SketchHandle, creditsSummary, formatCredits, hex, sketch } from '.
 import { demos } from '../sketches';
 import { likes, startAnalytics } from '../site/analytics';
 import { likeButton } from '../site/likes';
-import { BANNER_COLS, BANNER_ROWS, forgeBanner } from './forge-banner';
+import { BANNER_COLS, BANNER_ROWS, lipiBanner } from './banner';
 
 startAnalytics('/');
 const likeStore = likes();
@@ -29,10 +29,8 @@ function mount(
   return handle;
 }
 
-// Header: the logo's cube and hammer beside the ASCIIFORGE banner, live. Warmed up to just after a strike.
-const header = mount(document.getElementById('banner')!, BANNER_COLS, BANNER_ROWS, 16, forgeBanner, 100, hex('#0b0d10'));
-
-const TILE_ROLES = ['Design', 'Testing', 'Review'];
+// Header: the logo's stylus and palm leaf beside the NATYALIPI banner, live. Warmed up to just after a beat.
+const header = mount(document.getElementById('banner')!, BANNER_COLS, BANNER_ROWS, 16, lipiBanner, 100, hex('#0b0d10'));
 
 // Tiles: each game runs its own attract mode as a live thumbnail, in its section.
 const lists = { games: document.getElementById('games-list')!, tech: document.getElementById('tech-list')! };
@@ -62,11 +60,11 @@ for (const d of demos) {
   previews.set(screen, mount(screen, size.cols, size.rows, (8 * 80) / size.cols, d.setup, 240));
 }
 
-/** Design, testing and review credits for a tile; the full list is in the tooltip, the pause menu and under the game. */
+/** The first credit line for a tile ("made by Arnav and Claude"); the full list is in the tooltip, the pause menu and under the game. */
 function tileCredits(credits: (typeof demos)[number]['credits']): HTMLElement {
   const el = document.createElement('p');
   el.className = 'tile-credits';
-  const shown = credits.filter((c) => TILE_ROLES.includes(c.role));
+  const shown = credits.slice(0, 1);
   el.textContent = creditsSummary(shown.map((c) => ({ ...c, role: c.role.toLowerCase() })));
   el.title = formatCredits(credits).join('\n');
   return el;

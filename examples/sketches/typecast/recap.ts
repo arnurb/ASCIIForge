@@ -213,7 +213,7 @@ export function buildRecap(d: Duel, info: RecapInfo): PrintLine[] {
   push('', '', `     ${'_'.repeat(26)}            ${'_'.repeat(26)}`);
   push(`     ${pad(`CAPTAIN ${up(a.name)}`, 26)}            CAPTAIN ${up(b.name)}`);
   push('');
-  push(center(`log no. ${String(d.seed % 100000).padStart(5, '0')}  -  printed by ASCIIForge`));
+  push(center(`log no. ${String(d.seed % 100000).padStart(5, '0')}  -  printed by Natyalipi`));
   push(center(info.url));
   return lines;
 }

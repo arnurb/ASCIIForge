@@ -4,15 +4,16 @@ import { describe, expect, it } from 'vitest';
 import {
   CellBuffer,
   Input,
+  LEAF_LINES,
+  LOGO_BEAT_AT,
   LOGO_PERIOD,
-  LOGO_STRIKE_AT,
   SPLASH_SECONDS,
   Splash,
   bufferToSvg,
   drawLogo,
   drawMark,
   drawWordmark,
-  hammerLift,
+  beatGlow,
   logoSize,
   markLayout,
   rgb,
@@ -34,15 +35,18 @@ describe('logo', () => {
   });
 
   it('is all real characters: no half blocks or box drawing', () => {
-    for (const t of [0, 0.5, 1.2, LOGO_STRIKE_AT + 0.1, 2.5]) {
+    for (const t of [0, 0.5, 1.2, LOGO_BEAT_AT + 0.1, 2.5]) {
       for (const ch of logoAt(t).toText()) expect(ch.charCodeAt(0), ch).toBeLessThan(127);
     }
   });
 
-  it('swings the hammer: raised before the strike, down on it', () => {
-    expect(hammerLift(LOGO_STRIKE_AT)).toBeCloseTo(0, 5);
-    expect(hammerLift(LOGO_STRIKE_AT - 0.3)).toBeGreaterThan(1);
-    expect(hammerLift(LOGO_STRIKE_AT + 1)).toBe(0);
+  it('writes a line, lifts the stylus on the beat, and glows brightest then', () => {
+    expect(beatGlow(LOGO_BEAT_AT)).toBeCloseTo(1, 5);
+    expect(beatGlow(LOGO_BEAT_AT + 1)).toBeLessThan(0.2);
+    // Half way to the beat, half of this cycle's line is on the leaf.
+    const text = logoAt(LOGO_BEAT_AT / 2).toText();
+    expect(text).not.toContain(LEAF_LINES[1]);
+    expect(logoAt(LOGO_BEAT_AT + 0.05).toText()).toContain(LEAF_LINES[1]);
   });
 
   it('keeps the whole mark inside its layout box', () => {
@@ -50,10 +54,9 @@ describe('logo', () => {
       const m = markLayout(0, 0, size);
       for (let k = 0; k < 32; k++) {
         const t = (k / 32) * LOGO_PERIOD;
-        // Without sparks and embers, which fly free, the mark stays in its box.
         const pad = 30;
         const out = new CellBuffer(m.width + pad * 2, m.height + pad * 2);
-        drawMark(out, pad + m.cx, pad + m.cy, { size, time: t, sparks: false, embers: false, burst: false });
+        drawMark(out, pad + m.cx, pad + m.cy, { size, time: t });
         for (let y = 0; y < out.rows; y++) {
           for (let x = 0; x < out.cols; x++) {
             if (out.getGlyph(x, y) === ' ') continue;
@@ -64,26 +67,26 @@ describe('logo', () => {
     }
   });
 
-  it('spells ASCII in pale blue and Forge in amber', () => {
+  it('spells Natya in palm-leaf gold and lipi in ink orange', () => {
     const buf = new CellBuffer(wordmarkWidth(2), 9);
     drawWordmark(buf, 0, 0);
     const color = (x0: number, x1: number) => {
       for (let y = 0; y < 9; y++) for (let x = x0; x < x1; x++) if (buf.getGlyph(x, y) !== ' ') return buf.fg[y * buf.cols + x]!;
       return 0;
     };
-    const blue = color(0, 10);
-    const amber = color(60, 70);
-    expect(blue & 0xff00).toBeGreaterThan(amber & 0xff00); // more blue
-    expect(amber >>> 24).toBeGreaterThan(blue >>> 24); // more red
+    const gold = color(0, 10);
+    const ink = color(70, 80);
+    expect((gold >>> 8) & 255).toBeGreaterThan((ink >>> 8) & 255); // more blue in the pale gold
+    expect((gold >>> 16) & 255).toBeGreaterThan((ink >>> 16) & 255); // and more green
   });
 
   it('stacked logo frame', async () => {
-    const buf = logoAt(LOGO_STRIKE_AT + 0.2, 15);
+    const buf = logoAt(LOGO_BEAT_AT + 0.2, 15);
     await expect(`hash ${buf.hash()}\n${buf.toText()}\n`).toMatchFileSnapshot('./__golden__/brand-logo.txt');
   });
 });
 
-describe('Made with ASCIIForge intro', () => {
+describe('Made with Natyalipi intro', () => {
   const quiet = { input: { anyPressed: () => false }, pointer: { pressed: false } };
 
   it('runs for SPLASH_SECONDS of steps, then hands over', () => {
@@ -114,12 +117,13 @@ describe('Made with ASCIIForge intro', () => {
     const text = buf.toText();
     expect(text).toContain('made with');
     expect(text).toContain('any key to skip');
-    expect(text).toMatch(/[|]/); // the cube's edges
+    expect(text).toMatch(/[/]/); // the stylus
+    expect(text).toMatch(/[()]/); // the leaf's ends
     const tiny = new Splash(30, 12);
     for (let i = 0; i < 60; i++) tiny.update(1 / 60, quiet);
     const small = new CellBuffer(30, 12);
     tiny.draw(small);
-    expect(small.toText()).toContain('Made with ASCIIForge');
+    expect(small.toText()).toContain('Made with Natyalipi');
   });
 
   it('frame after one second', async () => {
@@ -149,6 +153,18 @@ describe('icons', () => {
   it('every page links the favicon', () => {
     for (const page of ['index.html', 'examples/play.html', 'examples/editor.html', 'examples/docs.html', 'examples/community.html']) {
       expect(readFileSync(resolve(__dirname, '..', page), 'utf8'), page).toContain('href="/favicon.svg"');
+    }
+  });
+});
+
+describe('site footer', () => {
+  it('every page carries the same footer as the landing page', () => {
+    const footer = (page: string) => readFileSync(resolve(__dirname, '..', page), 'utf8').match(/<footer class="site-footer">[\s\S]*?<\/footer>/)?.[0];
+    const landing = footer('index.html');
+    expect(landing).toContain('Natyalipi');
+    expect(landing).toContain('github.com/arnurb/Natyalipi');
+    for (const page of ['examples/play.html', 'examples/editor.html', 'examples/docs.html', 'examples/community.html', 'examples/community-play.html', 'examples/gallery.html']) {
+      expect(footer(page), page).toBe(landing);
     }
   });
 });

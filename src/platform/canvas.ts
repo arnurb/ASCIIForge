@@ -6,7 +6,7 @@ export function pixelRatio(): number {
 /** A new canvas with the engine's class, appended to `parent` (the page body by default). */
 export function createCanvas(parent?: HTMLElement): HTMLCanvasElement {
   const canvas = document.createElement('canvas');
-  canvas.className = 'asciiforge';
+  canvas.className = 'natyalipi';
   (parent ?? document.body).appendChild(canvas);
   return canvas;
 }

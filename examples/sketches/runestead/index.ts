@@ -574,7 +574,7 @@ function setupRunestead(g: Sketch, options: RunesteadOptions): void {
     w: 24,
     theme,
   }).centerOn(SIDE_X / 2, g.rows / 2);
-  const creditsPanel = new CreditsPanel(g.credits, { theme, footer: 'Made with ASCIIForge' });
+  const creditsPanel = new CreditsPanel(g.credits, { theme, footer: 'Made with Natyalipi' });
   const credits: Screen = {
     name: 'credits',
     overlay: true,

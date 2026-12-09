@@ -10,7 +10,7 @@ startAnalytics('/docs', 'Engine docs');
  * architecture diagram and a table of contents. Links to repository files go
  * to GitHub; in-page anchors stay here.
  */
-const REPO = 'https://github.com/arnurb/ASCIIForge/blob/main/';
+const REPO = 'https://github.com/arnurb/Natyalipi/blob/main/';
 
 function resolve(url: string): string {
   if (url === 'architecture.svg') return architectureSvg;

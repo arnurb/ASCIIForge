@@ -1,5 +1,5 @@
 /**
- * ASCIIForge public API. The engine is layered; each folder is one module
+ * Natyalipi public API. The engine is layered; each folder is one module
  * and may only import from modules in lower layers (see docs/README.md,
  * enforced by tests/architecture.test.ts):
  *

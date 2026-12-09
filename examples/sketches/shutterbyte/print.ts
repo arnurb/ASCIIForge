@@ -4,7 +4,7 @@ import { METRIC_LABEL, type Metric, METRICS } from './scene';
 /**
  * A photo laid out for sharing: the picture on a dark mat, and under it a
  * caption band with the title, score and metrics on the left and the
- * ASCIIForge mark and wordmark on the right, so a post shows where it came
+ * Natyalipi mark and wordmark on the right, so a post shows where it came
  * from. All characters; the page turns it into a PNG.
  */
 
@@ -23,7 +23,7 @@ const MAT = hex('#0b0d10');
 const INK = rgb(226, 222, 210);
 const DIM = rgb(130, 130, 140);
 const GOLD = rgb(255, 204, 110);
-export const SITE = 'arnurb.github.io/ASCIIForge';
+export const SITE = 'arnurb.github.io/Natyalipi';
 
 export const BAND = 18;
 
@@ -46,13 +46,13 @@ export function composePrint(snap: Snapshot, info: PrintInfo): CellBuffer {
   right(y + 1, ms.slice(0, 5).join('  '));
   right(y + 2, ms.slice(5).join('  '));
   right(y + 3, SITE);
-  // The brand: the forge mark beside the wordmark, centred.
+  // The brand: the stylus mark beside the wordmark, centred.
   const m = markLayout(0, 0, 3);
   const ww = wordmarkWidth(2);
   const total = m.width + 2 + ww;
   const bx = Math.floor((W - total) / 2);
   const by = y + 6;
-  drawMark(buf, bx + m.cx, by + m.cy, { size: 3, time: 1.5, embers: false });
+  drawMark(buf, bx + m.cx, by + m.cy, { size: 3, time: 1.5 });
   drawWordmark(buf, bx + m.width + 2, by + Math.floor((m.height - WORDMARK_ROWS) / 2) + 1, { scaleX: 2, time: 1.5 });
   return buf;
 }

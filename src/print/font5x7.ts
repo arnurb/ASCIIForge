@@ -1,5 +1,5 @@
 /**
- * A 5x7 dot-matrix font for printable ASCII, drawn for ASCIIForge: each glyph
+ * A 5x7 dot-matrix font for printable ASCII, drawn for Natyalipi: each glyph
  * is rows of pins, top first. Capitals use 7 rows; descenders (g j p q y)
  * and '_' reach rows 8 and 9. Rows of 5 sit in the middle of a 7-pin cell;
  * rows of 7 ('-', '=', '+', '_') fill it so ruled lines join up.

@@ -1,11 +1,11 @@
 import { rgb } from '../core/color';
 import type { CellBuffer } from '../render/cell-buffer';
-import { LOGO_STRIKE_AT, WORDMARK_ROWS, WORDMARK_STACKED_ROWS, drawMark, drawWordmark, markLayout, stackedWordmarkWidth, wordmarkWidth } from './logo';
+import { LOGO_BEAT_AT, WORDMARK_ROWS, WORDMARK_STACKED_ROWS, drawMark, drawWordmark, markLayout, stackedWordmarkWidth, wordmarkWidth } from './logo';
 
-/** Seconds the "Made with ASCIIForge" intro runs for if nobody skips it. */
-export const SPLASH_SECONDS = 2.8;
-/** Logo time when the intro starts, so the hammer lands about 0.8 s in. */
-const LOGO_START = LOGO_STRIKE_AT - 0.8;
+/** Seconds the "Made with Natyalipi" intro runs for if nobody skips it. */
+export const SPLASH_SECONDS = 3.0;
+/** Logo time when the intro starts: the stylus writes a whole line and lifts at LOGO_BEAT_AT. */
+const LOGO_START = 0;
 const FADE_IN = 0.3;
 const FADE_OUT = 0.4;
 
@@ -16,8 +16,8 @@ export interface SplashInput {
 }
 
 /**
- * The animated "Made with ASCIIForge" intro every game opens with: the logo's
- * hammer strikes the cube once, the wordmark types itself in, then the game
+ * The animated "Made with Natyalipi" intro every game opens with: the logo's
+ * stylus writes a line and lifts, the wordmark types itself in, then the game
  * starts. Any key or click skips it. sketch() runs it before the game's own
  * update and draw (SketchOptions.splash, on by default in the browser and
  * off headless), so games need no code for it.
@@ -78,15 +78,16 @@ export class Splash {
     const label = 'made with';
     const dim = rgb(Math.round(120 * fade), Math.round(132 * fade), Math.round(146 * fade));
     if (L.textOnly) {
-      const text = `Made with ASCIIForge`;
+      const text = `Made with Natyalipi`;
       buf.text(Math.floor((this.cols - text.length) / 2), Math.floor(this.rows / 2), text, rgb(Math.round(255 * fade), Math.round(192 * fade), Math.round(92 * fade)));
       return;
     }
     const m = markLayout(0, 0, L.size);
-    drawMark(buf, Math.floor((this.cols - m.width) / 2) + m.cx, L.markTop + m.cy, { size: L.size, time, fade });
+    // Centre the leaf, not the box: the box also holds the stylus off to the right.
+    drawMark(buf, Math.floor(this.cols / 2), L.markTop + m.cy, { size: L.size, time, fade });
     buf.text(Math.floor((this.cols - label.length) / 2), L.wordTop - 1, label, dim);
-    // The wordmark types in after the strike, a letter every 50 ms.
-    const letters = Math.floor((t - 0.75) / 0.05);
+    // The wordmark types in as the stylus lifts, a letter every 50 ms.
+    const letters = Math.floor((t - (LOGO_BEAT_AT - 0.1)) / 0.05);
     if (letters > 0) drawWordmark(buf, Math.floor((this.cols - L.wordWidth) / 2), L.wordTop, { scaleX: 2, stacked: L.stacked, time, letters, fade });
     if (t > 0.4) {
       const hint = 'any key to skip';

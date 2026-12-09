@@ -120,7 +120,7 @@ sketch({ cols: 80, rows: 45 }, (g) => {
 Players can submit their own games: a folder in `community/<id>/` with a
 `manifest.json` and a `game.ts` that exports `defineGame(setup)`. The
 maintainer reviews each pull request, and merged games appear in the
-[community gallery](https://arnurb.github.io/ASCIIForge/examples/community.html),
+[community gallery](https://arnurb.github.io/Natyalipi/examples/community.html),
 where they run in a sandboxed, network-less iframe. Start from
 `community/letterfall/` and read [community/README.md](community/README.md).
 

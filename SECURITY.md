@@ -1,7 +1,7 @@
 # Security
 
 If you find a security problem in this repository or on the site
-(<https://arnurb.github.io/ASCIIForge/>), please report it privately through
+(<https://arnurb.github.io/Natyalipi/>), please report it privately through
 GitHub: the repository's **Security** tab > **Report a vulnerability**.
 Please do not open a public issue for it.
 

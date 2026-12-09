@@ -1,5 +1,5 @@
 /**
- * Regenerate the site icons from an engine render of the ASCIIForge mark:
+ * Regenerate the site icons from an engine render of the Natyalipi mark:
  *   npm run icons
  * Writes public/favicon.svg (real text glyphs). When Playwright is installed
  * it also rasterises public/favicon-32.png and public/apple-touch-icon.png.

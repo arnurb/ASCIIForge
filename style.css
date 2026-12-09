@@ -11,7 +11,7 @@ header { padding: 12px 20px; font-weight: 600; }
 header span { color: var(--muted); font-weight: 400; margin-left: 8px; }
 header a { color: var(--accent); text-decoration: none; }
 main { padding: 0 20px 20px; }
-canvas.asciiforge { display: block; image-rendering: pixelated; }
+canvas.natyalipi { display: block; image-rendering: pixelated; }
 #stats { color: var(--muted); padding: 0 20px; margin: 0; }
 .demos { list-style: none; padding: 0; display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
 .demos li { border: 1px solid #222831; border-radius: 8px; padding: 12px 14px; }
@@ -44,6 +44,9 @@ html { scroll-behavior: smooth; }
 .landing .demos p { margin: 6px 4px 0; }
 .site-footer { max-width: 1240px; margin: 28px auto 0; padding: 14px 20px 24px; border-top: 1px solid #1c222b; color: var(--muted); font-size: 11px; text-align: center; }
 .site-footer p { margin: 0; }
+.site-footer .footer-name { margin-bottom: 6px; font-size: 12px; }
+.site-footer .footer-name strong { color: #ecce8c; font-weight: bold; }
+.site-footer .footer-name em { color: #ff963c; font-style: normal; }
 .site-footer .privacy-note { margin-top: 6px; }
 .site-footer a { color: var(--muted); text-decoration: underline; text-underline-offset: 2px; }
 .site-footer a:hover { color: var(--accent); }

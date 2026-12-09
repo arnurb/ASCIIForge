@@ -208,7 +208,7 @@ describe('SupabaseHub', () => {
     sock.readyState = 1;
     sock.onopen!(new Event('open'));
     const join = sent.find((m) => m.event === 'phx_join')!;
-    expect(join.topic).toBe('realtime:asciiforge:duel:ABC234');
+    expect(join.topic).toBe('realtime:natyalipi:duel:ABC234');
     sock.onmessage!({ data: JSON.stringify({ topic: join.topic, event: 'phx_reply', ref: join.ref, payload: { status: 'ok', response: {} } }) } as MessageEvent);
     expect(room.status).toBe('open');
     const out = sent.find((m) => m.event === 'broadcast')!;

@@ -114,7 +114,7 @@ export function validateManifest(data: unknown): ManifestCheck {
 
 /** What a game module exports by default: the setup plus the sketch options it wants. */
 export interface GamePackage {
-  readonly kind: 'asciiforge-game';
+  readonly kind: 'natyalipi-game';
   readonly setup: SketchSetup;
   /** Options the game asks for. The host decides cols/rows (from the manifest) and whether it is interactive. */
   readonly options: Pick<SketchOptions, 'stepRate' | 'seed' | 'bindings' | 'clearColor'>;
@@ -125,12 +125,12 @@ export interface GamePackage {
  * The setup is the same function `sketch()` takes, so any sketch can be packaged.
  */
 export function defineGame(setup: SketchSetup, options: GamePackage['options'] = {}): GamePackage {
-  return { kind: 'asciiforge-game', setup, options };
+  return { kind: 'natyalipi-game', setup, options };
 }
 
 /** True if a module's default export is a packaged game. */
 export function isGamePackage(value: unknown): value is GamePackage {
-  return typeof value === 'object' && value !== null && (value as GamePackage).kind === 'asciiforge-game' && typeof (value as GamePackage).setup === 'function';
+  return typeof value === 'object' && value !== null && (value as GamePackage).kind === 'natyalipi-game' && typeof (value as GamePackage).setup === 'function';
 }
 
 /** Sketch options for a packaged game under its manifest: the manifest's grid size, the game's own options. */
