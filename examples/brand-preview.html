@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Natyalipi logo options</title>
+    <style>
+      body { margin: 0; background: #0b0d10; color: #c8ccd4; font: 15px/1.5 ui-monospace, Menlo, Consolas, monospace; }
+      main { max-width: 1100px; margin: 0 auto; padding: 24px; }
+      h1 { color: #ffc05c; font-size: 20px; margin: 0 0 4px; }
+      section { border-top: 1px solid #222831; padding: 22px 0 28px; }
+      h2 { margin: 0; color: #fff; font-size: 17px; }
+      p { margin: 4px 0 14px; color: #8b93a1; }
+      .row { display: grid; grid-template-columns: 1fr; gap: 18px; align-items: start; }
+      .label { font-size: 12px; color: #5d6673; text-transform: uppercase; letter-spacing: .08em; margin-bottom: 6px; }
+      .screen canvas { width: 100%; height: auto; display: block; border-radius: 6px; }
+      .icons { display: flex; gap: 14px; align-items: end; margin-top: 14px; }
+      .icons img { image-rendering: auto; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Natyalipi: logo and animation options</h1>
+      <p>Each option is drawn live by the engine in real characters, like the current cube and hammer. Every mark has one beat per cycle; the light sweep across the name and the intro's typing key off it.</p>
+      <div id="designs"></div>
+    </main>
+    <script type="module" src="./brand-preview/main.ts"></script>
+  </body>
+</html>
