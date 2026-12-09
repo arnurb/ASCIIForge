@@ -17,7 +17,7 @@ function fail(text: string) {
   p.className = 'frame-error';
   p.textContent = text;
   stage.replaceChildren(p);
-  send({ type: 'asciiforge:error', message: text.slice(0, 200) });
+  send({ type: 'natyalipi:error', message: text.slice(0, 200) });
 }
 
 // Game modules, loaded only on demand (each is its own chunk in the build).
@@ -41,10 +41,10 @@ async function run() {
   const handle = sketch({ ...gameOptions(entry.manifest, pkg), fontSize: 14, credits: entry.manifest.credits, splash: true }, pkg.setup, stage);
   handle.g.onExit = () => {
     handle.stop();
-    send({ type: 'asciiforge:exit' });
+    send({ type: 'natyalipi:exit' });
   };
   const c = handle.renderer.canvas;
-  send({ type: 'asciiforge:size', width: c.width, height: c.height });
+  send({ type: 'natyalipi:size', width: c.width, height: c.height });
   // Scale the canvas to fill the frame, keeping its shape (pointer input reads the canvas box).
   const fit = () => {
     const scale = Math.min(innerWidth / c.width, innerHeight / c.height);

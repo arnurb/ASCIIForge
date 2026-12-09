@@ -7,7 +7,7 @@
  */
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { gameOptions, headless, isGamePackage, validateManifest } from 'asciiforge';
+import { gameOptions, headless, isGamePackage, validateManifest } from 'natyalipi';
 
 export async function previewText(id: string, seconds = 3): Promise<string> {
   const dir = resolve(__dirname, '..', 'community', id);

@@ -2,10 +2,10 @@
 // community/<your-game-id>/, change manifest.json, and make it yours.
 //
 // Rules for community games (checked by tests/community.test.ts):
-// - import the engine only as 'asciiforge', and other files only from this folder;
+// - import the engine only as 'natyalipi', and other files only from this folder;
 // - no network, storage, eval, popups or reaching outside the game's frame.
 // The game runs in a sandboxed frame, so those would not work anyway.
-import { PauseMenu, defineGame } from 'asciiforge';
+import { PauseMenu, defineGame } from 'natyalipi';
 
 const WORDS = ['FORGE', 'GLYPH', 'ASCII', 'PIXEL', 'SPARK', 'EMBER', 'ANVIL', 'QUEST'];
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';

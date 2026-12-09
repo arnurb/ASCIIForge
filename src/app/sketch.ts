@@ -37,7 +37,7 @@ export interface SketchOptions {
   /** Who made the game, for its pause menu's Credits screen (see g.credits). */
   credits?: Credits;
   /**
-   * Browser only. Open with the animated "Made with ASCIIForge" intro (any key
+   * Browser only. Open with the animated "Made with Natyalipi" intro (any key
    * or click skips it). Default on for interactive sketches, off for previews
    * and headless runs.
    */

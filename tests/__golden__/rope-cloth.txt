@@ -1,22 +1,22 @@
-hash 96ca6175
+hash 2f536e7f
                                                                                 
                                                                                 
         o                                              =========================
         |                                                T    T    T    T   T   
-        |ASCIIFORGE ASCIIF OR                            |    |    |    |   |   
-        |FORGE ASCIIFORGE  ASGE ASCIIFORGE A             |    |    |    |   |   
-        |ASCIIFORGE ASCIIF O CIIFORGE ASCIIFSCIIFO       |    |    |    |   |   
-        |FORGE ASCIIFORGE  ARGE ASCIIFORGE AORGE A       |    |    |    |   |   
-        |ASCIIFORGE ASCIIFO SCIIFORGE ASCIIFSCIIFO       |    |    |    |   |   
-        |FORGE ASCIIFORGE A RGE ASCIIFORGE AORGE A       |    |    |    |   |   
-        |ASCIIFORGE ASCIIFO SCIIFORGE ASCIIFSCIIFO       |    |    |    |   |   
-        |FORGE ASCIIFORGE AR GE ASCIIFORGE AORGE A       |    |    |    |   |   
-        |ASCIIFORGE ASCIIFOS CIIFORGE ASCIIFSCIIFO       |    |    |    |   |   
-        |FORGE ASCIIFORGE AR GE ASCIIFORGE AORGE A       |    |    |    |   |   
-        |ASCIIFORGE ASCIIFOS CIIFORGE ASCIIFSCIIFO       |    |    |    |   |   
-        |FORGE ASCIIFORGE AR GE ASCIIFORGE AORGE A       |    |    |    |   |   
-        |                   SCIIFORGE ASCIIFSCIIFO       |    |    |    |   |   
-        |                                   ORGE A       |    |    |    |   |   
+        |NATYALIPI NATYALI PI                            |    |    |    |   |   
+        |LIPI NATYALIPI NA TY NATYALIPI NATY             |    |    |    |   |   
+        |NATYALIPI NATYALI P ALIPI NATYALIPIALIPI        |    |    |    |   |   
+        |LIPI NATYALIPI NA TI NATYALIPI NATY NATYA       |    |    |    |   |   
+        |NATYALIPI NATYALIP YALIPI NATYALIPIALIPI        |    |    |    |   |   
+        |LIPI NATYALIPI NAT I NATYALIPI NATY NATYA       |    |    |    |   |   
+        |NATYALIPI NATYALIP YALIPI NATYALIPIALIPI        |    |    |    |   |   
+        |LIPI NATYALIPI NATI  NATYALIPI NATY NATYA       |    |    |    |   |   
+        |NATYALIPI NATYALIPY ALIPI NATYALIPIALIPI        |    |    |    |   |   
+        |LIPI NATYALIPI NATI  NATYALIPI NATY NATYA       |    |    |    |   |   
+        |NATYALIPI NATYALIPY ALIPI NATYALIPIALIPI        |    |    |    |   |   
+        |LIPI NATYALIPI NATI  NATYALIPI NATY NATYA       |    |    |    |   |   
+        |                   YALIPI NATYALIPIALIPI        |    |    |    |   |   
+        |                                    NATYA       |    |    |    |   |   
         |                                                |    |    |    |   |   
         |                                                |    |    |    |   |   
         |                                                |    |    |    |   |   

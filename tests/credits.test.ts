@@ -32,11 +32,11 @@ describe('credits', () => {
 
   it('draws a panel with every credited name', () => {
     const buf = new CellBuffer(80, 45);
-    new CreditsPanel(CREDITS, { footer: 'Made with ASCIIForge' }).draw(buf, 40, 22);
+    new CreditsPanel(CREDITS, { footer: 'Made with Natyalipi' }).draw(buf, 40, 22);
     const text = buf.toText();
     expect(text).toContain('Credits');
     expect(text).toContain('Arnav, Claude');
-    expect(text).toContain('Made with ASCIIForge');
+    expect(text).toContain('Made with Natyalipi');
   });
 
   it('the pause menu gets a Credits item that opens the panel and goes back', () => {
@@ -59,7 +59,11 @@ describe('credits', () => {
     for (let i = 0; i < 3; i++) tap(g, loop, 'ArrowDown');
     tap(g, loop, 'Enter');
     expect(pause.showingCredits).toBe(true);
+    // The credits open on the stage: curtains closed over the list, parting within a second.
+    expect(g.buffer.toText()).not.toContain('Review   Arnav');
+    loop.step(60);
     expect(g.buffer.toText()).toContain('Review   Arnav');
+    expect(g.buffer.toText()).toContain('-*-');
     tap(g, loop, 'Escape');
     expect(pause.showingCredits).toBe(false);
     expect(pause.open).toBe(true);

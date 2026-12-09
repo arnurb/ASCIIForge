@@ -27,7 +27,7 @@ import { cellHash } from '../sketches/runestead/draw';
 import { afterglyphKind, MAP_KINDS, type MapKind, runesteadKind, unspellKind, wickrunKind } from './kinds';
 
 /**
- * The ASCIIForge editor: a map editor for Runestead and Orbkeep levels and a
+ * The Natyalipi editor: a map editor for Runestead and Orbkeep levels and a
  * glyph/sprite painter, built on the engine's Menu, TextField and
  * ScreenStack. Work is saved in a Library (localStorage), which the games
  * read when opened with ?map=<name> (and Runestead with ?art=1 for building
@@ -914,7 +914,7 @@ function setupEditor(g: Sketch, options: EditorOptions): void {
       drawCentered(buf, EDITOR_COLS / 2, 15, 'maps for Runestead, Orbkeep, Wickrun, Unspell, Afterglyph  .  sprites', C.fg, rgb(0, 0, 0));
       homeMenu.draw(buf);
       drawCentered(buf, EDITOR_COLS / 2, 36, 'arrows + Enter, or click', C.dim, rgb(0, 0, 0));
-      bottomBar('ASCIIForge editor: saves stay in this browser; export to share', 'home');
+      bottomBar('Natyalipi editor: saves stay in this browser; export to share', 'home');
     },
   };
 
@@ -923,7 +923,7 @@ function setupEditor(g: Sketch, options: EditorOptions): void {
 
   const topBar = (left: string, right: string) => {
     buf.rect(0, 0, EDITOR_COLS, 1, ' ', C.fg, C.bar);
-    buf.text(1, 0, 'ASCIIFORGE EDITOR', theme.accent, C.bar);
+    buf.text(1, 0, 'NATYALIPI EDITOR', theme.accent, C.bar);
     buf.text(20, 0, left.slice(0, 60), C.fg, C.bar);
     buf.text(EDITOR_COLS - right.length - 1, 0, right, C.dim, C.bar);
   };

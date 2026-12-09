@@ -2,14 +2,14 @@ import { PauseMenu, PhysicsView, type SketchSetup, drawSticks, type VerletPoint,
 
 /**
  * Rope and cloth: Verlet physics drawn in letters. A banner woven from the
- * letters of ASCIIFORGE flaps on a pole in gusty wind, and weighted ropes
+ * letters of NATYALIPI flaps on a pole in gusty wind, and weighted ropes
  * hang from a beam. Grab any point and pull; pull too hard and the banner
  * tears. Right-drag to cut through ropes and cloth.
  *
  * World units are square: a column is 1 and a row is 2.
  */
 
-export const BANNER_TEXT = 'ASCIIFORGE ';
+export const BANNER_TEXT = 'NATYALIPI ';
 export const FLAG_COLS = 40;
 export const FLAG_ROWS = 12;
 const HUD_ROWS = 3;

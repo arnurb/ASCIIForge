@@ -1,8 +1,8 @@
 /** Messages the sandboxed game frame sends to the player page. Nothing is ever sent the other way. */
 export type FrameMessage =
-  | { type: 'asciiforge:size'; width: number; height: number }
-  | { type: 'asciiforge:exit' }
-  | { type: 'asciiforge:error'; message: string };
+  | { type: 'natyalipi:size'; width: number; height: number }
+  | { type: 'natyalipi:exit' }
+  | { type: 'natyalipi:error'; message: string };
 
 /**
  * True when community code may run here: inside a frame with an opaque origin
@@ -22,14 +22,14 @@ export function readFrameMessage(data: unknown): FrameMessage | null {
   if (typeof data !== 'object' || data === null) return null;
   const m = data as Record<string, unknown>;
   switch (m.type) {
-    case 'asciiforge:exit':
-      return { type: 'asciiforge:exit' };
-    case 'asciiforge:size': {
+    case 'natyalipi:exit':
+      return { type: 'natyalipi:exit' };
+    case 'natyalipi:size': {
       const ok = (n: unknown): n is number => typeof n === 'number' && Number.isFinite(n) && n >= 50 && n <= 8000;
-      return ok(m.width) && ok(m.height) ? { type: 'asciiforge:size', width: m.width, height: m.height } : null;
+      return ok(m.width) && ok(m.height) ? { type: 'natyalipi:size', width: m.width, height: m.height } : null;
     }
-    case 'asciiforge:error':
-      return typeof m.message === 'string' ? { type: 'asciiforge:error', message: m.message.slice(0, 200) } : null;
+    case 'natyalipi:error':
+      return typeof m.message === 'string' ? { type: 'natyalipi:error', message: m.message.slice(0, 200) } : null;
     default:
       return null;
   }

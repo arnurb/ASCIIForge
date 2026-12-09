@@ -570,7 +570,7 @@ function setup(g: Sketch, opts: TypecastOptions): void {
   }
 
   function recapInfo(): RecapInfo {
-    const url = typeof location !== 'undefined' ? `${location.host}${location.pathname.replace(/examples\/play\.html$/, '')}` : 'asciiforge';
+    const url = typeof location !== 'undefined' ? `${location.host}${location.pathname.replace(/examples\/play\.html$/, '')}` : 'natyalipi';
     return { mode: mode === 'online' ? 'online' : 'practice', code: net?.saved.code, date: endedAt, url };
   }
 

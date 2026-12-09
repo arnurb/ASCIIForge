@@ -1,6 +1,6 @@
-# ASCIIForge engine docs
+# Natyalipi engine docs
 
-ASCIIForge is a game engine for desktop browsers, written in TypeScript, in
+Natyalipi is a game engine for desktop browsers, written in TypeScript, in
 which everything on screen is a character. Games, menus, particles and even a
 first-person raycaster all draw into one grid of character cells (glyph,
 foreground color, background color, depth). A render backend turns that grid
@@ -26,7 +26,7 @@ to the games at the top. Each layer is built only on the layers below it, so
 lower layers never know about higher ones. Every folder in `src/` is one
 module, and every module belongs to exactly one layer.
 
-![ASCIIForge runtime architecture](architecture.svg)
+![Natyalipi runtime architecture](architecture.svg)
 
 The same stack as text:
 
@@ -43,7 +43,7 @@ The same stack as text:
 | 4 GAMEPLAY    scene |particles|ui     |nav  |gameplay|light   |physdraw|voxel|
 |   FOUNDATIONS World,|fields,  |widgets|flow |Inven-  |LightMap|view,   |3D,  |
 |               pools |Debris   |pause  |paths|tory    |shadows |bodies  |views|
-|               brand: the ASCIIForge logo and "Made with ASCIIForge" intro    |
+|               brand: the Natyalipi logo and "Made with Natyalipi" intro      |
 +----------------------------------------------------------------------------+
 | 3 LOW-LEVEL      render             | input       | audio      | physics     |
 |   SUBSYSTEMS     CellBuffer, text,  | actions,    | Beeper,    | joints,     |
@@ -240,7 +240,8 @@ Printouts in the style of a 9-pin dot-matrix printer on fanfold paper.
 | `Menu`, `Button`, `TextField` | Widgets driven by keyboard and mouse: arrows and Enter, hover and click, hotkeys, disabled items |
 | `ScreenStack` | Title, game, pause and dialog screens: `push`, `pop`, `replace`, overlays that draw over a frozen screen, dissolve transitions |
 | `PauseMenu` | The shared pause menu every game uses: Resume, Restart, Sound, Credits, Main menu, Exit game. Pass `credits: g.credits` to get the Credits item |
-| `Credits`, `CreditLine`, `CreditsPanel` | Who made a game, role by role (`{ role: 'Design', names: ['Arnav', 'Claude'] }`), and the framed panel the pause menu opens |
+| `Credits`, `CreditLine`, `CreditsPanel` | Who made a game, role by role (`{ role: 'Design', names: ['Arnav', 'Claude'] }`), and the framed panel the pause menu opens, played on the stage when there is room |
+| `drawStage(buf, x, y, w, h, { time })`, `STAGE_MARGIN` | The rangamanch: a proscenium arch around a rectangle whose crimson curtains part over its first second, with a spotlight star and two glyph dancers in the wings. The credits play on it |
 | `formatCredits`, `creditsSummary`, `creditedNames` | Credits as aligned text lines, as one short line, or as the list of everyone named |
 
 ### nav (layer 4)
@@ -357,23 +358,29 @@ else if (c.glyph) buf.set(x, y, c.glyph, rim);
 
 ### brand (layer 4)
 
-The ASCIIForge logo, drawn by the engine in real characters: an ASCII shaded
-cube, a hammer that strikes it and throws sparks, a dotted floor glow, and
-the wordmark "ASCII" (pale blue) "Forge" (amber) in the 5x7 dot font from
-`print`, every dot a character. A frame is a pure function of its `time`
-(seconds since the logo started), so tests and the icon generator draw exact
-frames with no wall clock.
+The Natyalipi logo, drawn by the engine in real characters: a lekhani
+(stylus) writing a short line onto a palm-leaf manuscript, older lines dimming
+above it, then lifting while the fresh ink glows; and the wordmark "Natya"
+(palm-leaf gold) "lipi" (ink orange) in the 5x7 dot font from `print`, every
+dot a character. Natyalipi joins natya, the drama of the Natyashastra, and
+lipi, script. A frame is a pure function of its `time` (seconds since the
+logo started), so tests and the icon generator draw exact frames with no wall
+clock.
 
 | API | What |
 | --- | --- |
-| `drawLogo(buf, x, y, { size, time, wordScale })`, `logoSize` | The stacked logo (mark over wordmark); `size` is half the cube's width in cells. The landing page header uses it |
-| `drawMark(buf, cx, cy, { size, time, floor, hammer, sparks })`, `markLayout` | The mark alone, anchored at the cube's front-top corner; `markLayout` fits its box (raised hammer included) at a corner |
-| `drawWordmark(buf, x, y, { scaleX, time, letters })`, `wordmarkWidth`, `WORDMARK_ROWS` | The wordmark; `letters` types it in |
-| `hammerLift(time)`, `LOGO_PERIOD`, `LOGO_STRIKE_AT` | The hammer's cycle: lift, wind up, strike at `LOGO_STRIKE_AT` of every `LOGO_PERIOD` seconds |
-| `Splash`, `SPLASH_SECONDS` | The "Made with ASCIIForge" intro: one strike, the wordmark typing in, then the game. Any key or click skips it. `sketch()` runs it before every game (`SketchOptions.splash`, default on for interactive sketches, off for previews and `headless`), community games included, so games need no code for it |
+| `drawLogo(buf, x, y, { size, time, wordScale })`, `logoSize` | The stacked logo (mark over wordmark) |
+| `drawMark(buf, cx, cy, { size, time, shadow })`, `markLayout` | The mark alone, anchored at the middle of the leaf; `markLayout` fits its box (raised stylus included) at a corner |
+| `drawWordmark(buf, x, y, { scaleX, time, letters, stacked })`, `wordmarkWidth`, `WORDMARK_ROWS` | The wordmark; `letters` types it in |
+| `LOGO_PERIOD`, `LOGO_BEAT_AT`, `sinceBeat(time)`, `beatGlow(time)`, `leafLight(k)` | The cycle: the stylus writes, then lifts at `LOGO_BEAT_AT` of every `LOGO_PERIOD` seconds, the beat the landing banner's light sweep and the intro's typing key off |
+| `drawIcon(buf, rows)` | The favicon: the stylus point on a scrap of leaf |
+| `Splash`, `SPLASH_SECONDS` | The "Made with Natyalipi" intro: a line written, the stylus lifting, the wordmark typing in, then the game. Any key or click skips it. `sketch()` runs it before every game (`SketchOptions.splash`, default on for interactive sketches, off for previews and `headless`), community games included, so games need no code for it |
 
-The favicon and touch icons in `public/` are engine renders of the mark at
-the moment of a strike: `npm run icons` regenerates them (`scripts/icons.ts`).
+The credits play on a stage, the rangamanch, which lives in `ui` (`drawStage`)
+so the pause menu's credits panel can use it.
+
+The favicon and touch icons in `public/` are engine renders of `drawIcon`:
+`npm run icons` regenerates them (`scripts/icons.ts`).
 
 ### kits (layer 5)
 
@@ -408,7 +415,7 @@ the panel art as rows of characters with a color per glyph. Liar's Compass
 
 | API | What |
 | --- | --- |
-| `sketch(options, setup, parent)` | Mounts a canvas and starts a game in the browser, after the "Made with ASCIIForge" intro (`splash: false` to leave it out, e.g. for previews); returns `{ g, loop, renderer, stop }` |
+| `sketch(options, setup, parent)` | Mounts a canvas and starts a game in the browser, after the "Made with Natyalipi" intro (`splash: false` to leave it out, e.g. for previews); returns `{ g, loop, renderer, stop }` |
 | `headless(options, setup)` | The same game with no display, for tests and tools; returns `{ g, loop, renderer }` |
 | `Sketch` (`g`) | What a game receives: `g.update` and `g.draw` callbacks; drawing (`char`, `text`, `rect`, `line`, `banner`, `color`, `rgb`, `hsl`); `g.input`, `g.pointer`, `g.beep`, `g.jingle`, `g.music`, `g.random`, `g.buffer`; `g.credits` from `SketchOptions.credits` |
 | `defineGame(setup, options)`, `isGamePackage`, `gameOptions(manifest, game)` | Game packaging: a module's default export that any host page can run (see [Packaging a game and community games](#packaging-a-game-and-community-games)) |
@@ -476,7 +483,7 @@ default export is `defineGame(setup)`, which only the player loads.
 
 ```ts
 // community/my-game/game.ts
-import { PauseMenu, defineGame } from 'asciiforge';
+import { PauseMenu, defineGame } from 'natyalipi';
 
 export default defineGame((g) => {
   const pause = new PauseMenu({ cols: g.cols, rows: g.rows, credits: g.credits });
@@ -493,7 +500,7 @@ export default defineGame((g) => {
 `validateManifest(json)` checks a manifest (lengths, id format, https links,
 no control or bidi characters, credit lines) and returns every problem.
 A host runs a package with `sketch({ ...gameOptions(manifest, game), credits:
-manifest.credits }, game.setup, parent)`. `'asciiforge'` is an alias for
+manifest.credits }, game.setup, parent)`. `'natyalipi'` is an alias for
 `src/index.ts` (in `vite.config.ts` and `tsconfig.json`), so game code reads
 like it uses a published package.
 

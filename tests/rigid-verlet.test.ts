@@ -154,7 +154,7 @@ describe('physics demos', () => {
   it('rope & cloth: the banner is drawn in letters and right-drag cuts it', () => {
     const { g, loop } = headless({ cols: 80, rows: 45, seed: 3 }, ropeCloth);
     loop.step(60);
-    expect(g.buffer.toText()).toContain('ASCII');
+    expect(g.buffer.toText()).toContain('NATYA');
     const sticks = () => Number(/sticks (\d+)/.exec(g.buffer.toText())![1]);
     const before = sticks();
     g.pointer.pressRight(20, 6);

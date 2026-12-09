@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 758" width="1000" height="758" font-family="JetBrains Mono, Menlo, Consolas, monospace">
 <rect width="1000" height="758" fill="#0b0d10"/>
-<text x="500.0" y="38" fill="#e6e6e6" font-size="22" text-anchor="middle" font-weight="bold">ASCIIForge runtime architecture</text>
+<text x="500.0" y="38" fill="#e6e6e6" font-size="22" text-anchor="middle" font-weight="bold">Natyalipi runtime architecture</text>
 <text x="500.0" y="58" fill="#8a919c" font-size="12" text-anchor="middle">each layer may only depend on the layers below it (checked by tests/architecture.test.ts)</text>
 <rect x="20" y="70" width="180" height="62" rx="4" fill="#e8c26a" fill-opacity="0.18" stroke="#e8c26a" stroke-opacity="0.6"/>
 <text x="110.0" y="105.0" fill="#e8c26a" font-size="12" font-weight="bold" text-anchor="middle">GAMES &amp; TOOLS</text>

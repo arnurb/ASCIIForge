@@ -151,7 +151,7 @@ function build(seed: number, w: number, h: number): Built {
     rim: hexc('#6a70a0'),
     edge: hexc('#0a0a10'),
   };
-  const BANNER = 'ASCIIFORGE CUP  GRAND FINAL';
+  const BANNER = 'NATYALIPI CUP  GRAND FINAL';
   const banner: Thing = {
     id: 0,
     name: 'banner',

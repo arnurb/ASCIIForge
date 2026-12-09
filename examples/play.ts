@@ -8,7 +8,7 @@ const RENAMED: Record<string, string> = { glyphotype: 'shutterbyte' };
 const asked = new URLSearchParams(location.search).get('demo') ?? 'cube';
 const id = RENAMED[asked] ?? asked;
 const demo = demos.find((d) => d.id === id) ?? demos[0]!;
-document.title = `${demo.title} · ASCIIForge`;
+document.title = `${demo.title} · Natyalipi`;
 document.getElementById('title')!.textContent = `/ ${demo.title}`;
 startAnalytics(`/play/${demo.id}`, demo.title);
 trackPlay(demo.id);
@@ -30,7 +30,7 @@ if (params.get('art') === '1') {
 }
 if (mapName) document.getElementById('title')!.textContent = `/ ${demo.title} / ${map ? mapName : `map "${mapName}" not found`}`;
 const setup = demo.load && (map || art) ? demo.load(map, art) : demo.setup;
-// ?splash=0 skips the 'Made with ASCIIForge' intro (for screenshots and smoke tests).
+// ?splash=0 skips the 'Made with Natyalipi' intro (for screenshots and smoke tests).
 const size = demo.screen ?? { cols: 80, rows: 45, fontSize: 14 };
 const handle = sketch({ ...size, credits: demo.credits, splash: params.get('splash') !== '0' }, setup, document.getElementById('stage')!);
 // Who made it, under the game (also in the pause menu's Credits screen).
