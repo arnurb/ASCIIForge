@@ -240,7 +240,7 @@ Printouts in the style of a 9-pin dot-matrix printer on fanfold paper.
 | `Menu`, `Button`, `TextField` | Widgets driven by keyboard and mouse: arrows and Enter, hover and click, hotkeys, disabled items |
 | `ScreenStack` | Title, game, pause and dialog screens: `push`, `pop`, `replace`, overlays that draw over a frozen screen, dissolve transitions |
 | `PauseMenu` | The shared pause menu every game uses: Resume, Restart, Sound, Credits, Main menu, Exit game. Pass `credits: g.credits` to get the Credits item |
-| `Credits`, `CreditLine`, `CreditsPanel` | Who made a game, role by role (`{ role: 'Design', names: ['Arnav', 'Claude'] }`), and the framed panel the pause menu opens, played on the stage when there is room |
+| `Credits`, `CreditLine`, `CreditsPanel` | Who made a game, as roles with names (`{ role: 'Made by', names: ['Arnav', 'Claude'] }`, shown as "Made by Arnav and Claude"; `joinNames` writes the names), and the framed panel the pause menu opens, played on the stage when there is room |
 | `drawStage(buf, x, y, w, h, { time })`, `STAGE_MARGIN` | The rangamanch: a proscenium arch around a rectangle whose crimson curtains part over its first second, with a spotlight star and two glyph dancers in the wings. The credits play on it |
 | `formatCredits`, `creditsSummary`, `creditedNames` | Credits as aligned text lines, as one short line, or as the list of everyone named |
 
@@ -455,13 +455,8 @@ names, so the same list shows in the pause menu, under the game on its page,
 on its landing tile and in a community game's manifest:
 
 ```ts
-const credits: Credits = [
-  { role: 'Concept', names: ['Arnav'] },
-  { role: 'Design', names: ['Arnav', 'Claude'] },
-  { role: 'Code', names: ['Claude'] },
-  { role: 'Testing', names: ['Claude', 'Arnav'] },
-  { role: 'Review', names: ['Arnav'] },
-];
+// The built-in games keep it to one line; add roles when a game needs them.
+const credits: Credits = [{ role: 'Made by', names: ['Arnav', 'Claude'] }];
 sketch({ cols: 80, rows: 45, credits }, (g) => {
   const pause = new PauseMenu({ credits: g.credits, cols: g.cols, rows: g.rows });
   // ...

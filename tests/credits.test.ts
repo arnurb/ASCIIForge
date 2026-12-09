@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { demos } from '../examples/sketches';
-import { type Credits, CellBuffer, CreditsPanel, creditedNames, creditsSummary, formatCredits, headless, PauseMenu } from '../src';
+import { type Credits, CellBuffer, CreditsPanel, creditedNames, creditsSummary, formatCredits, joinNames, headless, PauseMenu } from '../src';
 
 const CREDITS: Credits = [
   { role: 'Design', names: ['Arnav', 'Claude'] },
@@ -18,8 +18,8 @@ function tap(g: { input: { keyDown(c: string): void; keyUp(c: string): void } },
 
 describe('credits', () => {
   it('formats a role column and leaves out empty roles', () => {
-    expect(formatCredits(CREDITS)).toEqual(['Design   Arnav, Claude', 'Testing  Claude', 'Review   Arnav']);
-    expect(creditsSummary(CREDITS)).toBe('Design Arnav, Claude · Testing Claude · Review Arnav');
+    expect(formatCredits(CREDITS)).toEqual(['Design   Arnav and Claude', 'Testing  Claude', 'Review   Arnav']);
+    expect(creditsSummary(CREDITS)).toBe('Design Arnav and Claude · Testing Claude · Review Arnav');
     expect(creditedNames(CREDITS)).toEqual(['Arnav', 'Claude']);
   });
 
@@ -35,7 +35,7 @@ describe('credits', () => {
     new CreditsPanel(CREDITS, { footer: 'Made with Natyalipi' }).draw(buf, 40, 22);
     const text = buf.toText();
     expect(text).toContain('Credits');
-    expect(text).toContain('Arnav, Claude');
+    expect(text).toContain('Arnav and Claude');
     expect(text).toContain('Made with Natyalipi');
   });
 
@@ -75,11 +75,14 @@ describe('credits', () => {
     expect(pause.menu.items.map((i) => i.label)).not.toContain('Credits');
   });
 
-  it('every game and demo credits design, testing and review', () => {
-    for (const d of demos) {
-      const roles = d.credits.filter((c) => c.names.length > 0).map((c) => c.role);
-      for (const r of ['Design', 'Testing', 'Review']) expect(roles, `${d.id} ${r}`).toContain(r);
-    }
+  it('every game and demo is credited simply to Arnav and Claude', () => {
+    for (const d of demos) expect(creditsSummary(d.credits.slice(0, 1)), d.id).toBe('Made by Arnav and Claude');
+  });
+
+  it('joins names the way people write them', () => {
+    expect(joinNames(['Arnav'])).toBe('Arnav');
+    expect(joinNames(['Arnav', 'Claude'])).toBe('Arnav and Claude');
+    expect(joinNames(['Ann', 'Bo', 'Cy'])).toBe('Ann, Bo and Cy');
   });
 
   /** Keys that get from each game's title into play. Small visual demos have no pause menu: their credits are on the page. */

@@ -20,6 +20,12 @@ export interface CreditLine {
 
 export type Credits = CreditLine[];
 
+/** Names as people write them: "Arnav", "Arnav and Claude", "Ann, Bo and Cy". */
+export function joinNames(names: string[]): string {
+  if (names.length <= 1) return names.join('');
+  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+}
+
 /**
  * Credits as text lines, `Role  Name, Name`, with the role column padded to
  * the longest role. Names that do not fit in `width` wrap under the names
@@ -30,7 +36,7 @@ export function formatCredits(credits: Credits, width = Infinity): string[] {
   const roleW = Math.max(0, ...lines.map((c) => c.role.length));
   const out: string[] = [];
   for (const c of lines) {
-    const names = c.names.join(', ');
+    const names = joinNames(c.names);
     const room = Math.max(8, width - roleW - 2);
     const wrapped = Number.isFinite(width) ? wrapText(names, room) : [names];
     wrapped.forEach((n, i) => out.push(`${(i === 0 ? c.role : '').padEnd(roleW)}  ${n}`));
@@ -38,11 +44,11 @@ export function formatCredits(credits: Credits, width = Infinity): string[] {
   return out;
 }
 
-/** One short line for tight spaces: "Design Arnav, Claude · Review Arnav". */
+/** One short line for tight spaces: "Made by Arnav and Claude · Based on ...". */
 export function creditsSummary(credits: Credits, sep = ' · '): string {
   return credits
     .filter((c) => c.names.length > 0)
-    .map((c) => `${c.role} ${c.names.join(', ')}`)
+    .map((c) => `${c.role} ${joinNames(c.names)}`)
     .join(sep);
 }
 

@@ -1,37 +1,24 @@
 import type { Credits } from '../../src';
 
 /**
- * Who made each built-in game. Arnav comes up with and directs every game,
- * shapes its design through feedback, playtests it and reviews every change
- * before it ships; Claude designs and writes it and tests it (automated tests
- * plus solvers and bots that prove levels can be beaten).
+ * Who made each built-in game: Arnav and Claude, together. Arnav comes up
+ * with, directs, playtests and reviews every game; Claude designs, writes and
+ * tests it with him. Arnav prefers the one line to a role-by-role breakdown.
  *
  * Credits are plain data (role + names), the same shape a community game
  * declares, so a new game just adds `credits: gameCredits()` or its own list.
  */
 export const ARNAV = 'Arnav';
 export const CLAUDE = 'Claude';
+/** The role of the one line every built-in game and demo opens its credits with. */
+export const MADE_BY = 'Made by';
 
-/** Extra lines for one game, added after the standard ones (e.g. 'Story source'). */
+/** Extra lines for one game, added after the standard one (e.g. 'Based on'). */
 export function gameCredits(...extra: Credits): Credits {
-  return [
-    { role: 'Concept', names: [ARNAV] },
-    { role: 'Design', names: [ARNAV, CLAUDE] },
-    { role: 'Code', names: [CLAUDE] },
-    { role: 'Testing', names: [CLAUDE, ARNAV] },
-    { role: 'Review', names: [ARNAV] },
-    ...extra,
-  ];
+  return [{ role: MADE_BY, names: [ARNAV, CLAUDE] }, ...extra];
 }
 
-/** Engine showcases and small demos: built by Claude, reviewed by Arnav. */
+/** Engine showcases and small demos: the same line. */
 export function techCredits(...extra: Credits): Credits {
-  return [
-    { role: 'Concept', names: [ARNAV] },
-    { role: 'Design', names: [CLAUDE] },
-    { role: 'Code', names: [CLAUDE] },
-    { role: 'Testing', names: [CLAUDE] },
-    { role: 'Review', names: [ARNAV] },
-    ...extra,
-  ];
+  return gameCredits(...extra);
 }
