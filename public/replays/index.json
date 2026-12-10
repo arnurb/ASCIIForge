@@ -1,0 +1,14 @@
+[
+  {
+    "file": "volley-ppo.json",
+    "title": "Volley \u00b7 PPO agent (left) vs built-in CPU"
+  },
+  {
+    "file": "bricksmith-v1-ppo.json",
+    "title": "Bricksmith v1 \u00b7 PPO agent, 10M steps"
+  },
+  {
+    "file": "bricksmith-v0-stall.json",
+    "title": "Bricksmith v0 \u00b7 PPO agent that learned to stall"
+  }
+]

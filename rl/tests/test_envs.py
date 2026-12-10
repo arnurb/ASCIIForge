@@ -106,3 +106,45 @@ def test_sb3_vec_env_contract():
     assert dones.all()
     assert all("terminal_observation" in i and "episode" in i for i in infos)
     env.close()
+
+
+def test_bricksmith_v1_never_stalls_but_v0_can():
+    # Standing still: v1 serves on its own and the episode ends; v0 waits forever.
+    for game, ends in (("bricksmith", True), ("bricksmith-v0", False)):
+        runner = Runner(game, n=1, frameskip=4, max_steps=5000)
+        runner.reset_all([3])
+        for _ in range(5000):
+            r = runner.step([0])
+            if r.terminated[0] or r.truncated[0]:
+                break
+        assert bool(r.terminated[0]) is ends, game
+        runner.close()
+
+
+@pytest.mark.parametrize("game", ["volley", "bricksmith"])
+def test_replay_round_trip(tmp_path, game):
+    from natyalipi_rl.replay import load, record_episode, save, verify
+
+    rng = np.random.default_rng(1)
+    rep = record_episode(lambda o: int(rng.integers(3)), game, seed=42, max_steps=400,
+                         extras=lambda o: {"x": float(o[0])}, meta={"policy": "random"})
+    assert rep["length"] == len(rep["actions"]) == len(rep["extras"]["x"])
+    path = save(rep, tmp_path / "r.json")
+    back = load(path)
+    assert back == rep
+    assert verify(back)
+    assert not verify(dict(back, total_reward=back["total_reward"] + 1))
+
+
+def test_record_replay_wrapper(tmp_path):
+    from natyalipi_rl.replay import RecordReplay, load, verify
+
+    env = RecordReplay(gym.make("Natyalipi/Volley-v0", max_episode_steps=300), tmp_path)
+    env.reset(seed=5)
+    done = False
+    while not done:
+        _, _, term, trunc, _ = env.step(env.action_space.sample())
+        done = term or trunc
+    rep = load(env.last_path)
+    assert rep["env_id"] == "Natyalipi/Volley-v0" and rep["length"] <= 300
+    assert verify(rep)
