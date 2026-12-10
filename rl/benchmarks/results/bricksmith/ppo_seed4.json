@@ -1,7 +1,7 @@
 {
   "game": "bricksmith",
   "seed": 4,
-  "timesteps": 5000000,
+  "timesteps": 10000000,
   "n_envs": 16,
   "frameskip": 4,
   "max_steps": 10000,
@@ -34,8 +34,8 @@
   "game_cfg": {
     "norm_reward": true
   },
-  "wall_s": 684.3,
-  "steps_per_s": 7307,
+  "wall_s": 1005.5,
+  "steps_per_s": 9945,
   "torch_threads": 1,
   "versions": {
     "python": "3.13.18",
@@ -49,5 +49,5 @@
     "cpu": "x86_64",
     "cores": 4
   },
-  "commit": "5966e2f"
+  "commit": "d448a07"
 }

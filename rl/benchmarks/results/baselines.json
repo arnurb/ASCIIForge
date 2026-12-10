@@ -2,33 +2,55 @@
   {
     "game": "volley",
     "policy": "random",
-    "return_mean": -6.6875,
-    "return_std": 0.582961190818051,
-    "score_mean": -6.6875,
-    "length_mean": 299.125
+    "episodes": 100,
+    "return_mean": -6.91,
+    "return_std": 0.28618176042508375,
+    "score_mean": -6.91,
+    "length_mean": 292.17
   },
   {
     "game": "volley",
     "policy": "builtin_cpu",
-    "return_mean": -0.5625,
-    "return_std": 3.408972535823661,
-    "score_mean": -0.5625,
-    "length_mean": 2448.1875
+    "episodes": 100,
+    "return_mean": -0.88,
+    "return_std": 3.118589424723941,
+    "score_mean": -0.88,
+    "length_mean": 2547.32
   },
   {
     "game": "bricksmith",
     "policy": "random",
-    "return_mean": 45.6875,
-    "return_std": 18.237045916211322,
-    "score_mean": 45.6875,
-    "length_mean": 153.0
+    "episodes": 100,
+    "return_mean": 49.26,
+    "return_std": 15.989759222702512,
+    "score_mean": 49.26,
+    "length_mean": 160.01
   },
   {
     "game": "bricksmith",
     "policy": "builtin_cpu",
-    "return_mean": 4793.4375,
-    "return_std": 191.89449208810032,
-    "score_mean": 4793.4375,
+    "episodes": 100,
+    "return_mean": 4762.77,
+    "return_std": 247.6484950489302,
+    "score_mean": 4762.77,
+    "length_mean": 10000.0
+  },
+  {
+    "game": "bricksmith-v0",
+    "policy": "random",
+    "episodes": 100,
+    "return_mean": 50.97,
+    "return_std": 22.93837614130521,
+    "score_mean": 50.97,
+    "length_mean": 164.38
+  },
+  {
+    "game": "bricksmith-v0",
+    "policy": "builtin_cpu",
+    "episodes": 100,
+    "return_mean": 4762.77,
+    "return_std": 247.6484950489302,
+    "score_mean": 4762.77,
     "length_mean": 10000.0
   }
 ]

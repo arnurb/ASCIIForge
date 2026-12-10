@@ -1,4 +1,4 @@
-import { type Box, bannerWidth, clamp, Debris, type Random, type SketchSetup, sweepAll, PauseMenu } from '../../src';
+import { type Box, bannerWidth, clamp, datan2, dcos, dhypot, Debris, dsin, type Random, type Sketch, type SketchSetup, sweepAll, PauseMenu } from '../../src';
 
 /**
  * Bricksmith, a brick breaker drawn entirely with characters: bracketed
@@ -258,8 +258,8 @@ export function stepBricksmith(s: BrickState, c: BrickControls, dt: number, rand
       s.phase = 'play';
       const b = s.balls[0]!;
       const angle = random.range(-0.4, 0.4);
-      b.vx = b.speed * Math.sin(angle);
-      b.vy = -b.speed * Math.cos(angle);
+      b.vx = b.speed * dsin(angle);
+      b.vy = -b.speed * dcos(angle);
       events.push('launch');
     }
     return events;
@@ -334,8 +334,8 @@ function moveBall(s: BrickState, b: Ball, dt: number, random: Random, events: Br
       // Top face of the paddle: angle from where it struck, like Pong.
       const offset = clamp((b.x + b.w / 2 - (p.x + p.w / 2)) / (p.w / 2 + b.w / 2), -1, 1);
       const angle = offset * MAX_ANGLE;
-      b.vx = b.speed * Math.sin(angle);
-      b.vy = -b.speed * Math.cos(angle);
+      b.vx = b.speed * dsin(angle);
+      b.vy = -b.speed * dcos(angle);
       p.flash = 6;
       s.aim = random.range(-0.7, 0.7);
       events.push('paddle');
@@ -367,7 +367,7 @@ function hitBrick(s: BrickState, brick: Brick, b: Ball, random: Random, events: 
   }
   brick.hits--;
   b.speed = Math.min(MAX_SPEED, b.speed * SPEEDUP);
-  const k = b.speed / Math.hypot(b.vx, b.vy);
+  const k = b.speed / dhypot(b.vx, b.vy);
   b.vx *= k;
   b.vy *= k;
   if (brick.hits > 0) {
@@ -403,8 +403,8 @@ function applyPower(s: BrickState, kind: PowerKind, random: Random): void {
     for (const b of s.balls) {
       if (s.balls.length + extra.length >= 6) break;
       for (const turn of [-0.45, 0.45]) {
-        const a = Math.atan2(b.vy, b.vx) + turn + random.range(-0.05, 0.05);
-        extra.push({ ...b, trail: [], vx: Math.cos(a) * b.speed, vy: Math.sin(a) * b.speed });
+        const a = datan2(b.vy, b.vx) + turn + random.range(-0.05, 0.05);
+        extra.push({ ...b, trail: [], vx: dcos(a) * b.speed, vy: dsin(a) * b.speed });
       }
     }
     s.balls.push(...extra);
@@ -459,6 +459,70 @@ export const bricksmith: SketchSetup = (g) => {
   const H = (g.rows - 1) * 2;
   let s = newBricksmith(W, H, 'attract');
   const pause = new PauseMenu({ credits: g.credits, cols: g.cols, rows: g.rows });
+  const view = bricksmithView(g);
+
+  const sounds: Partial<Record<BrickEvent, () => void>> = {
+    launch: () => g.beep({ freq: 660, duration: 0.04, volume: 0.6 }),
+    paddle: () => g.beep({ freq: 330, duration: 0.05 }),
+    wall: () => g.beep({ freq: 220, duration: 0.03, volume: 0.6 }),
+    brick: () => g.beep({ freq: 520 + g.random.int(0, 4) * 60, duration: 0.05 }),
+    dent: () => g.beep({ freq: 300, duration: 0.04, wave: 'triangle' }),
+    steel: () => g.beep({ freq: 1400, duration: 0.03, wave: 'triangle', volume: 0.6 }),
+    drop: () => g.beep({ freq: 900, to: 1300, duration: 0.08, volume: 0.4 }),
+    power: () => g.jingle([660, 880, 1320], { step: 0.05 }),
+    lose: () => g.beep({ freq: 400, to: 60, duration: 0.5 }),
+    clear: () => g.jingle([523, 659, 784, 1047, 0, 1047], { step: 0.09 }),
+    over: () => g.jingle([392, 330, 262, 196], { step: 0.18, wave: 'triangle', delay: 0.5 }),
+    won: () => g.jingle([523, 659, 784, 1047, 784, 1047, 1319], { step: 0.11 }),
+  };
+
+  g.update = (dt) => {
+    if (g.pressed('mute')) g.sound.muted = !g.sound.muted;
+    if (pause.open) {
+      const a = pause.update(g);
+      if (a === 'restart') s = newBricksmith(W, H, 'play');
+      else if (a === 'title') s = newBricksmith(W, H, 'attract');
+      view.reset();
+      return;
+    }
+    const idle = s.mode === 'attract' || s.phase === 'over' || s.phase === 'won';
+    if (idle && g.pressed('start')) {
+      s = newBricksmith(W, H, 'play');
+      view.reset();
+      g.input.endStep(); // the start key should not also launch
+      return;
+    }
+    if (!idle && g.pressed('pause')) return pause.show();
+
+    const alive = view.before(s);
+    const controls: BrickControls =
+      s.mode === 'attract' ? { move: undefined, launch: false } : { move: g.input.axis('left', 'right'), launch: g.pressed('launch') };
+    const events = stepBricksmith(s, controls, dt, g.random);
+    view.after(s, alive, events, dt);
+    if (s.mode !== 'attract') for (const e of events) sounds[e]?.();
+  };
+
+  g.draw = () => {
+    view.draw(s, { prompts: true, footer: `${g.sound.muted ? 'sound off' : 'sound on '} [M]   menu [Esc]` });
+    pause.draw(g.buffer);
+  };
+};
+
+export interface BricksmithViewOptions {
+  /** Show the title, serve and game-over key prompts (off for replays). */
+  prompts?: boolean;
+  /** Text for the status line under the field. */
+  footer?: string;
+}
+
+/**
+ * Bricksmith's drawing and its purely visual effects (sparks, screen shake),
+ * separate from input and rules, so other tools (such as the agent replay
+ * viewer) draw a BrickState exactly as the game does. Effects use the
+ * sketch's own random, never the rules' random, so they cannot change play.
+ */
+export function bricksmithView(g: Sketch) {
+  const W = g.cols;
   let shake = 0;
   const debris = new Debris();
   debris.gravity = 60;
@@ -486,59 +550,28 @@ export const bricksmith: SketchSetup = (g) => {
   };
   const sparkFade = [g.rgb(255, 230, 140), g.rgb(240, 150, 60), g.rgb(170, 70, 40), g.rgb(80, 40, 30)];
 
-  const sounds: Partial<Record<BrickEvent, () => void>> = {
-    launch: () => g.beep({ freq: 660, duration: 0.04, volume: 0.6 }),
-    paddle: () => g.beep({ freq: 330, duration: 0.05 }),
-    wall: () => g.beep({ freq: 220, duration: 0.03, volume: 0.6 }),
-    brick: () => g.beep({ freq: 520 + g.random.int(0, 4) * 60, duration: 0.05 }),
-    dent: () => g.beep({ freq: 300, duration: 0.04, wave: 'triangle' }),
-    steel: () => g.beep({ freq: 1400, duration: 0.03, wave: 'triangle', volume: 0.6 }),
-    drop: () => g.beep({ freq: 900, to: 1300, duration: 0.08, volume: 0.4 }),
-    power: () => g.jingle([660, 880, 1320], { step: 0.05 }),
-    lose: () => g.beep({ freq: 400, to: 60, duration: 0.5 }),
-    clear: () => g.jingle([523, 659, 784, 1047, 0, 1047], { step: 0.09 }),
-    over: () => g.jingle([392, 330, 262, 196], { step: 0.18, wave: 'triangle', delay: 0.5 }),
-    won: () => g.jingle([523, 659, 784, 1047, 784, 1047, 1319], { step: 0.11 }),
-  };
-
-  g.update = (dt) => {
-    if (g.pressed('mute')) g.sound.muted = !g.sound.muted;
-    if (pause.open) {
-      const a = pause.update(g);
-      if (a === 'restart') s = newBricksmith(W, H, 'play');
-      else if (a === 'title') s = newBricksmith(W, H, 'attract');
-      debris.clear();
-      return;
-    }
-    const idle = s.mode === 'attract' || s.phase === 'over' || s.phase === 'won';
-    if (idle && g.pressed('start')) {
-      s = newBricksmith(W, H, 'play');
-      debris.clear();
-      g.input.endStep(); // the start key should not also launch
-      return;
-    }
-    if (!idle && g.pressed('pause')) return pause.show();
-
-    // Remember bricks alive before the step, to throw sparks for the ones that break.
-    const alive = s.bricks.map((b) => b.hits);
-    const controls: BrickControls =
-      s.mode === 'attract' ? { move: undefined, launch: false } : { move: g.input.axis('left', 'right'), launch: g.pressed('launch') };
-    const events = stepBricksmith(s, controls, dt, g.random);
+  /** Brick hits before a step, for after(). */
+  const before = (s: BrickState) => s.bricks.map((b) => b.hits);
+  /** Sparks for bricks that broke this step, and a shake when a ball is lost. */
+  const after = (s: BrickState, alive: number[], events: BrickEvent[], dt: number) => {
     s.bricks.forEach((b, i) => {
       if (alive[i]! > 0 && b.hits <= 0) {
         debris.burst(b.x + b.w / 2, b.y + 1, g.random, { count: 7, speed: 24, life: 0.45, glyphs: `${fillFor(b.max)}.'\`,` });
       }
     });
     if (events.includes('lose')) shake = 0.25;
-    if (s.mode !== 'attract') for (const e of events) sounds[e]?.();
     debris.step(dt);
     if (shake > 0) shake -= dt;
+  };
+  const reset = () => {
+    debris.clear();
+    shake = 0;
   };
 
   const row = (y: number) => Math.round(y / 2);
   const centerText = (r: number, str: string, fg = white) => g.text(Math.floor((W - str.length) / 2), r, str, fg);
 
-  g.draw = () => {
+  const draw = (s: BrickState, o: BricksmithViewOptions = {}) => {
     g.clear();
     const attract = s.mode === 'attract';
     const sx = shake > 0 ? (Math.floor(shake * 40) % 2 === 0 ? 1 : -1) : 0;
@@ -593,12 +626,14 @@ export const bricksmith: SketchSetup = (g) => {
       const title = 'BRICKSMITH';
       const big = { ink: 'self', scaleX: 2 };
       g.banner(Math.floor((W - bannerWidth(title, big)) / 2), 25, title, g.color('orange'), big);
-      centerText(32, '[1] or [Space]  start', white);
-      centerText(34, 'Move: Left / Right or A / D     Launch: Space', dim);
-      centerText(36, '(W) wide  (M) multi-ball  (S) slow  (+) life', dim);
+      if (o.prompts) {
+        centerText(32, '[1] or [Space]  start', white);
+        centerText(34, 'Move: Left / Right or A / D     Launch: Space', dim);
+        centerText(36, '(W) wide  (M) multi-ball  (S) slow  (+) life', dim);
+      }
     } else if (s.phase === 'serve') {
       centerText(30, `${lvl.name}`, g.color('orange'));
-      centerText(32, '[Space] launch', dim);
+      if (o.prompts) centerText(32, '[Space] launch', dim);
     } else if (s.phase === 'clear') {
       const big = { ink: 'self', scaleX: 1 };
       g.banner(Math.floor((W - bannerWidth('CLEAR', big)) / 2), 26, 'CLEAR', g.color('yellow'), big);
@@ -607,10 +642,9 @@ export const bricksmith: SketchSetup = (g) => {
       const big = { ink: 'self', scaleX: 1 };
       g.banner(Math.floor((W - bannerWidth(msg, big)) / 2), 24, msg, s.phase === 'won' ? g.color('yellow') : g.color('red'), big);
       centerText(31, `SCORE ${s.score}`, white);
-      centerText(33, '[1] or [Space]  play again', dim);
+      if (o.prompts) centerText(33, '[1] or [Space]  play again', dim);
     }
-    g.text(1, g.rows - 1, `${g.sound.muted ? 'sound off' : 'sound on '} [M]   menu [Esc]`, faint);
-    pause.draw(g.buffer);
+    if (o.footer) g.text(1, g.rows - 1, o.footer, faint);
   };
 
   function dimmed(c: number): number {
@@ -619,4 +653,5 @@ export const bricksmith: SketchSetup = (g) => {
     const b = (c >>> 8) & 255;
     return g.rgb(Math.round(r * 0.55), Math.round(gr * 0.55), Math.round(b * 0.55));
   }
-};
+  return { before, after, reset, draw };
+}

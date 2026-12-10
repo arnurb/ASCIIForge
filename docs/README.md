@@ -127,6 +127,7 @@ engine is plain TypeScript that also runs in Node.
 | `rgb`, `hsl`, `hex`, `named`, `shade`, `alpha` | Colors are packed 32-bit RGBA numbers |
 | `Random` | Seeded: `next()`, `range(a, b)`, `int(a, b)`, `pick(list)` |
 | `clamp`, `angleDelta` | Small math helpers |
+| `dsin`, `dcos`, `datan`, `datan2`, `dhypot` | Deterministic trig: bit-identical in every browser and in Node (Math.sin and friends can differ by an ulp between engines). Use them in game rules that must replay exactly, such as agent replays or lockstep networking |
 | `hash3`, `noise1`, `noise2`, `fbm1`, `fbm2`, `ridge1` | Deterministic hash and value noise for generative art: same seed, same landscape on every machine. `ridge1` gives sharp mountain crests |
 
 ### assets (layer 2)

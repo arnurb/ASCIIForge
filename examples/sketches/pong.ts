@@ -1,4 +1,4 @@
-import { type Box, bannerWidth, clamp, type Random, type SketchSetup, sweep, PauseMenu } from '../../src';
+import { type Box, bannerWidth, clamp, dcos, dsin, type Random, type Sketch, type SketchSetup, sweep, PauseMenu } from '../../src';
 
 /**
  * Pong, the first Phase 1 game, drawn entirely with characters: lettered
@@ -111,8 +111,8 @@ export function stepPong(s: PongState, controls: Controls, dt: number, random: R
     s.phase = 'play';
     const angle = random.range(-0.35, 0.35);
     const dir = s.serveTo === 0 ? -1 : 1;
-    s.ball.vx = dir * SERVE_SPEED * Math.cos(angle);
-    s.ball.vy = SERVE_SPEED * Math.sin(angle);
+    s.ball.vx = dir * SERVE_SPEED * dcos(angle);
+    s.ball.vy = SERVE_SPEED * dsin(angle);
     for (const p of s.paddles) p.aimError = random.range(-PADDLE_H * 0.6, PADDLE_H * 0.6);
     events.push('serve');
     return events;
@@ -138,8 +138,8 @@ export function stepPong(s: PongState, controls: Controls, dt: number, random: R
       const offset = clamp((b.y + b.h / 2 - (p.y + p.h / 2)) / (p.h / 2 + b.h / 2), -1, 1);
       const angle = offset * MAX_BOUNCE;
       b.speed = Math.min(MAX_SPEED, b.speed * SPEEDUP);
-      b.vx = hit.nx * b.speed * Math.cos(angle);
-      b.vy = b.speed * Math.sin(angle);
+      b.vx = hit.nx * b.speed * dcos(angle);
+      b.vy = b.speed * dsin(angle);
       s.rally++;
       p.flash = 8;
       for (const q of s.paddles) q.aimError = random.range(-PADDLE_H * 0.6, PADDLE_H * 0.6);
@@ -233,17 +233,7 @@ export const pong: SketchSetup = (g) => {
   let s = newPong(W, H, 'attract');
   const pause = new PauseMenu({ credits: g.credits, cols: g.cols, rows: g.rows });
 
-  const white = g.color('white');
-  const dim = g.rgb(90, 90, 100);
-  const faint = g.rgb(55, 55, 65);
-  const trail = [
-    { ch: 'o', fg: g.rgb(170, 170, 180) },
-    { ch: '+', fg: g.rgb(120, 120, 130) },
-    { ch: '.', fg: g.rgb(85, 85, 95) },
-    { ch: '.', fg: g.rgb(55, 55, 65) },
-  ];
-  const sideColor = [g.color('cyan'), g.color('orange')] as const;
-  const flashColor = g.color('yellow');
+  const drawPong = pongView(g);
 
   const sounds: Record<PongEvent, () => void> = {
     paddle: () => g.beep({ freq: 480 + s.rally * 12, duration: 0.05 }),
@@ -278,12 +268,47 @@ export const pong: SketchSetup = (g) => {
     for (const e of stepPong(s, controls, dt, g.random)) if (s.mode !== 'attract') sounds[e]();
   };
 
+  g.draw = () => {
+    drawPong(s, { prompts: true, footer: `${g.sound.muted ? 'sound off' : 'sound on '} [M]   menu [Esc]` });
+    pause.draw(g.buffer);
+  };
+};
+
+export interface PongViewOptions {
+  /** Show the title and game-over key prompts (off for replays). */
+  prompts?: boolean;
+  /** Text for the status line under the court. */
+  footer?: string;
+  /** Names for the left and right side in the winner banner, e.g. ['AGENT', 'CPU']. */
+  names?: readonly [string, string];
+}
+
+/**
+ * The court drawing, separate from input and rules, so other tools (such as
+ * the agent replay viewer) draw a PongState exactly as the game does.
+ */
+export function pongView(g: Sketch): (s: PongState, o?: PongViewOptions) => void {
+  const W = g.cols;
+  // The court is every row but the last, which holds the status line.
+  const COURT_ROWS = g.rows - 1;
+  const white = g.color('white');
+  const dim = g.rgb(90, 90, 100);
+  const faint = g.rgb(55, 55, 65);
+  const trail = [
+    { ch: 'o', fg: g.rgb(170, 170, 180) },
+    { ch: '+', fg: g.rgb(120, 120, 130) },
+    { ch: '.', fg: g.rgb(85, 85, 95) },
+    { ch: '.', fg: g.rgb(55, 55, 65) },
+  ];
+  const sideColor = [g.color('cyan'), g.color('orange')] as const;
+  const flashColor = g.color('yellow');
+
   /** Half-row y to the row a cell-sized object occupies. */
   const row = (y: number) => Math.round(y / 2);
   const TITLE_ROW = 11;
   const centerText = (r: number, str: string, fg = white) => g.text(Math.floor((W - str.length) / 2), r, str, fg);
 
-  g.draw = () => {
+  return (s: PongState, o: PongViewOptions = {}) => {
     g.clear();
     const attract = s.mode === 'attract';
 
@@ -331,16 +356,18 @@ export const pong: SketchSetup = (g) => {
       const title = 'PONG';
       const big = { ink: 'self', scaleX: 3, scaleY: 2 };
       g.banner(Math.floor((W - bannerWidth(title, big)) / 2), TITLE_ROW, title, white, big);
-      centerText(25, '[1] or [Space]  1 player vs CPU');
-      centerText(27, '[2]  2 players');
-      centerText(30, 'Left: W / S     Right: Up / Down', dim);
+      if (o.prompts) {
+        centerText(25, '[1] or [Space]  1 player vs CPU');
+        centerText(27, '[2]  2 players');
+        centerText(30, 'Left: W / S     Right: Up / Down', dim);
+      }
     } else if (s.phase === 'over') {
-      const who = s.mode === 'one' ? (s.winner === 0 ? 'YOU WIN' : 'CPU WINS') : s.winner === 0 ? 'LEFT WINS' : 'RIGHT WINS';
+      const names = o.names ?? (s.mode === 'one' ? ['YOU', 'CPU'] : ['LEFT', 'RIGHT']);
+      const who = s.winner === undefined ? '' : names[s.winner] === 'YOU' ? 'YOU WIN' : `${names[s.winner]} WINS`;
       const big = { ink: 'self', scaleX: 1 };
       g.banner(Math.floor((W - bannerWidth(who, big)) / 2), 14, who, s.winner === undefined ? white : sideColor[s.winner], big);
-      centerText(22, '[1] 1 player   [2] 2 players');
+      if (o.prompts) centerText(22, '[1] 1 player   [2] 2 players');
     }
-    g.text(1, g.rows - 1, `${g.sound.muted ? 'sound off' : 'sound on '} [M]   menu [Esc]`, faint);
-    pause.draw(g.buffer);
+    if (o.footer) g.text(1, g.rows - 1, o.footer, faint);
   };
-};
+}

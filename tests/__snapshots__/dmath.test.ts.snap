@@ -1,0 +1,10 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`deterministic trig > pins exact bits 1`] = `
+[
+  "3fd2e9cd95baba33",
+  "3fd526571fe8c7a5",
+  "40068f095fdf593c",
+  "bf9fb3f833470ff1",
+]
+`;

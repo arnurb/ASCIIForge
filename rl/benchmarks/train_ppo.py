@@ -54,6 +54,7 @@ GAME_CFG = {
     "volley": dict(norm_reward=False),
     # Rewards are brick points (5 to 50+ per hit): normalise for the value loss.
     "bricksmith": dict(norm_reward=True),
+    "bricksmith-v0": dict(norm_reward=True),
 }
 N_ENVS = 16
 MAX_STEPS = 10_000
@@ -185,7 +186,7 @@ def main():
 
 
 def baselines(out: Path):
-    """Random and built-in-CPU reference scores on the same held-out seeds."""
+    """Random and built-in-CPU reference scores on the final-eval held-out seeds."""
     rows = []
     rng = np.random.default_rng(0)
     for game in GAME_CFG:
@@ -194,8 +195,9 @@ def baselines(out: Path):
             ("random", lambda o, n=n_actions: rng.integers(0, n, len(o))),
             ("builtin_cpu", lambda o: np.full(len(o), AUTOPILOT)),
         ]:
-            ret, score, length = evaluate(fn, game)
-            rows.append(dict(game=game, policy=name, return_mean=float(ret.mean()), return_std=float(ret.std()),
+            # Same 100 held-out episodes as final_eval.py.
+            ret, score, length = evaluate(fn, game, episodes=100, seed=2_000_000)
+            rows.append(dict(game=game, policy=name, episodes=100, return_mean=float(ret.mean()), return_std=float(ret.std()),
                              score_mean=float(score.mean()), length_mean=float(length.mean())))
             print(rows[-1], flush=True)
     out.mkdir(parents=True, exist_ok=True)

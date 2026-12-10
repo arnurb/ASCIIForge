@@ -3,100 +3,150 @@
     "game": "volley",
     "seed": 0,
     "episodes": 100,
-    "return_mean": 4.94,
-    "return_std": 1.66024094636893,
-    "win_rate": 0.98,
+    "return_mean": 4.36,
+    "return_std": 2.0761502835777566,
+    "win_rate": 0.95,
     "truncated_rate": 0.0,
-    "length_mean": 2510.08
+    "length_mean": 2747.07
   },
   {
     "game": "volley",
     "seed": 1,
     "episodes": 100,
-    "return_mean": 4.79,
-    "return_std": 2.075066264002188,
-    "win_rate": 0.97,
+    "return_mean": 4.84,
+    "return_std": 2.1294130646729865,
+    "win_rate": 0.96,
     "truncated_rate": 0.0,
-    "length_mean": 2616.65
+    "length_mean": 2622.58
   },
   {
     "game": "volley",
     "seed": 2,
     "episodes": 100,
-    "return_mean": 4.92,
-    "return_std": 1.8956792977716457,
-    "win_rate": 0.98,
+    "return_mean": 4.88,
+    "return_std": 2.0653329029480934,
+    "win_rate": 0.97,
     "truncated_rate": 0.0,
-    "length_mean": 2561.73
+    "length_mean": 2542.96
   },
   {
     "game": "volley",
     "seed": 3,
     "episodes": 100,
-    "return_mean": 4.9,
-    "return_std": 1.5132745950421558,
-    "win_rate": 1.0,
+    "return_mean": 4.67,
+    "return_std": 1.7265862272125303,
+    "win_rate": 0.98,
     "truncated_rate": 0.0,
-    "length_mean": 2716.47
+    "length_mean": 2779.14
   },
   {
     "game": "volley",
     "seed": 4,
     "episodes": 100,
-    "return_mean": 4.69,
-    "return_std": 1.7302889932031582,
-    "win_rate": 0.98,
+    "return_mean": 4.82,
+    "return_std": 1.6393901305058536,
+    "win_rate": 0.97,
     "truncated_rate": 0.0,
-    "length_mean": 2773.54
+    "length_mean": 2698.44
   },
   {
     "game": "bricksmith",
     "seed": 0,
     "episodes": 100,
-    "return_mean": 919.39,
-    "return_std": 205.34653125874806,
+    "return_mean": 1406.39,
+    "return_std": 550.440603426019,
     "win_rate": null,
     "truncated_rate": 0.0,
-    "length_mean": 2248.1
+    "length_mean": 3400.09
   },
   {
     "game": "bricksmith",
     "seed": 1,
     "episodes": 100,
-    "return_mean": 971.77,
-    "return_std": 288.0752629088447,
+    "return_mean": 2003.95,
+    "return_std": 867.9380666268764,
     "win_rate": null,
-    "truncated_rate": 0.23,
-    "length_mean": 3950.33
+    "truncated_rate": 0.02,
+    "length_mean": 4758.08
   },
   {
     "game": "bricksmith",
     "seed": 2,
     "episodes": 100,
-    "return_mean": 1750.33,
-    "return_std": 938.4438827655066,
+    "return_mean": 1755.9,
+    "return_std": 950.1215448562357,
     "win_rate": null,
-    "truncated_rate": 0.04,
-    "length_mean": 4013.66
+    "truncated_rate": 0.0,
+    "length_mean": 3888.21
   },
   {
     "game": "bricksmith",
     "seed": 3,
     "episodes": 100,
-    "return_mean": 1421.36,
-    "return_std": 587.971249637259,
+    "return_mean": 2396.38,
+    "return_std": 729.2087599583538,
     "win_rate": null,
-    "truncated_rate": 0.01,
-    "length_mean": 3442.49
+    "truncated_rate": 0.0,
+    "length_mean": 5097.4
   },
   {
     "game": "bricksmith",
     "seed": 4,
     "episodes": 100,
-    "return_mean": 1103.38,
-    "return_std": 200.0194880505397,
+    "return_mean": 1587.41,
+    "return_std": 714.6782366212085,
+    "win_rate": null,
+    "truncated_rate": 0.0,
+    "length_mean": 3875.8
+  },
+  {
+    "game": "bricksmith-v0",
+    "seed": 0,
+    "episodes": 100,
+    "return_mean": 920.75,
+    "return_std": 220.031514788223,
+    "win_rate": null,
+    "truncated_rate": 0.0,
+    "length_mean": 2259.97
+  },
+  {
+    "game": "bricksmith-v0",
+    "seed": 1,
+    "episodes": 100,
+    "return_mean": 949.78,
+    "return_std": 270.40031730750616,
+    "win_rate": null,
+    "truncated_rate": 0.31,
+    "length_mean": 4607.39
+  },
+  {
+    "game": "bricksmith-v0",
+    "seed": 2,
+    "episodes": 100,
+    "return_mean": 1648.71,
+    "return_std": 936.7538769068426,
+    "win_rate": null,
+    "truncated_rate": 0.02,
+    "length_mean": 3786.24
+  },
+  {
+    "game": "bricksmith-v0",
+    "seed": 3,
+    "episodes": 100,
+    "return_mean": 1432.21,
+    "return_std": 512.9224560301489,
+    "win_rate": null,
+    "truncated_rate": 0.0,
+    "length_mean": 3512.36
+  },
+  {
+    "game": "bricksmith-v0",
+    "seed": 4,
+    "episodes": 100,
+    "return_mean": 1103.25,
+    "return_std": 218.25857944190878,
     "win_rate": null,
     "truncated_rate": 0.03,
-    "length_mean": 3239.2
+    "length_mean": 3256.34
   }
 ]
