@@ -3,9 +3,9 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "asciiforge-rl"
+name = "natyalipi-rl"
 version = "0.1.0"
-description = "Gymnasium environments for games built with the ASCIIForge engine"
+description = "Gymnasium environments for games built with the Natyalipi engine"
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.10"
@@ -16,7 +16,7 @@ train = ["stable-baselines3>=2.3", "torch>=2.2", "matplotlib>=3.8", "pandas>=2.0
 test = ["pytest>=8"]
 
 [tool.setuptools]
-packages = ["asciiforge_rl"]
+packages = ["natyalipi_rl"]
 
 [tool.setuptools.package-data]
-asciiforge_rl = ["runner.mjs"]
+natyalipi_rl = ["runner.mjs"]

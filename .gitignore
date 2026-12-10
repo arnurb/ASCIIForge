@@ -3,7 +3,7 @@ dist/
 *.log
 .DS_Store
 # RL package: built runner, Python caches, trained models
-rl/asciiforge_rl/runner.mjs
+rl/natyalipi_rl/runner.mjs
 __pycache__/
 *.egg-info/
 rl/benchmarks/results/**/*.zip

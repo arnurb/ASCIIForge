@@ -16,7 +16,7 @@ from .bridge import Runner
 from .env import OBS_BOUND
 
 
-class AsciiForgeVecEnv(VecEnv):
+class NatyalipiVecEnv(VecEnv):
     def __init__(self, game: str, n_envs: int = 8, frameskip: int = 4, max_steps: int = 10_000, seed: int = 0):
         self.runner = Runner(game, n=n_envs, frameskip=frameskip, max_steps=max_steps)
         info = self.runner.info
@@ -63,7 +63,7 @@ class AsciiForgeVecEnv(VecEnv):
         setattr(self, attr_name, value)
 
     def env_method(self, method_name, *args, indices=None, **kwargs):
-        raise NotImplementedError("AsciiForgeVecEnv copies live in Node; env_method is not supported")
+        raise NotImplementedError("NatyalipiVecEnv copies live in Node; env_method is not supported")
 
     def env_is_wrapped(self, wrapper_class, indices=None):
         # The runner reports Monitor-style episode stats itself.

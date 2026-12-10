@@ -126,8 +126,8 @@ where they run in a sandboxed, network-less iframe. Start from
 
 ## Reinforcement learning (optional)
 
-`rl/` is a separate, optional Python package, `asciiforge-rl`, that exposes games as
-Gymnasium environments (`ASCIIForge/Volley-v0`, `ASCIIForge/Bricksmith-v0`) for training
+`rl/` is a separate, optional Python package, `natyalipi-rl`, that exposes games as
+Gymnasium environments (`Natyalipi/Volley-v0`, `Natyalipi/Bricksmith-v0`) for training
 test players with any Farama-compatible RL library. The engine never imports it and the
 site never ships it. See [rl/README.md](rl/README.md) and the PPO baselines in
 [rl/benchmarks/REPORT.md](rl/benchmarks/REPORT.md).
