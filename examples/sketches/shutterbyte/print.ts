@@ -23,7 +23,7 @@ const MAT = hex('#0b0d10');
 const INK = rgb(226, 222, 210);
 const DIM = rgb(130, 130, 140);
 const GOLD = rgb(255, 204, 110);
-export const SITE = 'arnurb.github.io/Natyalipi';
+export const SITE = 'natyalipi.com';
 
 export const BAND = 18;
 

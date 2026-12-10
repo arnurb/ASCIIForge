@@ -8,7 +8,7 @@ source repos.
 
 You can submit your own game made with the engine. It goes in its own folder,
 `community/<your-game-id>/`, and appears in the
-[community gallery](https://arnurb.github.io/Natyalipi/examples/community.html)
+[community gallery](https://natyalipi.com/examples/community.html)
 once the maintainer has played it, reviewed the code and merged it.
 
 - Start from the starter kit in `community/letterfall/` and follow

@@ -32,7 +32,8 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
-          BASE_PATH: /${{ github.event.repository.name }}/
+          # Served from the custom domain https://natyalipi.com (public/CNAME), so at the root.
+          BASE_PATH: /
           # Optional, public values (repository variables, not secrets). See docs/ANALYTICS.md.
           VITE_GOATCOUNTER: ${{ vars.GOATCOUNTER_CODE }}
           VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
