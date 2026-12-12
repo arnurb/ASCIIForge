@@ -19,7 +19,7 @@ EPISODES = 100
 SEED = 2_000_000  # disjoint from training seeds and the learning-curve eval seeds
 
 rows = []
-for game in ("volley", "bricksmith"):
+for game in ("volley", "bricksmith", "bricksmith-v0"):
     for zip_path in sorted((RESULTS / game).glob("ppo_seed*.zip")):
         model = PPO.load(zip_path, device="cpu")
         ret, score, length = evaluate(lambda o: model.predict(o, deterministic=True)[0], game, EPISODES, SEED)

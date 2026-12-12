@@ -42,6 +42,9 @@ export interface GameSpec {
   create(seed: number): GameEnv;
 }
 
+/** Shared empty list, so ticks without events allocate nothing. */
+const NONE: readonly string[] = [];
+
 export interface GameEnv {
   /** Start a new episode. */
   reset(seed: number): void;
@@ -53,6 +56,10 @@ export interface GameEnv {
   observe(out: Float32Array, offset: number): void;
   /** Game-level metric for reports (points won, bricks score...). */
   score(): number;
+  /** The game's own state object, for drawing (replay viewer). Read only. */
+  readonly state: unknown;
+  /** Events the last tick produced (sounds, sparks), for drawing. */
+  readonly events: readonly string[];
 }
 
 /** Court size used by the golden frames (80x45 cells, last row is the status line). */
@@ -67,9 +74,14 @@ const H = (45 - 1) * 2;
 
 const VOLLEY_OBS = ['ball_x', 'ball_y', 'ball_vx', 'ball_vy', 'own_y', 'cpu_y', 'serving', 'score_diff'];
 
-class Volley implements GameEnv {
+export class Volley implements GameEnv {
   private s!: PongState;
   private random = new Random(1);
+  events: readonly string[] = NONE;
+
+  get state(): PongState {
+    return this.s;
+  }
 
   constructor(seed: number) {
     this.reset(seed);
@@ -84,7 +96,8 @@ class Volley implements GameEnv {
   tick(action: number): number {
     const move = action === AUTOPILOT ? undefined : action === 1 ? -1 : action === 2 ? 1 : 0;
     const before = this.s.paddles.map((p) => p.score);
-    stepPong(this.s, [move, undefined], DT, this.random);
+    const ev = stepPong(this.s, [move, undefined], DT, this.random);
+    this.events = ev.length ? ev : NONE;
     return this.s.paddles[0].score - before[0]! - (this.s.paddles[1].score - before[1]!);
   }
 
@@ -143,12 +156,25 @@ const BRICK_HEAD = [
 const BRICK_OBS = [...BRICK_HEAD];
 for (let r = 0; r < GRID_ROWS; r++) for (let c = 0; c < COLS; c++) BRICK_OBS.push(`brick_${r}_${c}`);
 
-class Bricksmith implements GameEnv {
+export class Bricksmith implements GameEnv {
   private s!: BrickState;
   private random = new Random(1);
+  events: readonly string[] = NONE;
 
-  constructor(seed: number) {
+  /**
+   * autoLaunch (v1): the ball launches by itself once the serve timer runs
+   * out, as it does for the in-game CPU. Without it (v0) a policy can stall
+   * a whole episode by never pressing launch.
+   */
+  constructor(
+    seed: number,
+    private autoLaunch = true,
+  ) {
     this.reset(seed);
+  }
+
+  get state(): BrickState {
+    return this.s;
   }
 
   reset(seed: number): void {
@@ -159,7 +185,9 @@ class Bricksmith implements GameEnv {
   tick(action: number): number {
     const before = this.s.score;
     const move = action === AUTOPILOT ? undefined : action === 2 ? -1 : action === 3 ? 1 : 0;
-    stepBricksmith(this.s, { move, launch: action === 1 }, DT, this.random);
+    const launch = action === 1 || (this.autoLaunch && this.s.phase === 'serve' && this.s.timer <= 0);
+    const ev = stepBricksmith(this.s, { move, launch }, DT, this.random);
+    this.events = ev.length ? ev : NONE;
     return this.s.score - before;
   }
 
@@ -211,4 +239,7 @@ export const bricksmith: GameSpec = {
   create: (seed) => new Bricksmith(seed),
 };
 
-export const GAMES: Record<string, GameSpec> = { volley, bricksmith };
+/** The original Bricksmith env (no auto-launch), kept so v0 results stay reproducible. */
+export const bricksmithV0: GameSpec = { ...bricksmith, id: 'bricksmith-v0', create: (seed) => new Bricksmith(seed, false) };
+
+export const GAMES: Record<string, GameSpec> = { volley, bricksmith, 'bricksmith-v0': bricksmithV0 };

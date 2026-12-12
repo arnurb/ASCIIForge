@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+    <title>Agent replays · Natyalipi</title>
+    <link rel="stylesheet" href="../style.css" />
+    <style>
+      .replay { display: flex; gap: 20px; align-items: flex-start; padding: 0 20px 20px; flex-wrap: wrap; }
+      .replay-stage { flex: 0 0 auto; }
+      .replay-side { flex: 1 1 340px; min-width: 320px; max-width: 560px; font-size: 13px; }
+      .replay-side h2 { font-size: 12px; color: var(--muted); letter-spacing: 0.1em; font-weight: 400; margin: 16px 0 6px; }
+      .replay-row { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 6px 0; }
+      .replay-row button, .replay-row select, .replay-row label.file { font: inherit; color: var(--accent); background: #0f1216; border: 1px solid #1c222b; border-radius: 4px; padding: 3px 9px; cursor: pointer; }
+      .replay-row button:hover, .replay-row button:focus-visible, .replay-row label.file:hover { border-color: var(--accent); outline: none; }
+      .replay-row button[aria-pressed='true'] { border-color: #e2554b; color: #e2554b; }
+      .replay-row input[type='file'] { display: none; }
+      .replay-info { color: var(--muted); margin: 4px 0; line-height: 1.5; }
+      .replay-info b { color: var(--fg); font-weight: 600; }
+      .badge { display: inline-block; padding: 1px 7px; border-radius: 3px; border: 1px solid currentColor; font-size: 12px; }
+      .badge.ok { color: #6fcf7f; }
+      .badge.bad { color: #e2554b; }
+      #timeline { display: block; width: 100%; height: 110px; background: #0f1216; border: 1px solid #1c222b; border-radius: 4px; cursor: pointer; }
+      .bars { display: grid; grid-template-columns: max-content 1fr 52px; gap: 2px 8px; align-items: center; font-variant-numeric: tabular-nums; }
+      .bars .name { color: var(--muted); white-space: nowrap; }
+      .bars .name.on { color: var(--fg); }
+      .bars .bar { height: 8px; background: #141920; border-radius: 2px; position: relative; overflow: hidden; }
+      .bars .bar i { position: absolute; top: 0; bottom: 0; background: #257de0; }
+      .bars .val { text-align: right; color: var(--fg); }
+      .obs-wrap { max-height: 320px; overflow: auto; border: 1px solid #1c222b; border-radius: 4px; padding: 6px 8px; }
+      .drop-hint { color: var(--muted); font-size: 12px; }
+      body.dragging .replay-stage { outline: 2px dashed var(--accent); }
+      body.clean header, body.clean .replay-side, body.clean .site-footer, body.clean .section-note { display: none; }
+      body.clean .replay { padding: 0; justify-content: center; }
+    </style>
+  </head>
+  <body>
+    <header><a href="../">Natyalipi</a> <span>/ agent replays</span></header>
+    <div class="replay">
+      <div class="replay-stage" id="stage"></div>
+      <aside class="replay-side">
+        <div class="replay-row">
+          <select id="sample" aria-label="Sample replays"></select>
+          <label class="file">open file…<input type="file" id="file" accept=".json,application/json" /></label>
+          <span class="drop-hint">or drop a replay on the game</span>
+        </div>
+        <p class="replay-info" id="info">Loading…</p>
+        <div class="replay-row">
+          <button id="play" title="Space">play</button>
+          <button id="back" title="Left arrow: one step back">&larr; step</button>
+          <button id="fwd" title="Right arrow: one step forward">step &rarr;</button>
+          <button id="restart" title="Home">restart</button>
+          <select id="speed" aria-label="Speed" title="[ and ] change speed">
+            <option value="0.25">0.25×</option>
+            <option value="0.5">0.5×</option>
+            <option value="1" selected>1×</option>
+            <option value="2">2×</option>
+            <option value="4">4×</option>
+            <option value="8">8×</option>
+            <option value="16">16×</option>
+          </select>
+          <button id="record" aria-pressed="false" title="Record the game canvas as a WebM video while it plays">record video</button>
+          <button id="link" title="Copy a link to this replay at this step">copy link</button>
+        </div>
+        <h2>TIMELINE · return <span style="color: #257de0">━</span> value estimate <span style="color: #f47230">━</span> reward ▮</h2>
+        <canvas id="timeline" aria-label="Timeline: click or drag to seek"></canvas>
+        <p class="replay-info" id="now"></p>
+        <h2>POLICY</h2>
+        <div class="bars" id="policy"></div>
+        <h2>OBSERVATION (what the agent sees)</h2>
+        <div class="obs-wrap"><div class="bars" id="obs"></div></div>
+        <p class="replay-info">
+          Keys: Space play/pause, ←/→ step, Shift+←/→ 10 steps, [ ] speed, Home restart. Add <code>&amp;clean=1</code> to the URL for a
+          game-only view for slides.
+        </p>
+      </aside>
+    </div>
+    <p class="section-note" style="margin: 8px 20px 0">
+      Replays come from the optional <a href="https://github.com/arnurb/Natyalipi/tree/main/rl" style="color: inherit">RL package</a>: each one
+      is a seed plus the agent's actions, played back through the same game rules it trained on.
+    </p>
+    <footer class="site-footer">
+      <p class="footer-name"><strong>Natyalipi</strong> &middot; <em>natya</em> (drama, play) + <em>lipi</em> (script): the script of play</p>
+      <p>
+        &copy; 2026 Arnav Jhala &middot; released under the
+        <a href="https://github.com/arnurb/Natyalipi/blob/main/LICENSE">MIT License</a>
+        &middot; <a href="https://github.com/arnurb/Natyalipi">source</a>
+        &middot; <a href="http://linkedin.com/in/arnav" rel="noopener">LinkedIn</a>
+        &middot; <a href="https://arnavlab.github.io" rel="noopener">arnavlab.github.io</a>
+      </p>
+      <p class="privacy-note">
+        Privacy: no cookies and no ads. Visits and plays are counted anonymously; a like stores a random id in your browser only to stop double likes.
+        <a href="https://github.com/arnurb/Natyalipi/blob/main/docs/ANALYTICS.md#privacy">details</a>
+      </p>
+    </footer>
+    <script type="module" src="./replay/main.ts"></script>
+  </body>
+</html>
