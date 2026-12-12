@@ -1,5 +1,7 @@
 # Natyalipi
 
+Play it at **<https://natyalipi.com>**.
+
 A 3D ASCII game engine for desktop browsers, written in TypeScript. Every renderer draws into one grid of character cells (glyph, foreground, background, depth); a backend turns that grid into pixels.
 
 Status: **Phase 1 (Atari-style 2D games)**. Games so far: ShutterByte (a photography game in generative ASCII worlds, from alpine lakes to a dreamscape, a macro garden and an esports final: move the camera in 3D, frame, focus and expose shots scored on photographic measures, learn the camera in a tutorial, a taste test that learns your eye, and a reviewed shared gallery), Turnstone (a 3D perspective puzzle where you turn a block world a quarter at a time so far ledges line up, with domino and seesaw machines that only move while you face their plane), Typecast (an online starship card duel for two captains with a join code, that prints the battle as a dot-matrix captain's log), Ringward (a radial tower defense where you fly a paddle around a core), Unspell (a rule-writing puzzle where the world is spelled in letters), Wickrun (a side-scrolling platformer), Runestead (a small real-time strategy game), Pong, Bricksmith (brick breaker), Glyph Raid (fixed shooter), Driftchord (a particle-flow music puzzle) and Liar's Compass (a comic-panel visual novel about Frankfurt's On Bullshit), all drawn with plain characters, plus Orbkeep, a first-person raycaster prototype that opens Phase 2 (pseudo-3D). See the design doc and roadmap for the full plan.
@@ -120,7 +122,7 @@ sketch({ cols: 80, rows: 45 }, (g) => {
 Players can submit their own games: a folder in `community/<id>/` with a
 `manifest.json` and a `game.ts` that exports `defineGame(setup)`. The
 maintainer reviews each pull request, and merged games appear in the
-[community gallery](https://arnurb.github.io/Natyalipi/examples/community.html),
+[community gallery](https://natyalipi.com/examples/community.html),
 where they run in a sandboxed, network-less iframe. Start from
 `community/letterfall/` and read [community/README.md](community/README.md).
 
@@ -138,7 +140,7 @@ Each demo runs headlessly with a fixed seed for 120 steps, and its cell grid is 
 
 ## Deploys
 
-Every push to `main` runs CI and deploys the playground to GitHub Pages (enable Pages with source "GitHub Actions" in the repository settings).
+Every push to `main` runs CI and deploys the playground to GitHub Pages (enable Pages with source "GitHub Actions" in the repository settings). The site is served at the root of the custom domain <https://natyalipi.com>: `public/CNAME` names the domain and the workflow builds with `BASE_PATH=/`. A fork without a domain should delete `public/CNAME` and set `BASE_PATH` to `/<repo>/`.
 
 Visits (GoatCounter), likes and play events (Supabase) and the admin page at `examples/admin.html` are optional and off until configured: see [docs/ANALYTICS.md](docs/ANALYTICS.md) for the account steps.
 

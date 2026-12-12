@@ -2,7 +2,7 @@
 
 Games made by players with Natyalipi. Each one lives in its own folder here,
 is reviewed and approved by the maintainer, and then appears in the
-[community gallery](https://arnurb.github.io/Natyalipi/examples/community.html)
+[community gallery](https://natyalipi.com/examples/community.html)
 and on the landing page.
 
 ## Make a game
@@ -37,7 +37,7 @@ and on the landing page.
    });
    ```
 
-   The [engine docs](https://arnurb.github.io/Natyalipi/examples/docs.html)
+   The [engine docs](https://natyalipi.com/examples/docs.html)
    cover drawing, input, sound, physics, lighting, UI and the rest. Use the
    shared `PauseMenu` with `credits: g.credits` so your credits show in game.
    You can split code over more `.ts` files in your folder.

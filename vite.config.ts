@@ -13,7 +13,8 @@ const examples = Object.fromEntries(
 );
 
 export default defineConfig({
-  // GitHub Pages serves the site from /<repo>/; CI sets BASE_PATH.
+  // The site is served at the root of https://natyalipi.com (public/CNAME). BASE_PATH can
+  // still override it, e.g. /<repo>/ for a fork served on <user>.github.io without a domain.
   base: process.env.BASE_PATH ?? '/',
   // Community games import the engine as 'natyalipi', like a package. 'asciiforge' is the
   // engine's old name, kept so games written before the rename still build.

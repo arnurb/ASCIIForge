@@ -95,7 +95,7 @@ describe('community sandbox', () => {
 
   it('game code only runs in an opaque-origin frame', () => {
     expect(isSandboxed('null', true)).toBe(true);
-    expect(isSandboxed('https://arnurb.github.io', true)).toBe(false);
+    expect(isSandboxed('https://natyalipi.com', true)).toBe(false);
     expect(isSandboxed('null', false)).toBe(false);
     expect(isSandboxed('http://localhost:5173', true, true)).toBe(true);
   });

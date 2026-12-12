@@ -48,7 +48,7 @@ describe('Typecast rules', () => {
 describe('Typecast souvenir', () => {
   it('fits 80 columns and exports text and ESC/P', () => {
     const { d } = botMatch(5);
-    const lines = buildRecap(d, { mode: 'online', code: 'K7QX2M', date: new Date(2026, 11, 7, 2, 40), url: 'arnurb.github.io/Natyalipi' });
+    const lines = buildRecap(d, { mode: 'online', code: 'K7QX2M', date: new Date(2026, 11, 7, 2, 40), url: 'natyalipi.com' });
     for (const l of lines) expect((typeof l === 'string' ? l : l.text).length).toBeLessThanOrEqual(80);
     const pages = paginate(lines);
     const text = toPlainText(pages);
